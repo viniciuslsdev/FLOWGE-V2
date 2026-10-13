@@ -1,0 +1,45 @@
+# Dependências
+node_modules/
+
+# Segredos e ambiente
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# Artefatos de build
+dist/
+build/
+.tanstack/
+.output/
+.vite/
+coverage/
+
+# Uploads (arquivos de usuário)
+uploads/
+uploads-teste/
+
+# Logs e temporários
+*.log
+logs/
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+tmp/
+*.tmp
+*.swp
+
+# Sistema e editores
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Cliente Prisma gerado
+backend/src/generated/
+
+# PM2 / processos
+.pm2/
+*.pid

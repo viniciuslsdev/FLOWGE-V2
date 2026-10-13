@@ -1,0 +1,48 @@
+name: flowge
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-flowge}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-flowge}
+      POSTGRES_DB: ${POSTGRES_DB:-flowge}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - flowge_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-flowge} -d ${POSTGRES_DB:-flowge}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-flowge}:${POSTGRES_PASSWORD:-flowge}@postgres:5432/${POSTGRES_DB:-flowge}?schema=public
+      TEST_DATABASE_URL: postgresql://${POSTGRES_USER:-flowge}:${POSTGRES_PASSWORD:-flowge}@postgres:5432/${POSTGRES_DB:-flowge}_test?schema=public
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET ausente - copie .env.example para .env e gere um segredo}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-7d}
+      PORT: 3000
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:5173}
+      UPLOAD_DIR: uploads
+      LIMITE_OBRAS_PLANO: ${LIMITE_OBRAS_PLANO:-4}
+      DEMO_MODE: ${DEMO_MODE:-false}
+      NODE_ENV: production
+    ports:
+      - "${API_PORT:-3000}:3000"
+    volumes:
+      - flowge_uploads:/app/uploads
+
+volumes:
+  flowge_pgdata:
+  flowge_uploads:
