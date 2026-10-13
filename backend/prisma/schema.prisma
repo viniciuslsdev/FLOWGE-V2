@@ -90,6 +90,7 @@ model Usuario {
   atividades   Atividade[]
   quadros      Quadro[]
   cartao_responsaveis CartaoResponsavel[]
+  comentarios_cartao ComentarioCartao[]
 
   @@map("usuarios")
 }
@@ -381,6 +382,7 @@ model Cartao {
   ordem       Int
   prazo       DateTime? @db.Date
   prioridade  String?   @db.VarChar(10)
+  arquivado   Boolean   @default(false)
   criado_em   DateTime  @default(now())
   atualizado_em DateTime @updatedAt
 
@@ -388,6 +390,7 @@ model Cartao {
   etiquetas  CartaoEtiqueta[]
   responsaveis CartaoResponsavel[]
   checklist  ChecklistItem[]
+  comentarios ComentarioCartao[]
 
   @@index([coluna_id, ordem])
   @@map("cartoes")
@@ -440,4 +443,18 @@ model ChecklistItem {
 
   @@index([cartao_id, ordem])
   @@map("checklist_items")
+}
+
+model ComentarioCartao {
+  id         String   @id @default(uuid()) @db.Uuid
+  cartao_id  String   @db.Uuid
+  usuario_id String   @db.Uuid
+  texto      String
+  criado_em  DateTime @default(now())
+
+  cartao  Cartao  @relation(fields: [cartao_id], references: [id], onDelete: Cascade)
+  usuario Usuario @relation(fields: [usuario_id], references: [id], onDelete: Cascade)
+
+  @@index([cartao_id, criado_em])
+  @@map("comentarios_cartao")
 }

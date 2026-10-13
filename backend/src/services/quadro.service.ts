@@ -44,7 +44,7 @@ export const quadroService = {
     return prisma.quadro.findUnique({
       where: { id },
       include: {
-        colunas: { include: colunaInclude, orderBy: { ordem: 'asc' } },
+        colunas: { include: { ...colunaInclude, cartoes: { ...colunaInclude.cartoes, where: { arquivado: false } } }, orderBy: { ordem: 'asc' } },
         etiquetas: true,
       },
     })
@@ -168,3 +168,54 @@ export const quadroService = {
     await prisma.checklistItem.delete({ where: { id } })
   },
 }
+
+// extend via prototype? Instead export helpers through object already exported; use Object.assign
+Object.assign(quadroService, {
+  async arquivarCartao(usuario: UsuarioPublico, id: string, arquivado: boolean) {
+    const cartao = await prisma.cartao.findUnique({ where: { id }, include: { coluna: true } })
+    if (!cartao) throw new NotFoundError('Cartão')
+    await verificarQuadro(usuario, cartao.coluna.quadro_id)
+    return prisma.cartao.update({ where: { id }, data: { arquivado }, include: cartaoInclude })
+  },
+  async duplicarCartao(usuario: UsuarioPublico, id: string) {
+    const cartao = await prisma.cartao.findUnique({ where: { id }, include: { coluna: true, etiquetas: true, responsaveis: true, checklist: true } })
+    if (!cartao) throw new NotFoundError('Cartão')
+    await verificarQuadro(usuario, cartao.coluna.quadro_id)
+    const ultimo = await prisma.cartao.findFirst({ where: { coluna_id: cartao.coluna_id }, orderBy: { ordem: 'desc' } })
+    const novo = await prisma.cartao.create({
+      data: {
+        coluna_id: cartao.coluna_id,
+        titulo: `${cartao.titulo} (cópia)`,
+        descricao: cartao.descricao,
+        prazo: cartao.prazo,
+        prioridade: cartao.prioridade,
+        ordem: ultimo ? ultimo.ordem + 1 : 0,
+      },
+      include: cartaoInclude,
+    })
+    return novo
+  },
+  async listarComentarios(usuario: UsuarioPublico, cartaoId: string) {
+    const cartao = await prisma.cartao.findUnique({ where: { id: cartaoId }, include: { coluna: true } })
+    if (!cartao) throw new NotFoundError('Cartão')
+    await verificarQuadro(usuario, cartao.coluna.quadro_id)
+    return prisma.comentarioCartao.findMany({ where: { cartao_id: cartaoId }, include: { usuario: { select: { id: true, nome: true } } }, orderBy: { criado_em: 'asc' } })
+  },
+  async criarComentario(usuario: UsuarioPublico, cartaoId: string, texto: string) {
+    const cartao = await prisma.cartao.findUnique({ where: { id: cartaoId }, include: { coluna: true } })
+    if (!cartao) throw new NotFoundError('Cartão')
+    await verificarQuadro(usuario, cartao.coluna.quadro_id)
+    return prisma.comentarioCartao.create({ data: { cartao_id: cartaoId, usuario_id: usuario.id, texto }, include: { usuario: { select: { id: true, nome: true } } } })
+  },
+  async excluirComentario(usuario: UsuarioPublico, id: string) {
+    const c = await prisma.comentarioCartao.findUnique({ where: { id }, include: { cartao: { include: { coluna: true } } } })
+    if (!c) throw new NotFoundError('Comentário')
+    await verificarQuadro(usuario, c.cartao.coluna.quadro_id)
+    if (c.usuario_id !== usuario.id && usuario.papel !== 'ADMIN' && usuario.papel !== 'SUPERADMIN') throw new ForbiddenError('Sem permissão.')
+    await prisma.comentarioCartao.delete({ where: { id } })
+  },
+  async listarArquivados(usuario: UsuarioPublico, quadroId: string) {
+    await verificarQuadro(usuario, quadroId)
+    return prisma.cartao.findMany({ where: { coluna: { quadro_id: quadroId }, arquivado: true }, include: cartaoInclude, orderBy: { atualizado_em: 'desc' } })
+  },
+})

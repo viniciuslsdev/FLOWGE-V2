@@ -41,7 +41,7 @@ function CartaoView({ cartao, colunaId, onOpen }: { cartao: Cartao; colunaId: st
       ref={setNodeRef}
       style={style}
       onClick={() => onOpen(cartao)}
-      className={`mb-2 cursor-pointer rounded-[8px] bg-[#2c2c2c] p-2.5 text-sm shadow-sm ${isDragging ? 'opacity-60' : ''}`}
+      className={`mb-2 cursor-pointer rounded-[8px] bg-[#22272b] p-2.5 text-sm shadow-sm ${isDragging ? 'opacity-60' : ''}`}
     >
       <div className="flex items-start gap-2">
         <button {...listeners} {...attributes} className="mt-0.5 cursor-grab text-[var(--cor-texto-fraco)]"><GripVertical className="h-3.5 w-3.5" /></button>
@@ -87,6 +87,10 @@ export function KanbanPage() {
   const [novoCartao, setNovoCartao] = useState<Record<string, string>>({})
   const [mostrarNovaColuna, setMostrarNovaColuna] = useState(false)
   const [cartaoSelecionado, setCartaoSelecionado] = useState<Cartao | null>(null)
+  const [comentarios, setComentarios] = useState<Array<{ id: string; texto: string; criado_em: string; usuario: { id: string; nome: string } }>>([])
+  const [filtroBusca, setFiltroBusca] = useState('')
+  const [mostrarArquivados, setMostrarArquivados] = useState(false)
+  const [arquivados, setArquivados] = useState<Cartao[]>([])
 
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }))
 
@@ -108,6 +112,11 @@ export function KanbanPage() {
 
   useEffect(() => { carregarQuadros() }, [carregarQuadros])
   useEffect(() => { carregarQuadro() }, [carregarQuadro])
+
+  useEffect(() => {
+    if (!cartaoSelecionado) { setComentarios([]); return }
+    api.get<{ comentarios: Array<{ id: string; texto: string; criado_em: string; usuario: { id: string; nome: string } }> }>(`/quadros/cartoes/${cartaoSelecionado.id}/comentarios`).then((r) => setComentarios(r.comentarios)).catch(() => setComentarios([]))
+  }, [cartaoSelecionado])
 
   async function criarQuadro(e: React.FormEvent) {
     e.preventDefault()
@@ -264,10 +273,16 @@ export function KanbanPage() {
       )}
 
       {quadro ? (
-        <div className="rounded-[12px] border border-[var(--cor-borda)] bg-[#0b1f3a] p-4">
-          <div className="mb-3 flex items-center justify-between">
+        <div className="rounded-[12px] border border-[var(--cor-borda)] bg-[#005a87] p-4">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-lg font-semibold text-white">{quadro.nome}</h2>
-            <button onClick={() => setMostrarNovaColuna(!mostrarNovaColuna)} className="rounded-[8px] bg-white/10 px-3 py-1.5 text-xs font-medium text-white hover:bg-white/20">+ Coluna</button>
+            <div className="flex flex-wrap items-center gap-2">
+              <input value={filtroBusca} onChange={(e) => setFiltroBusca(e.target.value)} placeholder="Filtrar cartões…" className="rounded-[8px] bg-white/10 px-3 py-1.5 text-xs text-white placeholder:text-white/40 outline-none focus:bg-white/15" />
+              <button onClick={async () => { if (!quadroId) return; if (!mostrarArquivados) { const r = await api.get<{ cartoes: Cartao[] }>(`/quadros/${quadroId}/arquivados`); setArquivados(r.cartoes); setMostrarArquivados(true) } else { setMostrarArquivados(false) } }} className="rounded-[8px] bg-white/10 px-3 py-1.5 text-xs font-medium text-white hover:bg-white/20">
+                {mostrarArquivados ? 'Ocultar arquivados' : 'Arquivados'}
+              </button>
+              <button onClick={() => setMostrarNovaColuna(!mostrarNovaColuna)} className="rounded-[8px] bg-white/10 px-3 py-1.5 text-xs font-medium text-white hover:bg-white/20">+ Coluna</button>
+            </div>
           </div>
           {mostrarNovaColuna && (
             <form onSubmit={criarColuna} className="mb-3 flex gap-2">
@@ -275,6 +290,21 @@ export function KanbanPage() {
               <button type="submit" className="rounded-[8px] bg-[var(--cor-primaria)] px-3 py-1.5 text-xs font-medium text-white">Criar</button>
             </form>
           )}
+          {mostrarArquivados && (
+            <div className="mb-3 rounded-[10px] bg-white/5 p-3">
+              <div className="mb-2 text-xs font-semibold uppercase tracking-wide text-white/70">Arquivados</div>
+              <div className="space-y-2">
+                {arquivados.length === 0 && <p className="text-xs text-white/50">Nenhum cartão arquivado.</p>}
+                {arquivados.map((c) => (
+                  <div key={c.id} className="flex items-center justify-between rounded bg-[#22272b] px-3 py-2 text-sm text-white">
+                    <span>{c.titulo}</span>
+                    <button onClick={async () => { try { await api.put(`/quadros/cartoes/${c.id}/arquivar`, { arquivado: false }); setMostrarArquivados(false); carregarQuadro() } catch (e) { alert((e as { mensagem?: string }).mensagem) } }} className="text-xs text-[var(--cor-primaria)] hover:underline">Restaurar</button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
           <DndContext sensors={sensors} onDragEnd={onDragEnd}>
             <div className="flex gap-3 overflow-x-auto pb-2">
               {quadro.colunas.map((coluna) => (
@@ -285,6 +315,7 @@ export function KanbanPage() {
                   setNovoCartao={(v) => setNovoCartao((n) => ({ ...n, [coluna.id]: v }))}
                   onCriarCartao={() => criarCartao(coluna.id)}
                   onAbrirCartao={(c) => setCartaoSelecionado(c)}
+                  filtro={filtroBusca}
                 />
               ))}
             </div>
@@ -343,6 +374,27 @@ export function KanbanPage() {
               </div>
             </div>
 
+
+            <div className="mb-3 flex gap-2">
+              <button onClick={async () => { if (!cartaoSelecionado) return; try { await api.post(`/quadros/cartoes/${cartaoSelecionado.id}/duplicar`, {}); await carregarQuadro(); setCartaoSelecionado(null) } catch (e) { alert((e as { mensagem?: string }).mensagem) } }} className="rounded-[8px] bg-white/10 px-3 py-1.5 text-xs text-white hover:bg-white/20">Duplicar</button>
+              <button onClick={async () => { if (!cartaoSelecionado) return; try { await api.put(`/quadros/cartoes/${cartaoSelecionado.id}/arquivar`, { arquivado: true }); setCartaoSelecionado(null); carregarQuadro() } catch (e) { alert((e as { mensagem?: string }).mensagem) } }} className="rounded-[8px] bg-red-500/20 px-3 py-1.5 text-xs text-red-200 hover:bg-red-500/30">Arquivar</button>
+            </div>
+
+            <div className="mb-3">
+              <div className="mb-1 text-xs font-medium text-[var(--cor-texto-suave)]">Comentários</div>
+              <ul className="mb-2 space-y-1">
+                {comentarios.map((cm) => (
+                  <li key={cm.id} className="rounded bg-[var(--cor-fundo)] px-2 py-1.5 text-sm">
+                    <div className="text-xs font-semibold text-[var(--cor-texto-suave)]">{cm.usuario.nome} · {new Date(cm.criado_em).toLocaleString('pt-BR', { timeZone: 'UTC' })}</div>
+                    <div>{cm.texto}</div>
+                  </li>
+                ))}
+              </ul>
+              <form onSubmit={async (e) => { e.preventDefault(); const f = new FormData(e.currentTarget); const t = String(f.get('texto') ?? ''); if (!t.trim() || !cartaoSelecionado) return; try { await api.post(`/quadros/cartoes/${cartaoSelecionado.id}/comentarios`, { texto: t }); const r = await api.get<{ comentarios: typeof comentarios }>(`/quadros/cartoes/${cartaoSelecionado.id}/comentarios`); setComentarios(r.comentarios); e.currentTarget.reset() } catch (e) { alert((e as { mensagem?: string }).mensagem) } }} className="flex gap-2">
+                <input name="texto" placeholder="Escreva um comentário…" className="flex-1 rounded-[8px] border border-[var(--cor-borda)] bg-[var(--cor-fundo)] px-3 py-1.5 text-sm outline-none focus:border-[var(--cor-primaria)]" />
+                <button type="submit" className="rounded-[8px] bg-[var(--cor-primaria)] px-3 py-1.5 text-xs font-medium text-white">Enviar</button>
+              </form>
+            </div>
             <div className="mb-3">
               <div className="mb-1 text-xs font-medium text-[var(--cor-texto-suave)]">Checklist</div>
               <ul className="mb-2 space-y-1">
@@ -365,16 +417,16 @@ export function KanbanPage() {
   )
 }
 
-function ColunaView({ coluna, novoCartao, setNovoCartao, onCriarCartao, onAbrirCartao }: { coluna: Coluna; novoCartao: string; setNovoCartao: (v: string) => void; onCriarCartao: () => void; onAbrirCartao: (c: Cartao) => void }) {
+function ColunaView({ coluna, novoCartao, setNovoCartao, onCriarCartao, onAbrirCartao, filtro }: { coluna: Coluna; novoCartao: string; setNovoCartao: (v: string) => void; onCriarCartao: () => void; onAbrirCartao: (c: Cartao) => void; filtro: string }) {
   const { setNodeRef, isOver } = useDroppable({ id: coluna.id })
   return (
-    <div ref={setNodeRef} className={`w-72 shrink-0 rounded-[10px] bg-[#1a2b4a] p-2.5 ${isOver ? 'ring-2 ring-[var(--cor-primaria)]' : ''}`}>
+    <div ref={setNodeRef} className={`w-72 shrink-0 rounded-[10px] bg-[#1d2125] p-2.5 ${isOver ? 'ring-2 ring-[var(--cor-primaria)]' : ''}`}>
       <div className="mb-2 flex items-center justify-between">
         <h3 className="text-sm font-semibold text-white">{coluna.nome}</h3>
         <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] text-white/70">{coluna.cartoes.length}</span>
       </div>
       <div className="min-h-10">
-        {coluna.cartoes.map((cartao) => (
+        {coluna.cartoes.filter((c) => !filtro || c.titulo.toLowerCase().includes(filtro.toLowerCase())).map((cartao) => (
           <CartaoView key={cartao.id} cartao={cartao} colunaId={coluna.id} onOpen={onAbrirCartao} />
         ))}
       </div>
