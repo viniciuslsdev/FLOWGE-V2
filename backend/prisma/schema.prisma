@@ -1,3 +1,6 @@
+// FlowGE — modelo de dados
+// Todas as entidades possuem id (uuid) e carimbos criado_em / atualizado_em.
+
 generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
@@ -5,4 +8,254 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+}
+
+// ---------------------------------------------------------------- enums
+
+enum Papel {
+  /// Acesso total, reservado à equipe que mantém o FlowGE.
+  SUPERADMIN
+  ADMIN
+  ENGENHEIRO
+  TECNICO
+}
+
+enum StatusObra {
+  PLANEJAMENTO
+  EM_ANDAMENTO
+  CONCLUIDA
+  PAUSADA
+}
+
+enum StatusEtapa {
+  PENDENTE
+  EM_ANDAMENTO
+  CONCLUIDA
+}
+
+enum Prioridade {
+  BAIXA
+  MEDIA
+  ALTA
+}
+
+enum StatusTarefa {
+  A_FAZER
+  EM_ANDAMENTO
+  CONCLUIDA
+}
+
+enum PrioridadeOcorrencia {
+  MEDIA
+  ALTA
+  URGENTE
+}
+
+enum StatusOcorrencia {
+  ABERTA
+  EM_ANALISE
+  RESOLVIDA
+}
+
+enum Plano {
+  FREE
+  PRO
+}
+
+/// Tipo do lançamento do livro-caixa da obra: receita entra, despesa também
+/// alimenta o valor_executado da obra.
+enum TipoLancamento {
+  RECEITA
+  DESPESA
+}
+
+// ---------------------------------------------------------------- entidades
+
+model Usuario {
+  id           String   @id @default(uuid()) @db.Uuid
+  nome         String
+  email        String   @unique
+  senha_hash   String
+  profissao    String
+  papel        Papel    @default(ENGENHEIRO)
+  plano        Plano    @default(FREE)
+  criado_em    DateTime @default(now())
+  atualizado_em DateTime @updatedAt
+
+  obras        Obra[]
+  obra_membros ObraMembro[]
+  tarefas      Tarefa[]
+  ocorrencias  Ocorrencia[]
+  atividades   Atividade[]
+
+  @@map("usuarios")
+}
+
+model Obra {
+  id              String      @id @default(uuid()) @db.Uuid
+  nome            String
+  cliente         String
+  endereco        String
+  cidade          String
+  uf              String      @db.VarChar(2)
+  descricao       String?
+  status          StatusObra  @default(PLANEJAMENTO)
+  data_inicio     DateTime    @db.Date
+  prazo_final     DateTime    @db.Date
+  orcamento       Decimal     @db.Decimal(14, 2)
+  valor_executado Decimal     @default(0) @db.Decimal(14, 2)
+  dono_id         String      @db.Uuid
+  criado_em       DateTime    @default(now())
+  atualizado_em   DateTime    @updatedAt
+
+  dono        Usuario       @relation(fields: [dono_id], references: [id], onDelete: Cascade)
+  membros     ObraMembro[]
+  etapas      Etapa[]
+  tarefas     Tarefa[]
+  ocorrencias Ocorrencia[]
+  atividades  Atividade[]
+  lancamentos LancamentoFinanceiro[]
+
+  @@index([dono_id])
+  @@map("obras")
+}
+
+/// Livro-caixa da obra: cada linha é uma receita ou uma despesa.
+model LancamentoFinanceiro {
+  id            String          @id @default(uuid()) @db.Uuid
+  obra_id       String          @db.Uuid
+  tipo          TipoLancamento
+  descricao     String
+  categoria     String?
+  valor         Decimal         @db.Decimal(14, 2)
+  data          DateTime        @db.Date
+  criado_em     DateTime        @default(now())
+  atualizado_em DateTime        @updatedAt
+
+  obra Obra @relation(fields: [obra_id], references: [id], onDelete: Cascade)
+
+  @@index([obra_id, data])
+  @@map("lancamentos_financeiros")
+}
+
+model ObraMembro {
+  obra_id       String   @db.Uuid
+  usuario_id    String   @db.Uuid
+  funcao        String
+  criado_em     DateTime @default(now())
+  atualizado_em DateTime @updatedAt
+
+  obra    Obra    @relation(fields: [obra_id], references: [id], onDelete: Cascade)
+  usuario Usuario @relation(fields: [usuario_id], references: [id], onDelete: Cascade)
+
+  @@id([obra_id, usuario_id])
+  @@index([usuario_id])
+  @@map("obra_membros")
+}
+
+model Etapa {
+  id            String      @id @default(uuid()) @db.Uuid
+  obra_id       String      @db.Uuid
+  nome          String
+  ordem         Int
+  data_prevista DateTime    @db.Date
+  status        StatusEtapa @default(PENDENTE)
+  criado_em     DateTime    @default(now())
+  atualizado_em DateTime    @updatedAt
+
+  obra        Obra              @relation(fields: [obra_id], references: [id], onDelete: Cascade)
+  ocorrencias OcorrenciaEtapa[]
+
+  @@index([obra_id, ordem])
+  @@map("etapas")
+}
+
+model Tarefa {
+  id             String       @id @default(uuid()) @db.Uuid
+  obra_id        String       @db.Uuid
+  titulo         String
+  descricao      String?
+  responsavel_id String       @db.Uuid
+  prioridade     Prioridade   @default(MEDIA)
+  status         StatusTarefa @default(A_FAZER)
+  prazo          DateTime?    @db.Date
+  criado_em      DateTime     @default(now())
+  atualizado_em  DateTime     @updatedAt
+
+  obra        Obra    @relation(fields: [obra_id], references: [id], onDelete: Cascade)
+  responsavel Usuario @relation(fields: [responsavel_id], references: [id])
+
+  @@index([obra_id])
+  @@index([responsavel_id])
+  @@index([status])
+  @@index([prazo])
+  @@map("tarefas")
+}
+
+model Ocorrencia {
+  id             String               @id @default(uuid()) @db.Uuid
+  obra_id        String               @db.Uuid
+  titulo         String
+  descricao      String
+  local          String
+  responsavel_id String               @db.Uuid
+  data           DateTime             @db.Date
+  prioridade     PrioridadeOcorrencia @default(MEDIA)
+  status         StatusOcorrencia     @default(ABERTA)
+  criado_em      DateTime             @default(now())
+  atualizado_em  DateTime             @updatedAt
+
+  obra        Obra              @relation(fields: [obra_id], references: [id], onDelete: Cascade)
+  responsavel Usuario           @relation(fields: [responsavel_id], references: [id])
+  anexos      Anexo[]
+  etapas      OcorrenciaEtapa[]
+
+  @@index([obra_id])
+  @@index([status])
+  @@map("ocorrencias")
+}
+
+/// Etapas do cronograma impactadas por uma ocorrência.
+model OcorrenciaEtapa {
+  ocorrencia_id String   @db.Uuid
+  etapa_id      String   @db.Uuid
+  criado_em     DateTime @default(now())
+
+  ocorrencia Ocorrencia @relation(fields: [ocorrencia_id], references: [id], onDelete: Cascade)
+  etapa      Etapa      @relation(fields: [etapa_id], references: [id], onDelete: Cascade)
+
+  @@id([ocorrencia_id, etapa_id])
+  @@index([etapa_id])
+  @@map("ocorrencia_etapas")
+}
+
+model Anexo {
+  id              String   @id @default(uuid()) @db.Uuid
+  ocorrencia_id   String   @db.Uuid
+  caminho_arquivo String
+  nome_original   String
+  mime_type       String
+  criado_em       DateTime @default(now())
+  atualizado_em   DateTime @updatedAt
+
+  ocorrencia Ocorrencia @relation(fields: [ocorrencia_id], references: [id], onDelete: Cascade)
+
+  @@index([ocorrencia_id])
+  @@map("anexos")
+}
+
+model Atividade {
+  id            String   @id @default(uuid()) @db.Uuid
+  obra_id       String   @db.Uuid
+  usuario_id    String   @db.Uuid
+  descricao     String
+  criado_em     DateTime @default(now())
+  atualizado_em DateTime @updatedAt
+
+  obra    Obra    @relation(fields: [obra_id], references: [id], onDelete: Cascade)
+  usuario Usuario @relation(fields: [usuario_id], references: [id], onDelete: Cascade)
+
+  @@index([obra_id, criado_em])
+  @@index([usuario_id])
+  @@map("atividades")
 }
