@@ -33,14 +33,15 @@ interface Quadro { id: string; nome: string; descricao: string | null; cor: stri
 
 const CORES_ETIQUETA = ['#61bd4f', '#f2d600', '#ff9f1a', '#eb5a46', '#c377e0', '#0079bf']
 
-function CartaoView({ cartao, colunaId }: { cartao: Cartao; colunaId: string }) {
+function CartaoView({ cartao, colunaId, onOpen }: { cartao: Cartao; colunaId: string; onOpen: (c: Cartao) => void }) {
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({ id: cartao.id })
   const style = transform ? { transform: `translate3d(${transform.x}px,${transform.y}px,0)` } : undefined
   return (
     <div
       ref={setNodeRef}
       style={style}
-      className={`mb-2 rounded-[8px] bg-[#2c2c2c] p-2.5 text-sm shadow-sm ${isDragging ? 'opacity-60' : ''}`}
+      onClick={() => onOpen(cartao)}
+      className={`mb-2 cursor-pointer rounded-[8px] bg-[#2c2c2c] p-2.5 text-sm shadow-sm ${isDragging ? 'opacity-60' : ''}`}
     >
       <div className="flex items-start gap-2">
         <button {...listeners} {...attributes} className="mt-0.5 cursor-grab text-[var(--cor-texto-fraco)]"><GripVertical className="h-3.5 w-3.5" /></button>
@@ -85,6 +86,7 @@ export function KanbanPage() {
   const [novaColuna, setNovaColuna] = useState('')
   const [novoCartao, setNovoCartao] = useState<Record<string, string>>({})
   const [mostrarNovaColuna, setMostrarNovaColuna] = useState(false)
+  const [cartaoSelecionado, setCartaoSelecionado] = useState<Cartao | null>(null)
 
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }))
 
@@ -127,6 +129,55 @@ export function KanbanPage() {
       setMostrarNovaColuna(false)
       carregarQuadro()
     } catch (e) { alert((e as { mensagem?: string }).mensagem ?? 'Erro ao criar coluna.') }
+  }
+
+  async function atualizarCartao (id: string, dados: Record<string, unknown>) {
+    try {
+      const r = await api.put<{ cartao: Cartao }>(`/quadros/cartoes/${id}`, dados)
+      setCartaoSelecionado(r.cartao)
+      carregarQuadro()
+    } catch (e) { alert((e as { mensagem?: string }).mensagem ?? 'Erro ao atualizar cartão.') }
+  }
+
+  async function criarEtiquetaQuadro () {
+    const nome = prompt('Nome da etiqueta:')
+    if (!nome || !quadroId) return
+    try {
+      await api.post(`/quadros/${quadroId}/etiquetas`, { nome, cor: CORES_ETIQUETA[Math.floor(Math.random()*CORES_ETIQUETA.length)] })
+      carregarQuadro()
+    } catch (e) { alert((e as { mensagem?: string }).mensagem ?? 'Erro.') }
+  }
+
+  async function toggleEtiqueta (cartao: Cartao, etiquetaId: string) {
+    const tem = cartao.etiquetas.some((e) => e.etiqueta.id === etiquetaId)
+    try {
+      if (tem) await api.delete(`/quadros/cartoes/${cartao.id}/etiquetas/${etiquetaId}`)
+      else await api.post(`/quadros/cartoes/${cartao.id}/etiquetas/${etiquetaId}`, { etiqueta_id: etiquetaId })
+      await carregarQuadro()
+      const atualizado = (await api.get<Quadro>(`/quadros/${quadroId}`)).colunas.flatMap((c) => c.cartoes).find((c) => c.id === cartao.id)
+      if (atualizado) setCartaoSelecionado(atualizado)
+    } catch (e) { alert((e as { mensagem?: string }).mensagem ?? 'Erro.') }
+  }
+
+  async function adicionarChecklist (cartao: Cartao, texto: string) {
+    if (!texto.trim()) return
+    try {
+      await api.post(`/quadros/cartoes/${cartao.id}/checklist`, { texto })
+      const atualizado = (await api.get<Quadro>(`/quadros/${quadroId}`)).colunas.flatMap((c) => c.cartoes).find((c) => c.id === cartao.id)
+      if (atualizado) setCartaoSelecionado(atualizado)
+      carregarQuadro()
+    } catch (e) { alert((e as { mensagem?: string }).mensagem ?? 'Erro.') }
+  }
+
+  async function toggleChecklist (item: CheckItem) {
+    try {
+      await api.put(`/quadros/checklist/${item.id}`, { concluido: !item.concluido })
+      if (cartaoSelecionado) {
+        const atualizado = (await api.get<Quadro>(`/quadros/${quadroId}`)).colunas.flatMap((c) => c.cartoes).find((c) => c.id === cartaoSelecionado.id)
+        if (atualizado) setCartaoSelecionado(atualizado)
+      }
+      carregarQuadro()
+    } catch (e) { alert((e as { mensagem?: string }).mensagem ?? 'Erro.') }
   }
 
   async function criarCartao(colunaId: string) {
@@ -233,6 +284,7 @@ export function KanbanPage() {
                   novoCartao={novoCartao[coluna.id] ?? ''}
                   setNovoCartao={(v) => setNovoCartao((n) => ({ ...n, [coluna.id]: v }))}
                   onCriarCartao={() => criarCartao(coluna.id)}
+                  onAbrirCartao={(c) => setCartaoSelecionado(c)}
                 />
               ))}
             </div>
@@ -243,11 +295,77 @@ export function KanbanPage() {
           <p className="text-sm text-[var(--cor-texto-suave)]">Crie um quadro para começar.</p>
         </div>
       )}
+
+      {cartaoSelecionado && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+          <div className="w-full max-w-lg rounded-[12px] border border-[var(--cor-borda)] bg-[var(--cor-superficie)] p-5 shadow-xl">
+            <div className="mb-3 flex items-center justify-between">
+              <input
+                defaultValue={cartaoSelecionado.titulo}
+                onBlur={(e) => atualizarCartao(cartaoSelecionado.id, { titulo: e.target.value })}
+                className="w-full rounded-[6px] border border-[var(--cor-borda)] bg-[var(--cor-fundo)] px-2 py-1 text-base font-semibold outline-none focus:border-[var(--cor-primaria)]"
+              />
+              <button onClick={() => setCartaoSelecionado(null)} className="ml-2 rounded p-1 hover:bg-[var(--cor-hover)]"><X className="h-4 w-4" /></button>
+            </div>
+
+            <textarea
+              defaultValue={cartaoSelecionado.descricao ?? ''}
+              onBlur={(e) => atualizarCartao(cartaoSelecionado.id, { descricao: e.target.value })}
+              placeholder="Descrição…"
+              rows={3}
+              className="mb-3 w-full rounded-[8px] border border-[var(--cor-borda)] bg-[var(--cor-fundo)] px-3 py-2 text-sm outline-none focus:border-[var(--cor-primaria)]"
+            />
+
+            <div className="mb-3">
+              <div className="mb-1 text-xs font-medium text-[var(--cor-texto-suave)]">Prazo</div>
+              <input
+                type="date"
+                defaultValue={cartaoSelecionado.prazo ? cartaoSelecionado.prazo.slice(0, 10) : ''}
+                onChange={(e) => atualizarCartao(cartaoSelecionado.id, { prazo: e.target.value || null })}
+                className="rounded-[8px] border border-[var(--cor-borda)] bg-[var(--cor-fundo)] px-3 py-1.5 text-sm outline-none focus:border-[var(--cor-primaria)]"
+              />
+            </div>
+
+            <div className="mb-3">
+              <div className="mb-1 flex items-center justify-between">
+                <span className="text-xs font-medium text-[var(--cor-texto-suave)]">Etiquetas</span>
+                <button onClick={criarEtiquetaQuadro} className="text-xs text-[var(--cor-primaria)] hover:underline">+ nova</button>
+              </div>
+              <div className="flex flex-wrap gap-1">
+                {quadro?.etiquetas.map((et) => {
+                  const ativa = cartaoSelecionado.etiquetas.some((e) => e.etiqueta.id === et.id)
+                  return (
+                    <button key={et.id} onClick={() => toggleEtiqueta(cartaoSelecionado, et.id)} className={`rounded px-2 py-0.5 text-xs font-semibold text-white ${ativa ? '' : 'opacity-40'}`} style={{ backgroundColor: et.cor }}>
+                      {et.nome}
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+
+            <div className="mb-3">
+              <div className="mb-1 text-xs font-medium text-[var(--cor-texto-suave)]">Checklist</div>
+              <ul className="mb-2 space-y-1">
+                {cartaoSelecionado.checklist.map((item) => (
+                  <li key={item.id} className="flex items-center gap-2 text-sm">
+                    <input type="checkbox" checked={item.concluido} onChange={() => toggleChecklist(item)} />
+                    <span className={item.concluido ? 'line-through text-[var(--cor-texto-fraco)]' : ''}>{item.texto}</span>
+                  </li>
+                ))}
+              </ul>
+              <form onSubmit={(e) => { e.preventDefault(); const f = new FormData(e.currentTarget); const t = String(f.get('texto') ?? ''); adicionarChecklist(cartaoSelecionado, t); e.currentTarget.reset() }} className="flex gap-2">
+                <input name="texto" placeholder="Novo item…" className="flex-1 rounded-[8px] border border-[var(--cor-borda)] bg-[var(--cor-fundo)] px-3 py-1.5 text-sm outline-none focus:border-[var(--cor-primaria)]" />
+                <button type="submit" className="rounded-[8px] bg-[var(--cor-primaria)] px-3 py-1.5 text-xs font-medium text-white">Adicionar</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
 
-function ColunaView({ coluna, novoCartao, setNovoCartao, onCriarCartao }: { coluna: Coluna; novoCartao: string; setNovoCartao: (v: string) => void; onCriarCartao: () => void }) {
+function ColunaView({ coluna, novoCartao, setNovoCartao, onCriarCartao, onAbrirCartao }: { coluna: Coluna; novoCartao: string; setNovoCartao: (v: string) => void; onCriarCartao: () => void; onAbrirCartao: (c: Cartao) => void }) {
   const { setNodeRef, isOver } = useDroppable({ id: coluna.id })
   return (
     <div ref={setNodeRef} className={`w-72 shrink-0 rounded-[10px] bg-[#1a2b4a] p-2.5 ${isOver ? 'ring-2 ring-[var(--cor-primaria)]' : ''}`}>
@@ -257,7 +375,7 @@ function ColunaView({ coluna, novoCartao, setNovoCartao, onCriarCartao }: { colu
       </div>
       <div className="min-h-10">
         {coluna.cartoes.map((cartao) => (
-          <CartaoView key={cartao.id} cartao={cartao} colunaId={coluna.id} />
+          <CartaoView key={cartao.id} cartao={cartao} colunaId={coluna.id} onOpen={onAbrirCartao} />
         ))}
       </div>
       <div className="mt-2 space-y-2">
