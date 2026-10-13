@@ -1,0 +1,106 @@
+@import 'tailwindcss';
+
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/space-grotesk';
+
+/*
+ * FlowGE — "Prancheta técnica"
+ * Tokens semânticos: toda cor da interface deve vir daqui.
+ */
+:root {
+  --cor-fundo: #f4f5f7;
+  --cor-superficie: #ffffff;
+  --cor-texto: #14161a;
+  --cor-texto-suave: #5b616e;
+  --cor-texto-fraco: #8a90a0;
+  --cor-borda: #e4e6ec;
+  --cor-borda-forte: #d3d7e0;
+
+  --cor-primaria: #1f4fd8;
+  --cor-primaria-suave: #eaf0ff;
+  --cor-primaria-forte: #173fae;
+
+  --cor-sucesso: #128a4b;
+  --cor-sucesso-suave: #e6f5ec;
+
+  --cor-atencao: #a86a05;
+  --cor-atencao-suave: #fdf3e2;
+
+  --cor-perigo: #c62828;
+  --cor-perigo-suave: #fdecec;
+
+  --cor-sidebar: #14161a;
+  --cor-sidebar-texto: #b7bcc9;
+
+  --raio-card: 12px;
+  --raio-campo: 8px;
+  --altura-campo: 36px;
+  --largura-conteudo: 1200px;
+
+  --fonte-titulo: 'Space Grotesk Variable', 'Space Grotesk', system-ui, sans-serif;
+  --fonte-corpo: 'Inter Variable', 'Inter', system-ui, sans-serif;
+}
+
+.dark {
+  --cor-fundo: #0f1116;
+  --cor-superficie: #171a21;
+  --cor-texto: #f2f3f7;
+  --cor-texto-suave: #a7adbc;
+  --cor-texto-fraco: #7d8494;
+  --cor-borda: #262a33;
+  --cor-borda-forte: #333845;
+  --cor-primaria: #5b82ff;
+  --cor-primaria-suave: #1a2447;
+  --cor-sidebar: #0b0d12;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--cor-fundo);
+  color: var(--cor-texto);
+  font-family: var(--fonte-corpo);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--fonte-titulo);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/*
+ * Grade técnica discreta (28px) — usada em autenticação e onboarding.
+ */
+.grade-tecnica {
+  background-color: var(--cor-fundo);
+  background-image:
+    linear-gradient(to right, rgb(20 22 26 / 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(20 22 26 / 0.045) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* Estados de foco acessíveis e consistentes */
+:focus-visible {
+  outline: 2px solid var(--cor-primaria);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--cor-primaria-suave);
+}
+
+/* Barras de rolagem discretas */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--cor-borda-forte) transparent;
+}
