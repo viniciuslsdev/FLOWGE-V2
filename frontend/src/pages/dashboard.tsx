@@ -1,0 +1,304 @@
+/** Página de Dashboard com indicadores e feed de atividades. */
+
+import { useEffect, useState, useCallback } from 'react'
+
+import { api } from '../services/api'
+import { useAuth } from '../contexts/auth'
+import { tempoRelativo } from '../lib/format'
+import { Building2, ListTodo, AlertTriangle, Wallet, ArrowRight } from 'lucide-react'
+
+interface ObraResumo {
+  id: string
+  nome: string
+  status: string
+  progresso: number
+  cidade: string
+  uf: string
+}
+
+interface Tarefa {
+  id: string
+  titulo: string
+  status: string
+  prioridade: string
+  prazo: string | null
+  obra?: { nome: string }
+}
+
+interface Ocorrencia {
+  id: string
+  titulo: string
+  status: string
+  prioridade: string
+  data: string
+  obra?: { nome: string }
+}
+
+interface Lancamento {
+  id: string
+  tipo: string
+  descricao: string
+  valor: number
+  data: string
+  obra?: { nome: string }
+}
+
+interface Atividade {
+  id: string
+  descricao: string
+  data: string
+  usuario: { nome: string }
+  obra: { nome: string }
+}
+
+interface DashboardData {
+  contagens: {
+    obrasAtivas: number
+    obrasPlanejamento: number
+    tarefasPendentes: number
+    tarefasVencendoHoje: number
+    tarefasAtrasadas: number
+    tarefasCriticas: number
+    ocorrenciasAbertas: number
+  }
+  obras: ObraResumo[]
+  proximasTarefas: Tarefa[]
+  atividades: Atividade[]
+}
+
+export function DashboardPage() {
+  const { usuario } = useAuth()
+  const [dados, setDados] = useState<DashboardData | null>(null)
+  const [erro, setErro] = useState('')
+  const [carregando, setCarregando] = useState(true)
+
+  const carregar = useCallback(async () => {
+    try {
+      const data = await api.get<DashboardData>('/dashboard')
+      setDados(data)
+    } catch (err) {
+      setErro((err as { mensagem?: string }).mensagem ?? 'Erro ao carregar dashboard.')
+    } finally {
+      setCarregando(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    carregar()
+  }, [carregar])
+
+  if (carregando) {
+    return (
+      <div className="flex items-center justify-center py-20">
+        <div className="text-sm text-[var(--cor-texto-suave)]">Carregando…</div>
+      </div>
+    )
+  }
+
+  if (erro) {
+    return (
+      <div className="rounded-[8px] border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        {erro}
+      </div>
+    )
+  }
+
+  const c = dados?.contagens
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-semibold tracking-tight">Dashboard</h1>
+        <p className="text-sm text-[var(--cor-texto-suave)]">
+          Bem-vindo(a), {usuario?.nome?.split(' ')[0]}
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <CardResumo
+          icone={<Building2 className="h-5 w-5" />}
+          rotulo="Obras ativas"
+          valor={String(c?.obrasAtivas ?? 0)}
+          cor="text-blue-600 bg-blue-50"
+        />
+        <CardResumo
+          icone={<ListTodo className="h-5 w-5" />}
+          rotulo="Tarefas pendentes"
+          valor={String(c?.tarefasPendentes ?? 0)}
+          cor="text-amber-600 bg-amber-50"
+        />
+        <CardResumo
+          icone={<AlertTriangle className="h-5 w-5" />}
+          rotulo="Ocorrências abertas"
+          valor={String(c?.ocorrenciasAbertas ?? 0)}
+          cor="text-red-600 bg-red-50"
+        />
+        <CardResumo
+          icone={<Wallet className="h-5 w-5" />}
+          rotulo="Tarefas atrasadas"
+          valor={String(c?.tarefasAtrasadas ?? 0)}
+          cor="text-emerald-600 bg-emerald-50"
+        />
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <Secao titulo="Obras recentes" link="/obras" linkTexto="Ver todas">
+          {dados?.obras?.length ? (
+            <ul className="divide-y divide-[var(--cor-borda)]">
+              {dados.obras.map((obra) => (
+                <li key={obra.id} className="flex items-center justify-between py-2.5">
+                  <div className="min-w-0">
+                    <a
+                      href={`/obras/${obra.id}`}
+                      className="block truncate text-sm font-medium text-[var(--cor-texto)] no-underline hover:text-[var(--cor-primaria)]"
+                    >
+                      {obra.nome}
+                    </a>
+                    <span className="text-xs text-[var(--cor-texto-fraco)]">
+                      {obra.cidade}/{obra.uf}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-medium">{obra.progresso}%</span>
+                    <div className="h-1.5 w-16 rounded-full bg-[var(--cor-fundo)]">
+                      <div
+                        className="h-full rounded-full bg-[var(--cor-primaria)]"
+                        style={{ width: `${obra.progresso}%` }}
+                      />
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <Vazio texto="Nenhuma obra cadastrada ainda." />
+          )}
+        </Secao>
+
+        <Secao titulo="Atividades recentes">
+          {dados?.atividades?.length ? (
+            <ul className="divide-y divide-[var(--cor-borda)]">
+              {dados.atividades.slice(0, 6).map((ativ) => (
+                <li key={ativ.id} className="py-2.5">
+                  <div className="text-sm">{ativ.descricao}</div>
+                  <div className="mt-0.5 text-xs text-[var(--cor-texto-fraco)]">
+                    {ativ.usuario.nome} · {ativ.obra.nome} · {tempoRelativo(ativ.data)}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <Vazio texto="Nenhuma atividade registrada." />
+          )}
+        </Secao>
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <Secao titulo="Tarefas próximas" link="/tarefas" linkTexto="Ver todas">
+          {dados?.proximasTarefas?.length ? (
+            <ul className="divide-y divide-[var(--cor-borda)]">
+              {dados.proximasTarefas.map((tarefa) => (
+                <li key={tarefa.id} className="flex items-center justify-between py-2.5">
+                  <div className="min-w-0">
+                    <div className="truncate text-sm font-medium">{tarefa.titulo}</div>
+                    <span className="text-xs text-[var(--cor-texto-fraco)]">
+                      {tarefa.obra?.nome}
+                    </span>
+                  </div>
+                  {tarefa.prazo && (
+                    <span className="text-xs text-[var(--cor-texto-suave)]">
+                      {new Date(tarefa.prazo).toLocaleDateString('pt-BR', { timeZone: 'UTC' })}
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <Vazio texto="Nenhuma tarefa próxima." />
+          )}
+        </Secao>
+
+        <Secao titulo="Resumo">
+          <div className="grid grid-cols-2 gap-3 py-2">
+            <div className="rounded-[8px] bg-[var(--cor-fundo)] p-3">
+              <div className="text-xs text-[var(--cor-texto-suave)]">Obras em planejamento</div>
+              <div className="text-lg font-semibold">{c?.obrasPlanejamento ?? 0}</div>
+            </div>
+            <div className="rounded-[8px] bg-[var(--cor-fundo)] p-3">
+              <div className="text-xs text-[var(--cor-texto-suave)]">Vencendo hoje</div>
+              <div className="text-lg font-semibold">{c?.tarefasVencendoHoje ?? 0}</div>
+            </div>
+            <div className="rounded-[8px] bg-[var(--cor-fundo)] p-3">
+              <div className="text-xs text-[var(--cor-texto-suave)]">Críticas (alta)</div>
+              <div className="text-lg font-semibold">{c?.tarefasCriticas ?? 0}</div>
+            </div>
+            <div className="rounded-[8px] bg-[var(--cor-fundo)] p-3">
+              <div className="text-xs text-[var(--cor-texto-suave)]">Atrasadas</div>
+              <div className="text-lg font-semibold text-red-600">{c?.tarefasAtrasadas ?? 0}</div>
+            </div>
+          </div>
+        </Secao>
+      </div>
+    </div>
+  )
+}
+
+function CardResumo({
+  icone,
+  rotulo,
+  valor,
+  cor,
+}: {
+  icone: React.ReactNode
+  rotulo: string
+  valor: string
+  cor: string
+}) {
+  return (
+    <div className="rounded-[12px] border border-[var(--cor-borda)] bg-[var(--cor-superficie)] p-4">
+      <div className="flex items-center gap-3">
+        <div className={`flex h-10 w-10 items-center justify-center rounded-[8px] ${cor}`}>
+          {icone}
+        </div>
+        <div>
+          <div className="text-xs text-[var(--cor-texto-suave)]">{rotulo}</div>
+          <div className="text-xl font-semibold">{valor}</div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function Secao({
+  titulo,
+  link,
+  linkTexto,
+  children,
+}: {
+  titulo: string
+  link?: string
+  linkTexto?: string
+  children: React.ReactNode
+}) {
+  return (
+    <div className="rounded-[12px] border border-[var(--cor-borda)] bg-[var(--cor-superficie)] p-4">
+      <div className="mb-2 flex items-center justify-between">
+        <h2 className="text-sm font-semibold">{titulo}</h2>
+        {link && linkTexto && (
+          <a
+            href={link}
+            className="flex items-center gap-1 text-xs font-medium text-[var(--cor-primaria)] no-underline hover:underline"
+          >
+            {linkTexto}
+            <ArrowRight className="h-3 w-3" />
+          </a>
+        )}
+      </div>
+      {children}
+    </div>
+  )
+}
+
+function Vazio({ texto }: { texto: string }) {
+  return <p className="py-4 text-sm text-[var(--cor-texto-fraco)]">{texto}</p>
+}

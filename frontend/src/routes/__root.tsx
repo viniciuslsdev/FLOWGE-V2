@@ -3,6 +3,7 @@ import { createRootRoute, HeadContent, Outlet, Scripts } from '@tanstack/react-r
 import type { ReactNode } from 'react'
 
 import '~/styles/app.css'
+import { AuthProvider } from '~/contexts/auth'
 
 export const Route = createRootRoute({
   head: () => ({
@@ -22,7 +23,9 @@ export const Route = createRootRoute({
 function RootComponent() {
   return (
     <RootDocument>
-      <Outlet />
+      <AuthProvider>
+        <Outlet />
+      </AuthProvider>
     </RootDocument>
   )
 }

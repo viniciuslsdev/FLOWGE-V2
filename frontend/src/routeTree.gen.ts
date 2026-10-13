@@ -11,6 +11,19 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as SplatRouteImport } from './routes/$'
+import { Route as AppRouteImport } from './routes/_app'
+import { Route as RegistrarRouteImport } from './routes/registrar'
+import { Route as AppCalendarioRouteImport } from './routes/_app/calendario'
+import { Route as AppConfiguracoesRouteImport } from './routes/_app/configuracoes'
+import { Route as AppDashboardRouteImport } from './routes/_app/dashboard'
+import { Route as AppDocumentosRouteImport } from './routes/_app/documentos'
+import { Route as AppEquipesRouteImport } from './routes/_app/equipes'
+import { Route as AppFinanceiroRouteImport } from './routes/_app/financeiro'
+import { Route as AppObrasRouteImport } from './routes/_app/obras'
+import { Route as AppOcorrenciasRouteImport } from './routes/_app/ocorrencias'
+import { Route as AppRelatoriosRouteImport } from './routes/_app/relatorios'
+import { Route as AppTarefasRouteImport } from './routes/_app/tarefas'
+import { Route as AppObrasObraIdRouteImport } from './routes/_app/obras/$obraId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -22,31 +35,178 @@ const SplatRoute = SplatRouteImport.update({
   path: '/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppRoute = AppRouteImport.update({
+  id: '/_app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RegistrarRoute = RegistrarRouteImport.update({
+  id: '/registrar',
+  path: '/registrar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppCalendarioRoute = AppCalendarioRouteImport.update({
+  id: '/calendario',
+  path: '/calendario',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppConfiguracoesRoute = AppConfiguracoesRouteImport.update({
+  id: '/configuracoes',
+  path: '/configuracoes',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppDashboardRoute = AppDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppDocumentosRoute = AppDocumentosRouteImport.update({
+  id: '/documentos',
+  path: '/documentos',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppEquipesRoute = AppEquipesRouteImport.update({
+  id: '/equipes',
+  path: '/equipes',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppFinanceiroRoute = AppFinanceiroRouteImport.update({
+  id: '/financeiro',
+  path: '/financeiro',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppObrasRoute = AppObrasRouteImport.update({
+  id: '/obras',
+  path: '/obras',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppOcorrenciasRoute = AppOcorrenciasRouteImport.update({
+  id: '/ocorrencias',
+  path: '/ocorrencias',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppRelatoriosRoute = AppRelatoriosRouteImport.update({
+  id: '/relatorios',
+  path: '/relatorios',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppTarefasRoute = AppTarefasRouteImport.update({
+  id: '/tarefas',
+  path: '/tarefas',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppObrasObraIdRoute = AppObrasObraIdRouteImport.update({
+  id: '/$obraId',
+  path: '/$obraId',
+  getParentRoute: () => AppObrasRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$': typeof SplatRoute
+  '/registrar': typeof RegistrarRoute
+  '/calendario': typeof AppCalendarioRoute
+  '/configuracoes': typeof AppConfiguracoesRoute
+  '/dashboard': typeof AppDashboardRoute
+  '/documentos': typeof AppDocumentosRoute
+  '/equipes': typeof AppEquipesRoute
+  '/financeiro': typeof AppFinanceiroRoute
+  '/obras': typeof AppObrasRouteWithChildren
+  '/ocorrencias': typeof AppOcorrenciasRoute
+  '/relatorios': typeof AppRelatoriosRoute
+  '/tarefas': typeof AppTarefasRoute
+  '/obras/$obraId': typeof AppObrasObraIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$': typeof SplatRoute
+  '/registrar': typeof RegistrarRoute
+  '/calendario': typeof AppCalendarioRoute
+  '/configuracoes': typeof AppConfiguracoesRoute
+  '/dashboard': typeof AppDashboardRoute
+  '/documentos': typeof AppDocumentosRoute
+  '/equipes': typeof AppEquipesRoute
+  '/financeiro': typeof AppFinanceiroRoute
+  '/obras': typeof AppObrasRouteWithChildren
+  '/ocorrencias': typeof AppOcorrenciasRoute
+  '/relatorios': typeof AppRelatoriosRoute
+  '/tarefas': typeof AppTarefasRoute
+  '/obras/$obraId': typeof AppObrasObraIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/$': typeof SplatRoute
+  '/_app': typeof AppRouteWithChildren
+  '/registrar': typeof RegistrarRoute
+  '/_app/calendario': typeof AppCalendarioRoute
+  '/_app/configuracoes': typeof AppConfiguracoesRoute
+  '/_app/dashboard': typeof AppDashboardRoute
+  '/_app/documentos': typeof AppDocumentosRoute
+  '/_app/equipes': typeof AppEquipesRoute
+  '/_app/financeiro': typeof AppFinanceiroRoute
+  '/_app/obras': typeof AppObrasRouteWithChildren
+  '/_app/ocorrencias': typeof AppOcorrenciasRoute
+  '/_app/relatorios': typeof AppRelatoriosRoute
+  '/_app/tarefas': typeof AppTarefasRoute
+  '/_app/obras/$obraId': typeof AppObrasObraIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/$'
+  fullPaths:
+    | '/'
+    | '/$'
+    | '/registrar'
+    | '/calendario'
+    | '/configuracoes'
+    | '/dashboard'
+    | '/documentos'
+    | '/equipes'
+    | '/financeiro'
+    | '/obras'
+    | '/ocorrencias'
+    | '/relatorios'
+    | '/tarefas'
+    | '/obras/$obraId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/$'
-  id: '__root__' | '/' | '/$'
+  to:
+    | '/'
+    | '/$'
+    | '/registrar'
+    | '/calendario'
+    | '/configuracoes'
+    | '/dashboard'
+    | '/documentos'
+    | '/equipes'
+    | '/financeiro'
+    | '/obras'
+    | '/ocorrencias'
+    | '/relatorios'
+    | '/tarefas'
+    | '/obras/$obraId'
+  id:
+    | '__root__'
+    | '/'
+    | '/$'
+    | '/_app'
+    | '/registrar'
+    | '/_app/calendario'
+    | '/_app/configuracoes'
+    | '/_app/dashboard'
+    | '/_app/documentos'
+    | '/_app/equipes'
+    | '/_app/financeiro'
+    | '/_app/obras'
+    | '/_app/ocorrencias'
+    | '/_app/relatorios'
+    | '/_app/tarefas'
+    | '/_app/obras/$obraId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   SplatRoute: typeof SplatRoute
+  AppRoute: typeof AppRouteWithChildren
+  RegistrarRoute: typeof RegistrarRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -65,12 +225,145 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_app': {
+      id: '/_app'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/registrar': {
+      id: '/registrar'
+      path: '/registrar'
+      fullPath: '/registrar'
+      preLoaderRoute: typeof RegistrarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_app/calendario': {
+      id: '/_app/calendario'
+      path: '/calendario'
+      fullPath: '/calendario'
+      preLoaderRoute: typeof AppCalendarioRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/configuracoes': {
+      id: '/_app/configuracoes'
+      path: '/configuracoes'
+      fullPath: '/configuracoes'
+      preLoaderRoute: typeof AppConfiguracoesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/dashboard': {
+      id: '/_app/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof AppDashboardRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/documentos': {
+      id: '/_app/documentos'
+      path: '/documentos'
+      fullPath: '/documentos'
+      preLoaderRoute: typeof AppDocumentosRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/equipes': {
+      id: '/_app/equipes'
+      path: '/equipes'
+      fullPath: '/equipes'
+      preLoaderRoute: typeof AppEquipesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/financeiro': {
+      id: '/_app/financeiro'
+      path: '/financeiro'
+      fullPath: '/financeiro'
+      preLoaderRoute: typeof AppFinanceiroRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/obras': {
+      id: '/_app/obras'
+      path: '/obras'
+      fullPath: '/obras'
+      preLoaderRoute: typeof AppObrasRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/ocorrencias': {
+      id: '/_app/ocorrencias'
+      path: '/ocorrencias'
+      fullPath: '/ocorrencias'
+      preLoaderRoute: typeof AppOcorrenciasRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/relatorios': {
+      id: '/_app/relatorios'
+      path: '/relatorios'
+      fullPath: '/relatorios'
+      preLoaderRoute: typeof AppRelatoriosRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/tarefas': {
+      id: '/_app/tarefas'
+      path: '/tarefas'
+      fullPath: '/tarefas'
+      preLoaderRoute: typeof AppTarefasRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/obras/$obraId': {
+      id: '/_app/obras/$obraId'
+      path: '/$obraId'
+      fullPath: '/obras/$obraId'
+      preLoaderRoute: typeof AppObrasObraIdRouteImport
+      parentRoute: typeof AppObrasRoute
+    }
   }
 }
+
+interface AppObrasRouteChildren {
+  AppObrasObraIdRoute: typeof AppObrasObraIdRoute
+}
+
+const AppObrasRouteChildren: AppObrasRouteChildren = {
+  AppObrasObraIdRoute: AppObrasObraIdRoute,
+}
+
+const AppObrasRouteWithChildren = AppObrasRoute._addFileChildren(
+  AppObrasRouteChildren,
+)
+
+interface AppRouteChildren {
+  AppCalendarioRoute: typeof AppCalendarioRoute
+  AppConfiguracoesRoute: typeof AppConfiguracoesRoute
+  AppDashboardRoute: typeof AppDashboardRoute
+  AppDocumentosRoute: typeof AppDocumentosRoute
+  AppEquipesRoute: typeof AppEquipesRoute
+  AppFinanceiroRoute: typeof AppFinanceiroRoute
+  AppObrasRoute: typeof AppObrasRouteWithChildren
+  AppOcorrenciasRoute: typeof AppOcorrenciasRoute
+  AppRelatoriosRoute: typeof AppRelatoriosRoute
+  AppTarefasRoute: typeof AppTarefasRoute
+}
+
+const AppRouteChildren: AppRouteChildren = {
+  AppCalendarioRoute: AppCalendarioRoute,
+  AppConfiguracoesRoute: AppConfiguracoesRoute,
+  AppDashboardRoute: AppDashboardRoute,
+  AppDocumentosRoute: AppDocumentosRoute,
+  AppEquipesRoute: AppEquipesRoute,
+  AppFinanceiroRoute: AppFinanceiroRoute,
+  AppObrasRoute: AppObrasRouteWithChildren,
+  AppOcorrenciasRoute: AppOcorrenciasRoute,
+  AppRelatoriosRoute: AppRelatoriosRoute,
+  AppTarefasRoute: AppTarefasRoute,
+}
+
+const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   SplatRoute: SplatRoute,
+  AppRoute: AppRouteWithChildren,
+  RegistrarRoute: RegistrarRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

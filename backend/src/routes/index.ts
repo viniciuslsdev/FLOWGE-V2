@@ -1,8 +1,20 @@
 import { Router } from 'express'
 import { saudeRouter } from './saude.routes'
 import { authRouter } from './auth.routes'
+import { obraRouter, etapaRouter } from './obra.routes'
+import { tarefaRouter } from './tarefa.routes'
+import { ocorrenciaRouter } from './ocorrencia.routes'
+import { dashboardRouter, atividadeRouter } from './dashboard.routes'
+import { lancamentoRouter } from './lancamento.routes'
 
 export const apiRouter = Router()
 
 apiRouter.use('/saude', saudeRouter)
 apiRouter.use('/auth', authRouter)
+apiRouter.use('/obras', obraRouter)
+apiRouter.use('/etapas', etapaRouter)
+apiRouter.use('/tarefas', tarefaRouter)
+apiRouter.use('/ocorrencias', ocorrenciaRouter)
+apiRouter.use('/dashboard', dashboardRouter)
+apiRouter.use('/atividades', atividadeRouter)
+apiRouter.use('/lancamentos', lancamentoRouter)
