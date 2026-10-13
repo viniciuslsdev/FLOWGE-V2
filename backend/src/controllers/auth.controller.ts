@@ -32,6 +32,20 @@ export class AuthController {
     res.status(200).json({ usuario })
   }
 
+  async preferencias(req: Request, res: Response): Promise<void> {
+    const usuarioId = (req.usuario as any)?.id
+    if (!usuarioId) throw new Error('sem usuário')
+    const preferencias = await authService.obterPreferencias(usuarioId)
+    res.status(200).json({ preferencias })
+  }
+
+  async atualizarPreferencias(req: Request, res: Response): Promise<void> {
+    const usuarioId = (req.usuario as any)?.id
+    if (!usuarioId) throw new Error('sem usuário')
+    const preferencias = await authService.atualizarPreferencias(usuarioId, req.body?.preferencias ?? req.body)
+    res.status(200).json({ preferencias })
+  }
+
   async atualizarMe(req: Request, res: Response): Promise<void> {
     const dados = atualizarPerfilSchema.parse(req.body)
     const usuario = await authService.atualizarPerfil(usuarioId(req), dados)

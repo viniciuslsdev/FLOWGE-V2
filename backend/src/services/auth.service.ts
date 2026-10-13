@@ -68,6 +68,19 @@ export class AuthService {
 
     return paraPublico(atualizado)
   }
+
+  async obterPreferencias(usuarioId: string): Promise<unknown> {
+    const usuario = await usuarioRepository.buscarPorId(usuarioId)
+    if (!usuario) throw new NotFoundError('Usuário')
+    return usuario.preferencias ?? {}
+  }
+
+  async atualizarPreferencias(usuarioId: string, preferencias: unknown): Promise<unknown> {
+    const usuario = await usuarioRepository.buscarPorId(usuarioId)
+    if (!usuario) throw new NotFoundError('Usuário')
+    const atualizado = await usuarioRepository.atualizarPerfil(usuarioId, { preferencias })
+    return atualizado.preferencias ?? {}
+  }
 }
 
 export const authService = new AuthService()

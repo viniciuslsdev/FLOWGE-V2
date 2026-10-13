@@ -79,6 +79,7 @@ model Usuario {
   profissao    String
   papel        Papel    @default(ENGENHEIRO)
   plano        Plano    @default(FREE)
+  preferencias Json?
   criado_em    DateTime @default(now())
   atualizado_em DateTime @updatedAt
 
@@ -118,6 +119,7 @@ model Obra {
   materiais Material[]
   fornecedores Fornecedor[]
   documentos Documento[]
+  compromissos Compromisso[]
 
   @@index([dono_id])
   @@map("obras")
@@ -317,4 +319,21 @@ model Documento {
 
   @@index([obra_id])
   @@map("documentos")
+}
+
+model Compromisso {
+  id            String   @id @default(uuid()) @db.Uuid
+  obra_id       String   @db.Uuid
+  titulo        String
+  descricao     String?
+  data          DateTime @db.Date
+  hora_inicio   String?
+  hora_fim      String?
+  criado_em     DateTime @default(now())
+  atualizado_em DateTime @updatedAt
+
+  obra Obra @relation(fields: [obra_id], references: [id], onDelete: Cascade)
+
+  @@index([obra_id, data])
+  @@map("compromissos")
 }

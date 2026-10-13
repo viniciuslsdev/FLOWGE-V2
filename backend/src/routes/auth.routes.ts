@@ -15,3 +15,5 @@ authRouter.get('/me', autenticar, (req, res) => authController.me(req, res))
 
 /** PUT /api/v1/auth/me - atualiza nome e profissão */
 authRouter.put('/me', autenticar, (req, res) => authController.atualizarMe(req, res))
+authRouter.get('/preferences', autenticar, (req, res) => authController.preferencias(req, res))
+authRouter.put('/preferences', autenticar, (req, res) => authController.atualizarPreferencias(req, res))

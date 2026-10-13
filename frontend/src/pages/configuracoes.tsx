@@ -1,12 +1,19 @@
 /** Página de configurações do usuário. */
 
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { api } from '../services/api'
 import { useAuth } from '../contexts/auth'
 import { ROTULOS_PAPEL, ROTULOS_PLANO } from '../lib/constantes'
 
 export function ConfiguracoesPage() {
   const { usuario, atualizarUsuario } = useAuth()
+  const [prefs, setPrefs] = useState<Record<string, boolean>>({ calendario: true, financeiro: true, materiais: true, relatorios: true })
+
+  useEffect(() => {
+    api.get<{ preferencias: Record<string, boolean> | null }>('/auth/preferences').then((r) => {
+      if (r.preferencias) setPrefs((p) => ({ ...p, ...(r.preferencias as Record<string, boolean>) }))
+    }).catch(() => {})
+  }, [])
   const [nome, setNome] = useState(usuario?.nome ?? '')
   const [profissao, setProfissao] = useState(usuario?.profissao ?? '')
   const [senhaAtual, setSenhaAtual] = useState('')
@@ -114,6 +121,26 @@ export function ConfiguracoesPage() {
             {salvando ? 'Alterando…' : 'Alterar senha'}
           </button>
         </form>
+      </div>
+      <div className="rounded-[12px] border border-[var(--cor-borda)] bg-[var(--cor-superficie)] p-5">
+        <h2 className="mb-4 text-sm font-semibold">Preferências e módulos</h2>
+        <div className="space-y-3">
+          {Object.entries(prefs).map(([chave, valor]) => (
+            <label key={chave} className="flex items-center justify-between rounded-[8px] border border-[var(--cor-borda)] bg-[var(--cor-fundo)] px-3 py-2">
+              <span className="text-sm capitalize">{chave}</span>
+              <input
+                type="checkbox"
+                checked={valor}
+                onChange={(e) => {
+                  const novo = { ...prefs, [chave]: e.target.checked }
+                  setPrefs(novo)
+                  api.put('/auth/preferences', { preferencias: novo }).catch(() => {})
+                }}
+                className="h-4 w-4"
+              />
+            </label>
+          ))}
+        </div>
       </div>
     </div>
   )

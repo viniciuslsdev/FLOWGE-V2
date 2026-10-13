@@ -9,6 +9,7 @@ import { lancamentoRouter } from './lancamento.routes'
 import { adminRouter } from './admin.routes'
 import { materialRouter, fornecedorRouter } from './material.routes'
 import { documentoRouter } from './documento.routes'
+import { compromissoRouter } from './compromisso.routes'
 
 export const apiRouter = Router()
 
@@ -25,4 +26,5 @@ apiRouter.use('/admin', adminRouter)
 apiRouter.use('/materiais', materialRouter)
 apiRouter.use('/fornecedores', fornecedorRouter)
 apiRouter.use('/documentos', documentoRouter)
+apiRouter.use('/compromissos', compromissoRouter)
 

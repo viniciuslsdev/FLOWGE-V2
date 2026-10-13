@@ -10,4 +10,5 @@ export interface UsuarioPublico {
   papel: Papel
   plano: Plano
   criado_em: Date
+  preferencias?: unknown
 }

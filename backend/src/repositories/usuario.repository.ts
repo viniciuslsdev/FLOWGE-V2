@@ -14,6 +14,7 @@ export function paraPublico(usuario: Usuario): UsuarioPublico {
     papel: usuario.papel,
     plano: usuario.plano,
     criado_em: usuario.criado_em,
+    preferencias: usuario.preferencias,
   }
 }
 
@@ -39,7 +40,7 @@ export class UsuarioRepository {
     return prisma.usuario.findUnique({ where: { id } })
   }
 
-  async atualizarPerfil(id: string, dados: { nome?: string; profissao?: string }): Promise<Usuario> {
+  async atualizarPerfil(id: string, dados: { nome?: string; profissao?: string; preferencias?: any }): Promise<Usuario> {
     return prisma.usuario.update({ where: { id }, data: dados })
   }
 }
