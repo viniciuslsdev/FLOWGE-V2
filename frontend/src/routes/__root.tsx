@@ -4,6 +4,11 @@ import type { ReactNode } from 'react'
 
 import '~/styles/app.css'
 import { AuthProvider } from '~/contexts/auth'
+import { inicializarTema } from '~/lib/tema'
+
+if (typeof window !== 'undefined') {
+  inicializarTema()
+}
 
 export const Route = createRootRoute({
   head: () => ({

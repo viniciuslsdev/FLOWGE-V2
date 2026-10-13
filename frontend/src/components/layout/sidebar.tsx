@@ -13,8 +13,12 @@ import {
   Settings,
   Wallet,
   LogOut,
+  Sun,
+  Moon,
 } from 'lucide-react'
 import { useAuth } from '../../contexts/auth'
+import { obterTema, alternarTema, type Tema } from '../../lib/tema'
+import { useState } from 'react'
 
 const ITENS = [
   { to: '/dashboard', label: 'Dashboard', icone: LayoutDashboard },
@@ -32,6 +36,9 @@ const ITENS = [
 export function Sidebar() {
   const { usuario, logout } = useAuth()
   const location = useLocation()
+  const [temaAtual, setTemaAtual] = useState<Tema>(obterTema())
+
+  const alternar = () => setTemaAtual(alternarTema())
 
   return (
     <aside className="flex h-screen w-60 flex-col border-r border-[var(--cor-borda)] bg-[var(--cor-superficie)]">
@@ -69,8 +76,15 @@ export function Sidebar() {
           onClick={logout}
           className="mt-2 flex w-full items-center gap-2 rounded-[6px] px-2 py-1.5 text-xs text-[var(--cor-texto-suave)] transition-colors hover:bg-[var(--cor-hover)] hover:text-[var(--cor-texto)]"
         >
-          <LogOut className="h-3.5 w-3.5" />
+                        <LogOut className="h-3.5 w-3.5" />
           Sair
+        </button>
+        <button
+          onClick={alternar}
+          className="mt-1 flex w-full items-center gap-2 rounded-[6px] px-2 py-1.5 text-xs text-[var(--cor-texto-suave)] transition-colors hover:bg-[var(--cor-hover)] hover:text-[var(--cor-texto)]"
+        >
+          {temaAtual === 'escuro' ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
+          {temaAtual === 'escuro' ? 'Tema claro' : 'Tema escuro'}
         </button>
       </div>
     </aside>
