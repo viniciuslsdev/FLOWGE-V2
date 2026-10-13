@@ -115,6 +115,8 @@ model Obra {
   ocorrencias Ocorrencia[]
   atividades  Atividade[]
   lancamentos LancamentoFinanceiro[]
+  materiais Material[]
+  fornecedores Fornecedor[]
 
   @@index([dono_id])
   @@map("obras")
@@ -258,4 +260,42 @@ model Atividade {
   @@index([obra_id, criado_em])
   @@index([usuario_id])
   @@map("atividades")
+}
+
+model Fornecedor {
+  id            String   @id @default(uuid()) @db.Uuid
+  obra_id       String   @db.Uuid
+  nome          String
+  tipo          String?
+  contato       String?
+  email         String?
+  telefone      String?
+  cnpj          String?  @db.VarChar(18)
+  criado_em     DateTime @default(now())
+  atualizado_em DateTime @updatedAt
+
+  obra      Obra     @relation(fields: [obra_id], references: [id], onDelete: Cascade)
+  materiais Material[]
+
+  @@index([obra_id])
+  @@map("fornecedores")
+}
+
+model Material {
+  id                String   @id @default(uuid()) @db.Uuid
+  obra_id           String   @db.Uuid
+  nome              String
+  unidade           String
+  quantidade_estoque Decimal  @db.Decimal(14, 3)
+  quantidade_minima  Decimal  @default(0) @db.Decimal(14, 3)
+  preco_unitario    Decimal? @db.Decimal(14, 2)
+  fornecedor_id     String?  @db.Uuid
+  criado_em         DateTime @default(now())
+  atualizado_em     DateTime @updatedAt
+
+  obra       Obra       @relation(fields: [obra_id], references: [id], onDelete: Cascade)
+  fornecedor Fornecedor? @relation(fields: [fornecedor_id], references: [id])
+
+  @@index([obra_id])
+  @@map("materiais")
 }

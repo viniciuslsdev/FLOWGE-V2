@@ -14,6 +14,7 @@ import {
   Shield,
   Wallet,
   LogOut,
+  Package,
   Sun,
   Moon,
 } from 'lucide-react'
@@ -31,6 +32,7 @@ const ITENS = [
   { to: '/equipes', label: 'Equipes', icone: Users },
   { to: '/relatorios', label: 'Relatórios', icone: FileText },
   { to: '/financeiro', label: 'Financeiro', icone: Wallet },
+  { to: '/materiais', label: 'Materiais', icone: Package },
   { to: '/configuracoes', label: 'Configurações', icone: Settings },
   { to: '/admin', label: 'Administração', icone: Shield },
 ]
