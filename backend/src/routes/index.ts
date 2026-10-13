@@ -8,6 +8,7 @@ import { dashboardRouter, atividadeRouter } from './dashboard.routes'
 import { lancamentoRouter } from './lancamento.routes'
 import { adminRouter } from './admin.routes'
 import { materialRouter, fornecedorRouter } from './material.routes'
+import { documentoRouter } from './documento.routes'
 
 export const apiRouter = Router()
 
@@ -23,4 +24,5 @@ apiRouter.use('/lancamentos', lancamentoRouter)
 apiRouter.use('/admin', adminRouter)
 apiRouter.use('/materiais', materialRouter)
 apiRouter.use('/fornecedores', fornecedorRouter)
+apiRouter.use('/documentos', documentoRouter)
 
