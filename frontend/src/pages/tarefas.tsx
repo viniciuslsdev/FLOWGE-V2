@@ -33,6 +33,7 @@ export function TarefasPage() {
   const [carregando, setCarregando] = useState(true)
   const [erro, setErro] = useState('')
   const [mostrarForm, setMostrarForm] = useState(false)
+  const [visao, setVisao] = useState<'lista' | 'kanban'>('lista')
   const [salvando, setSalvando] = useState(false)
   const [erroForm, setErroForm] = useState('')
   const [form, setForm] = useState({ titulo: '', descricao: '', obraId: '', responsavelId: '', prioridade: 'MEDIA', prazo: '' })
@@ -153,12 +154,49 @@ export function TarefasPage() {
 
       {erro && <div className="rounded-[8px] border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{erro}</div>}
 
+      <div className="flex gap-2">
+        <button onClick={() => setVisao('lista')} className={`rounded-[8px] border px-3 py-1.5 text-xs font-medium ${visao === 'lista' ? 'border-[var(--cor-primaria)] bg-[var(--cor-primaria-suave)] text-[var(--cor-primaria)]' : 'border-[var(--cor-borda)] bg-[var(--cor-superficie)] text-[var(--cor-texto-suave)]'}`}>Lista</button>
+        <button onClick={() => setVisao('kanban')} className={`rounded-[8px] border px-3 py-1.5 text-xs font-medium ${visao === 'kanban' ? 'border-[var(--cor-primaria)] bg-[var(--cor-primaria-suave)] text-[var(--cor-primaria)]' : 'border-[var(--cor-borda)] bg-[var(--cor-superficie)] text-[var(--cor-texto-suave)]'}`}>Kanban</button>
+      </div>
+
       {carregando ? (
         <div className="py-10 text-center text-sm text-[var(--cor-texto-suave)]">Carregando…</div>
       ) : tarefas.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-[12px] border border-dashed border-[var(--cor-borda)] py-16">
           <ListTodo className="mb-3 h-10 w-10 text-[var(--cor-texto-fraco)]" />
           <p className="text-sm text-[var(--cor-texto-suave)]">Nenhuma tarefa encontrada.</p>
+        </div>
+      ) : visao === 'kanban' ? (
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+          {(['A_FAZER', 'EM_ANDAMENTO', 'CONCLUIDA'] as const).map((status) => (
+            <div key={status} className="rounded-[12px] border border-[var(--cor-borda)] bg-[var(--cor-superficie)] p-3">
+              <div className="mb-2 flex items-center justify-between">
+                <h3 className="text-sm font-semibold">{ROTULOS_STATUS_TAREFA[status]}</h3>
+                <span className="rounded-full bg-[var(--cor-fundo)] px-2 py-0.5 text-xs text-[var(--cor-texto-suave)]">
+                  {tarefas.filter((t) => t.status === status).length}
+                </span>
+              </div>
+              <div className="space-y-2">
+                {tarefas.filter((t) => t.status === status).map((t) => (
+                  <div key={t.id} className="rounded-[8px] border border-[var(--cor-borda)] bg-[var(--cor-fundo)] p-2.5">
+                    <div className="text-sm font-medium">{t.titulo}</div>
+                    <div className="text-xs text-[var(--cor-texto-fraco)]">{t.obra.nome}</div>
+                    {t.responsavel && <div className="text-xs text-[var(--cor-texto-fraco)]">{t.responsavel.nome}</div>}
+                    {t.prazo && <div className="text-xs text-[var(--cor-texto-suave)]">{formatarData(t.prazo)}</div>}
+                    <div className="mt-2 flex gap-1">
+                      {(['A_FAZER', 'EM_ANDAMENTO', 'CONCLUIDA'] as const)
+                        .filter((s) => s !== status)
+                        .map((s) => (
+                          <button key={s} onClick={() => mudarStatus(t.id, s)} className="rounded-[6px] bg-[var(--cor-primaria-suave)] px-2 py-0.5 text-[10px] font-medium text-[var(--cor-primaria)] hover:bg-[var(--cor-primaria)] hover:text-white">
+                            → {ROTULOS_STATUS_TAREFA[s]}
+                          </button>
+                        ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
         </div>
       ) : (
         <div className="rounded-[12px] border border-[var(--cor-borda)] bg-[var(--cor-superficie)]">
