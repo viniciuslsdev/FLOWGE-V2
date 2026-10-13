@@ -5,6 +5,7 @@ import { api } from '../services/api'
 import { formatarMoeda } from '../lib/format'
 import { ROTULOS_STATUS_OBRA, COR_STATUS_OBRA } from '../lib/constantes'
 import { FileText, TrendingUp, TrendingDown } from 'lucide-react'
+import { PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Legend } from 'recharts'
 
 interface ObraRelatorio {
   id: string
@@ -75,6 +76,36 @@ export function RelatoriosPage() {
               <div className="mt-1 h-1.5 rounded-full bg-[var(--cor-fundo)]">
                 <div className="h-full rounded-full bg-[var(--cor-primaria)]" style={{ width: `${Math.min(percentualGasto, 100)}%` }} />
               </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <div className="rounded-[12px] border border-[var(--cor-borda)] bg-[var(--cor-superficie)] p-4">
+              <h2 className="mb-3 text-sm font-semibold">Distribuição por status</h2>
+              <ResponsiveContainer width="100%" height={220}>
+                <PieChart>
+                  <Pie data={Object.entries(obras.reduce((acc: Record<string, number>, o) => { acc[o.status] = (acc[o.status] ?? 0) + 1; return acc }, {})).map(([name, value]) => ({ name, value }))} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={80} label>
+                    {Object.keys(obras.reduce((acc: Record<string, number>, o) => { acc[o.status] = (acc[o.status] ?? 0) + 1; return acc }, {})).map((_, i) => (
+                      <Cell key={i} fill={['#1f4fd8', '#128a4b', '#a86a05', '#c62828'][i % 4]} />
+                    ))}
+                  </Pie>
+                  <Tooltip />
+                  <Legend />
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
+            <div className="rounded-[12px] border border-[var(--cor-borda)] bg-[var(--cor-superficie)] p-4">
+              <h2 className="mb-3 text-sm font-semibold">Orçamento vs Executado</h2>
+              <ResponsiveContainer width="100%" height={220}>
+                <BarChart data={obras.map((o) => ({ nome: o.nome.slice(0, 12), orcamento: Number(o.orcamento), executado: Number(o.valor_executado) }))}>
+                  <XAxis dataKey="nome" tick={{ fontSize: 10 }} />
+                  <YAxis tick={{ fontSize: 10 }} />
+                  <Tooltip />
+                  <Legend />
+                  <Bar dataKey="orcamento" fill="#1f4fd8" name="Orçamento" />
+                  <Bar dataKey="executado" fill="#c62828" name="Executado" />
+                </BarChart>
+              </ResponsiveContainer>
             </div>
           </div>
 
