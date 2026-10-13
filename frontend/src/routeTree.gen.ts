@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as SplatRouteImport } from './routes/$'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as RegistrarRouteImport } from './routes/registrar'
+import { Route as AppAdminRouteImport } from './routes/_app/admin'
 import { Route as AppCalendarioRouteImport } from './routes/_app/calendario'
 import { Route as AppConfiguracoesRouteImport } from './routes/_app/configuracoes'
 import { Route as AppDashboardRouteImport } from './routes/_app/dashboard'
@@ -43,6 +44,11 @@ const RegistrarRoute = RegistrarRouteImport.update({
   id: '/registrar',
   path: '/registrar',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AppAdminRoute = AppAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => AppRoute,
 } as any)
 const AppCalendarioRoute = AppCalendarioRouteImport.update({
   id: '/calendario',
@@ -104,6 +110,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$': typeof SplatRoute
   '/registrar': typeof RegistrarRoute
+  '/admin': typeof AppAdminRoute
   '/calendario': typeof AppCalendarioRoute
   '/configuracoes': typeof AppConfiguracoesRoute
   '/dashboard': typeof AppDashboardRoute
@@ -120,6 +127,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$': typeof SplatRoute
   '/registrar': typeof RegistrarRoute
+  '/admin': typeof AppAdminRoute
   '/calendario': typeof AppCalendarioRoute
   '/configuracoes': typeof AppConfiguracoesRoute
   '/dashboard': typeof AppDashboardRoute
@@ -138,6 +146,7 @@ export interface FileRoutesById {
   '/$': typeof SplatRoute
   '/_app': typeof AppRouteWithChildren
   '/registrar': typeof RegistrarRoute
+  '/_app/admin': typeof AppAdminRoute
   '/_app/calendario': typeof AppCalendarioRoute
   '/_app/configuracoes': typeof AppConfiguracoesRoute
   '/_app/dashboard': typeof AppDashboardRoute
@@ -156,6 +165,7 @@ export interface FileRouteTypes {
     | '/'
     | '/$'
     | '/registrar'
+    | '/admin'
     | '/calendario'
     | '/configuracoes'
     | '/dashboard'
@@ -172,6 +182,7 @@ export interface FileRouteTypes {
     | '/'
     | '/$'
     | '/registrar'
+    | '/admin'
     | '/calendario'
     | '/configuracoes'
     | '/dashboard'
@@ -189,6 +200,7 @@ export interface FileRouteTypes {
     | '/$'
     | '/_app'
     | '/registrar'
+    | '/_app/admin'
     | '/_app/calendario'
     | '/_app/configuracoes'
     | '/_app/dashboard'
@@ -238,6 +250,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/registrar'
       preLoaderRoute: typeof RegistrarRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_app/admin': {
+      id: '/_app/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AppAdminRouteImport
+      parentRoute: typeof AppRoute
     }
     '/_app/calendario': {
       id: '/_app/calendario'
@@ -332,6 +351,7 @@ const AppObrasRouteWithChildren = AppObrasRoute._addFileChildren(
 )
 
 interface AppRouteChildren {
+  AppAdminRoute: typeof AppAdminRoute
   AppCalendarioRoute: typeof AppCalendarioRoute
   AppConfiguracoesRoute: typeof AppConfiguracoesRoute
   AppDashboardRoute: typeof AppDashboardRoute
@@ -345,6 +365,7 @@ interface AppRouteChildren {
 }
 
 const AppRouteChildren: AppRouteChildren = {
+  AppAdminRoute: AppAdminRoute,
   AppCalendarioRoute: AppCalendarioRoute,
   AppConfiguracoesRoute: AppConfiguracoesRoute,
   AppDashboardRoute: AppDashboardRoute,

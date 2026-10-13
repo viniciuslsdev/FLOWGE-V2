@@ -11,6 +11,7 @@ import {
   Users,
   FileText,
   Settings,
+  Shield,
   Wallet,
   LogOut,
   Sun,
@@ -31,6 +32,7 @@ const ITENS = [
   { to: '/relatorios', label: 'Relatórios', icone: FileText },
   { to: '/financeiro', label: 'Financeiro', icone: Wallet },
   { to: '/configuracoes', label: 'Configurações', icone: Settings },
+  { to: '/admin', label: 'Administração', icone: Shield },
 ]
 
 export function Sidebar() {
