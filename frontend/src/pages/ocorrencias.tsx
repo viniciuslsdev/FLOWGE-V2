@@ -18,6 +18,7 @@ interface Ocorrencia {
   prioridade: string
   obra: Obra
   responsavel: { nome: string } | null
+  _count?: { anexos: number }
 }
 
 interface RespostaOcorrencias {
@@ -77,6 +78,23 @@ export function OcorrenciasPage() {
       setErroForm((err as { mensagem?: string }).mensagem ?? 'Erro ao criar ocorrência.')
     } finally {
       setSalvando(false)
+    }
+  }
+
+  const [enviandoAnexo, setEnviandoAnexo] = useState<string | null>(null)
+
+  async function enviarAnexos(id: string, files: FileList | null) {
+    if (!files || files.length === 0) return
+    setEnviandoAnexo(id)
+    try {
+      const form = new FormData()
+      Array.from(files).forEach((f) => form.append('arquivos', f))
+      await api.post(`/ocorrencias/${id}/anexos`, form, { formData: true, body: form } as never)
+      carregar()
+    } catch (err) {
+      alert((err as { mensagem?: string }).mensagem ?? 'Erro ao enviar anexo.')
+    } finally {
+      setEnviandoAnexo(null)
     }
   }
 
@@ -176,6 +194,15 @@ export function OcorrenciasPage() {
                   <select value={o.status} onChange={(e) => mudarStatus(o.id, e.target.value)} className={`rounded-full border-0 px-2 py-0.5 text-xs font-medium ${COR_STATUS_OCORRENCIA[o.status] ?? ''}`}>
                     {Object.entries(ROTULOS_STATUS_OCORRENCIA).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
                   </select>
+                  <label className="cursor-pointer rounded p-1 text-[var(--cor-texto-fraco)] hover:bg-blue-50 hover:text-blue-600" title="Anexar arquivos">
+                    <input type="file" multiple accept="image/*,application/pdf" className="hidden" onChange={(e) => enviarAnexos(o.id, e.target.files)} disabled={enviandoAnexo === o.id} />
+                    <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.657-5.657l-6.415 6.586a6 6 0 108.486 8.485L20.5 13" /></svg>
+                  </label>
+                  {(o._count?.anexos ?? 0) > 0 && (
+                    <span className="rounded-full bg-[var(--cor-fundo)] px-1.5 py-0.5 text-[10px] text-[var(--cor-texto-suave)]">
+                      {o._count?.anexos} anexo{(o._count?.anexos ?? 0) > 1 ? 's' : ''}
+                    </span>
+                  )}
                   <button onClick={() => excluir(o.id)} className="rounded p-1 text-[var(--cor-texto-fraco)] hover:bg-red-50 hover:text-red-600">
                     <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
                   </button>
