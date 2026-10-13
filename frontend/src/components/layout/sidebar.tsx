@@ -13,6 +13,7 @@ import {
   Settings,
   Shield,
   Wallet,
+  LayoutTemplate,
   LogOut,
   Package,
   Sun,
@@ -34,6 +35,7 @@ const ITENS = [
   { to: '/financeiro', label: 'Financeiro', icone: Wallet },
   { to: '/materiais', label: 'Materiais', icone: Package },
   { to: '/configuracoes', label: 'Configurações', icone: Settings },
+  { to: '/kanban', label: 'Kanban', icone: LayoutTemplate },
   { to: '/admin', label: 'Administração', icone: Shield },
 ]
 

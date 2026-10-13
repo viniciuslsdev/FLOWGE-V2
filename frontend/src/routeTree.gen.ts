@@ -20,6 +20,7 @@ import { Route as AppDashboardRouteImport } from './routes/_app/dashboard'
 import { Route as AppDocumentosRouteImport } from './routes/_app/documentos'
 import { Route as AppEquipesRouteImport } from './routes/_app/equipes'
 import { Route as AppFinanceiroRouteImport } from './routes/_app/financeiro'
+import { Route as AppKanbanRouteImport } from './routes/_app/kanban'
 import { Route as AppMateriaisRouteImport } from './routes/_app/materiais'
 import { Route as AppObrasRouteImport } from './routes/_app/obras'
 import { Route as AppOcorrenciasRouteImport } from './routes/_app/ocorrencias'
@@ -81,6 +82,11 @@ const AppFinanceiroRoute = AppFinanceiroRouteImport.update({
   path: '/financeiro',
   getParentRoute: () => AppRoute,
 } as any)
+const AppKanbanRoute = AppKanbanRouteImport.update({
+  id: '/kanban',
+  path: '/kanban',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppMateriaisRoute = AppMateriaisRouteImport.update({
   id: '/materiais',
   path: '/materiais',
@@ -123,6 +129,7 @@ export interface FileRoutesByFullPath {
   '/documentos': typeof AppDocumentosRoute
   '/equipes': typeof AppEquipesRoute
   '/financeiro': typeof AppFinanceiroRoute
+  '/kanban': typeof AppKanbanRoute
   '/materiais': typeof AppMateriaisRoute
   '/obras': typeof AppObrasRouteWithChildren
   '/ocorrencias': typeof AppOcorrenciasRoute
@@ -141,6 +148,7 @@ export interface FileRoutesByTo {
   '/documentos': typeof AppDocumentosRoute
   '/equipes': typeof AppEquipesRoute
   '/financeiro': typeof AppFinanceiroRoute
+  '/kanban': typeof AppKanbanRoute
   '/materiais': typeof AppMateriaisRoute
   '/obras': typeof AppObrasRouteWithChildren
   '/ocorrencias': typeof AppOcorrenciasRoute
@@ -161,6 +169,7 @@ export interface FileRoutesById {
   '/_app/documentos': typeof AppDocumentosRoute
   '/_app/equipes': typeof AppEquipesRoute
   '/_app/financeiro': typeof AppFinanceiroRoute
+  '/_app/kanban': typeof AppKanbanRoute
   '/_app/materiais': typeof AppMateriaisRoute
   '/_app/obras': typeof AppObrasRouteWithChildren
   '/_app/ocorrencias': typeof AppOcorrenciasRoute
@@ -181,6 +190,7 @@ export interface FileRouteTypes {
     | '/documentos'
     | '/equipes'
     | '/financeiro'
+    | '/kanban'
     | '/materiais'
     | '/obras'
     | '/ocorrencias'
@@ -199,6 +209,7 @@ export interface FileRouteTypes {
     | '/documentos'
     | '/equipes'
     | '/financeiro'
+    | '/kanban'
     | '/materiais'
     | '/obras'
     | '/ocorrencias'
@@ -218,6 +229,7 @@ export interface FileRouteTypes {
     | '/_app/documentos'
     | '/_app/equipes'
     | '/_app/financeiro'
+    | '/_app/kanban'
     | '/_app/materiais'
     | '/_app/obras'
     | '/_app/ocorrencias'
@@ -312,6 +324,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppFinanceiroRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/kanban': {
+      id: '/_app/kanban'
+      path: '/kanban'
+      fullPath: '/kanban'
+      preLoaderRoute: typeof AppKanbanRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/materiais': {
       id: '/_app/materiais'
       path: '/materiais'
@@ -377,6 +396,7 @@ interface AppRouteChildren {
   AppDocumentosRoute: typeof AppDocumentosRoute
   AppEquipesRoute: typeof AppEquipesRoute
   AppFinanceiroRoute: typeof AppFinanceiroRoute
+  AppKanbanRoute: typeof AppKanbanRoute
   AppMateriaisRoute: typeof AppMateriaisRoute
   AppObrasRoute: typeof AppObrasRouteWithChildren
   AppOcorrenciasRoute: typeof AppOcorrenciasRoute
@@ -392,6 +412,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppDocumentosRoute: AppDocumentosRoute,
   AppEquipesRoute: AppEquipesRoute,
   AppFinanceiroRoute: AppFinanceiroRoute,
+  AppKanbanRoute: AppKanbanRoute,
   AppMateriaisRoute: AppMateriaisRoute,
   AppObrasRoute: AppObrasRouteWithChildren,
   AppOcorrenciasRoute: AppOcorrenciasRoute,

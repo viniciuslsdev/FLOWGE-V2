@@ -88,6 +88,8 @@ model Usuario {
   tarefas      Tarefa[]
   ocorrencias  Ocorrencia[]
   atividades   Atividade[]
+  quadros      Quadro[]
+  cartao_responsaveis CartaoResponsavel[]
 
   @@map("usuarios")
 }
@@ -336,4 +338,106 @@ model Compromisso {
 
   @@index([obra_id, data])
   @@map("compromissos")
+}
+
+model Quadro {
+  id            String   @id @default(uuid()) @db.Uuid
+  dono_id       String   @db.Uuid
+  nome          String
+  descricao     String?
+  cor           String?  @db.VarChar(20)
+  criado_em     DateTime @default(now())
+  atualizado_em DateTime @updatedAt
+
+  dono    Usuario  @relation(fields: [dono_id], references: [id], onDelete: Cascade)
+  colunas Coluna[]
+  etiquetas Etiqueta[]
+
+  @@index([dono_id])
+  @@map("quadros")
+}
+
+model Coluna {
+  id         String   @id @default(uuid()) @db.Uuid
+  quadro_id  String   @db.Uuid
+  nome       String
+  ordem      Int
+  cor        String?  @db.VarChar(20)
+  criado_em  DateTime @default(now())
+  atualizado_em DateTime @updatedAt
+
+  quadro Quadro   @relation(fields: [quadro_id], references: [id], onDelete: Cascade)
+  cartoes Cartao[]
+
+  @@index([quadro_id, ordem])
+  @@map("colunas")
+}
+
+model Cartao {
+  id          String   @id @default(uuid()) @db.Uuid
+  coluna_id   String   @db.Uuid
+  titulo      String
+  descricao   String?
+  ordem       Int
+  prazo       DateTime? @db.Date
+  prioridade  String?   @db.VarChar(10)
+  criado_em   DateTime  @default(now())
+  atualizado_em DateTime @updatedAt
+
+  coluna     Coluna     @relation(fields: [coluna_id], references: [id], onDelete: Cascade)
+  etiquetas  CartaoEtiqueta[]
+  responsaveis CartaoResponsavel[]
+  checklist  ChecklistItem[]
+
+  @@index([coluna_id, ordem])
+  @@map("cartoes")
+}
+
+model Etiqueta {
+  id         String   @id @default(uuid()) @db.Uuid
+  quadro_id  String   @db.Uuid
+  nome       String
+  cor        String   @db.VarChar(20)
+  criado_em  DateTime @default(now())
+
+  quadro Quadro @relation(fields: [quadro_id], references: [id], onDelete: Cascade)
+  cartoes CartaoEtiqueta[]
+
+  @@map("etiquetas")
+}
+
+model CartaoEtiqueta {
+  cartao_id   String @db.Uuid
+  etiqueta_id String @db.Uuid
+
+  cartao   Cartao   @relation(fields: [cartao_id], references: [id], onDelete: Cascade)
+  etiqueta Etiqueta @relation(fields: [etiqueta_id], references: [id], onDelete: Cascade)
+
+  @@id([cartao_id, etiqueta_id])
+  @@map("cartao_etiquetas")
+}
+
+model CartaoResponsavel {
+  cartao_id  String @db.Uuid
+  usuario_id String @db.Uuid
+
+  cartao  Cartao  @relation(fields: [cartao_id], references: [id], onDelete: Cascade)
+  usuario Usuario @relation(fields: [usuario_id], references: [id], onDelete: Cascade)
+
+  @@id([cartao_id, usuario_id])
+  @@map("cartao_responsaveis")
+}
+
+model ChecklistItem {
+  id         String   @id @default(uuid()) @db.Uuid
+  cartao_id  String   @db.Uuid
+  texto      String
+  concluido  Boolean  @default(false)
+  ordem      Int
+  criado_em  DateTime @default(now())
+
+  cartao Cartao @relation(fields: [cartao_id], references: [id], onDelete: Cascade)
+
+  @@index([cartao_id, ordem])
+  @@map("checklist_items")
 }
