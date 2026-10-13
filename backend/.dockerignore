@@ -1,0 +1,11 @@
+node_modules
+dist
+uploads
+uploads-teste
+.git
+*.md
+tests
+.env
+.env.example
+jest.config.js
+tsconfig.test.json
