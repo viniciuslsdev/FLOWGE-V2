@@ -9,7 +9,7 @@ interface Evento {
   id: string
   titulo: string
   data: string
-  tipo: 'TAREFA' | 'OCORRENCIA'
+  tipo: 'TAREFA' | 'OCORRENCIA' | 'COMPROMISSO'
   status: string
   obra: { nome: string }
 }
@@ -23,9 +23,10 @@ export function CalendarioPage() {
   const carregar = useCallback(async () => {
     setCarregando(true)
     try {
-      const [tarefas, ocorrencias] = await Promise.all([
+      const [tarefas, ocorrencias, compromissos] = await Promise.all([
         api.get<{ dados: Array<{ id: string; titulo: string; prazo: string | null; status: string; obra: { nome: string } }> }>('/tarefas?limite=100'),
         api.get<{ dados: Array<{ id: string; titulo: string; data: string; status: string; obra: { nome: string } }> }>('/ocorrencias?limite=100'),
+        api.get<{ compromissos: Array<{ id: string; titulo: string; data: string; hora_inicio: string | null; status?: string; obra: { nome: string } }> }>('/compromissos'),
       ])
 
       const lista: Evento[] = [
@@ -120,7 +121,7 @@ export function CalendarioPage() {
                     <div
                       key={ev.id}
                       className={`mb-0.5 truncate rounded px-1 py-0.5 text-[10px] ${
-                        ev.tipo === 'TAREFA' ? 'bg-blue-50 text-blue-700' : 'bg-amber-50 text-amber-700'
+                        ev.tipo === 'TAREFA' ? 'bg-blue-50 text-blue-700' : ev.tipo === 'OCORRENCIA' ? 'bg-amber-50 text-amber-700' : 'bg-emerald-50 text-emerald-700'
                       }`}
                       title={`${ev.titulo} — ${ev.obra.nome}`}
                     >
@@ -138,6 +139,7 @@ export function CalendarioPage() {
       <div className="flex gap-4 text-xs text-[var(--cor-texto-suave)]">
         <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-blue-500" /> Tarefa (prazo)</span>
         <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-amber-500" /> Ocorrência</span>
+        <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-emerald-500" /> Compromisso</span>
       </div>
     </div>
   )

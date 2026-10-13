@@ -67,6 +67,7 @@ interface DashboardData {
 }
 
 export function DashboardPage() {
+  const [mostrarOnboarding, setMostrarOnboarding] = useState(() => (typeof window !== 'undefined' && localStorage.getItem('flowge.onboarding') !== 'concluido'))
   const { usuario } = useAuth()
   const [dados, setDados] = useState<DashboardData | null>(null)
   const [erro, setErro] = useState('')
@@ -106,6 +107,7 @@ export function DashboardPage() {
   const c = dados?.contagens
 
   return (
+    <>
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Dashboard</h1>
@@ -240,6 +242,24 @@ export function DashboardPage() {
         </Secao>
       </div>
     </div>
+
+      {mostrarOnboarding && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-md rounded-[12px] border border-[var(--cor-borda)] bg-[var(--cor-superficie)] p-6 shadow-xl">
+            <h2 className="text-lg font-semibold">Bem-vindo ao FlowGE</h2>
+            <p className="mt-2 text-sm text-[var(--cor-texto-suave)]">
+              Comece criando sua primeira obra e adicione etapas, tarefas e ocorrências. Use o menu lateral para navegar entre os módulos.
+            </p>
+            <button
+              onClick={() => { localStorage.setItem('flowge.onboarding', 'concluido'); setMostrarOnboarding(false) }}
+              className="mt-4 rounded-[8px] bg-[var(--cor-primaria)] px-4 py-2 text-sm font-medium text-white hover:bg-[var(--cor-primaria-forte)]"
+            >
+              Entendi, começar
+            </button>
+          </div>
+        </div>
+      )}
+    </>
   )
 }
 
