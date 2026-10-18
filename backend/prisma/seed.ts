@@ -416,6 +416,17 @@ const OCORRENCIAS: OcorrenciaSeed[] = [
 async function main(): Promise<void> {
   console.log('[seed] limpando dados existentes...')
   // A ordem importa por causa das chaves estrangeiras.
+  await prisma.comentario.deleteMany()
+  await prisma.anexoCartao.deleteMany()
+  await prisma.checklistItem.deleteMany()
+  await prisma.checklist.deleteMany()
+  await prisma.cartaoMembro.deleteMany()
+  await prisma.cartaoEtiqueta.deleteMany()
+  await prisma.etiqueta.deleteMany()
+  await prisma.cartao.deleteMany()
+  await prisma.coluna.deleteMany()
+  await prisma.quadroMembro.deleteMany()
+  await prisma.quadro.deleteMany()
   await prisma.ocorrenciaEtapa.deleteMany()
   await prisma.anexo.deleteMany()
   await prisma.atividade.deleteMany()
@@ -645,6 +656,9 @@ async function main(): Promise<void> {
       prisma.atividade.count(),
     ])
 
+  console.log('[seed] criando quadro de demonstração...')
+  await criarQuadroDemo(tiberio.id, usuarioPorEmail)
+
   console.log('[seed] concluído:')
   console.log(`  usuários: ${usuarios} | obras: ${obras} | etapas: ${etapas}`)
   console.log(
@@ -652,6 +666,176 @@ async function main(): Promise<void> {
   )
   console.log(`  atividades: ${atividades}`)
   console.log(`\n  Login de exemplo: tiberio@flowge.com.br / ${SENHA_PADRAO}`)
+}
+
+/** Cria um quadro de demonstração completo para o usuário de exemplo. */
+async function criarQuadroDemo(
+  donoId: string,
+  usuarioPorEmail: Map<string, { id: string; nome: string }>,
+): Promise<void> {
+  const quadro = await prisma.quadro.create({
+    data: {
+      nome: 'Obra Residencial Tibério',
+      fundo: 'azul-1',
+      dono_id: donoId,
+      membros: {
+        create: [
+          { usuario_id: donoId, papel: 'ADMIN' },
+          ...['carlos@flowge.com.br', 'marina@flowge.com.br', 'rafael@flowge.com.br'].map((email) => ({
+            usuario_id: usuarioPorEmail.get(email)!.id,
+            papel: 'MEMBRO' as const,
+          })),
+        ],
+      },
+    },
+  })
+
+  const colunasSeed = ['Backlog', 'Em andamento', 'Feito', 'Testes', 'Entregues']
+  const colunas = []
+  for (const [i, titulo] of colunasSeed.entries()) {
+    colunas.push(
+      await prisma.coluna.create({
+        data: { quadro_id: quadro.id, titulo, posicao: 65536 * (i + 1) },
+      }),
+    )
+  }
+
+  const etiquetasSeed: Array<{ nome: string; cor: 'VERDE' | 'AMARELO' | 'LARANJA' | 'VERMELHO' | 'ROXO' | 'AZUL' | 'LIMA' | 'ROSA' | 'CEU' | 'CINZA' }> = [
+    { nome: 'Estrutura', cor: 'AZUL' },
+    { nome: 'Elétrica', cor: 'AMARELO' },
+    { nome: 'Hidrossanitária', cor: 'CEU' },
+    { nome: 'Acabamento', cor: 'VERDE' },
+    { nome: 'Urgente', cor: 'VERMELHO' },
+  ]
+  const etiquetas = []
+  for (const e of etiquetasSeed) {
+    etiquetas.push(await prisma.etiqueta.create({ data: { quadro_id: quadro.id, ...e } }))
+  }
+
+  const cartoesSeed: Array<{
+    titulo: string
+    descricao?: string
+    coluna: number
+    etiquetas: number[]
+    membros: string[]
+    dataEntrega?: number
+    concluido?: boolean
+    checklist?: string[]
+  }> = [
+    {
+      titulo: 'Conferir projeto estrutural do 5º pavimento',
+      descricao: 'Revisar prancha de armaduras antes da concretagem.',
+      coluna: 0,
+      etiquetas: [0],
+      membros: ['carlos@flowge.com.br'],
+      dataEntrega: 3,
+      checklist: ['Baixar pranchas atualizadas', 'Conferir recobrimentos', 'Validar ancoragens'],
+    },
+    {
+      titulo: 'Reprocessar concreto da laje do térreo',
+      descricao: 'Laje reprovou no ensaio de compressão; refazer com novo traço.',
+      coluna: 0,
+      etiquetas: [0, 4],
+      membros: ['tiberio@flowge.com.br', 'rafael@flowge.com.br'],
+      dataEntrega: -2,
+    },
+    {
+      titulo: 'Atualizar planilha de medições',
+      coluna: 0,
+      etiquetas: [],
+      membros: ['marina@flowge.com.br'],
+    },
+    {
+      titulo: 'Inspecionar formas da fundação do galpão',
+      descricao: 'Inspeção antes da concretagem, com conferência de escoras.',
+      coluna: 1,
+      etiquetas: [0],
+      membros: ['rafael@flowge.com.br'],
+      dataEntrega: 1,
+      checklist: ['Conferir escoras', 'Conferir travamentos', 'Registrar fotos'],
+    },
+    {
+      titulo: 'Passagem de eletrodutos do 3º pavimento',
+      coluna: 1,
+      etiquetas: [1],
+      membros: ['marina@flowge.com.br'],
+      dataEntrega: 5,
+    },
+    {
+      titulo: 'Testar estanqueidade das janelas do térreo',
+      coluna: 1,
+      etiquetas: [2],
+      membros: ['rafael@flowge.com.br'],
+      dataEntrega: 8,
+    },
+    {
+      titulo: 'Definir layout das divisórias do 3º pavimento',
+      coluna: 2,
+      etiquetas: [3],
+      membros: ['marina@flowge.com.br'],
+      concluido: true,
+    },
+    {
+      titulo: 'Emitir ART do projeto da ponte',
+      coluna: 2,
+      etiquetas: [4],
+      membros: ['tiberio@flowge.com.br'],
+      concluido: true,
+      dataEntrega: -1,
+    },
+    {
+      titulo: 'Conferir projeto de drenagem do galpão',
+      coluna: 3,
+      etiquetas: [2],
+      membros: ['carlos@flowge.com.br'],
+      dataEntrega: 2,
+    },
+    {
+      titulo: 'Vistoria final da alvenaria',
+      coluna: 4,
+      etiquetas: [3],
+      membros: ['rafael@flowge.com.br', 'tiberio@flowge.com.br'],
+      concluido: true,
+    },
+  ]
+
+  for (const [i, c] of cartoesSeed.entries()) {
+    const cartao = await prisma.cartao.create({
+      data: {
+        coluna_id: colunas[c.coluna].id,
+        titulo: c.titulo,
+        descricao: c.descricao ?? null,
+        posicao: 65536 * (i + 1),
+        data_entrega: c.dataEntrega !== undefined ? dia(c.dataEntrega) : null,
+        concluido: c.concluido ?? false,
+        criado_por_id: donoId,
+        etiquetas: {
+          create: c.etiquetas.map((ei) => ({ etiqueta_id: etiquetas[ei].id })),
+        },
+        membros: {
+          create: c.membros.map((email) => ({ usuario_id: usuarioPorEmail.get(email)!.id })),
+        },
+      },
+    })
+
+    if (c.checklist) {
+      const checklist = await prisma.checklist.create({
+        data: { cartao_id: cartao.id, titulo: 'Checklist', posicao: 65536 },
+      })
+      for (const [j, texto] of c.checklist.entries()) {
+        await prisma.checklistItem.create({
+          data: {
+            checklist_id: checklist.id,
+            texto,
+            concluido: j === 0,
+            posicao: 65536 * (j + 1),
+          },
+        })
+      }
+    }
+  }
+
+  console.log(`  - ${quadro.nome} (${colunasSeed.length} listas, ${cartoesSeed.length} cartões, ${etiquetas.length} etiquetas)`)
 }
 
 main()

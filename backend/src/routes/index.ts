@@ -10,7 +10,14 @@ import { adminRouter } from './admin.routes'
 import { materialRouter, fornecedorRouter } from './material.routes'
 import { documentoRouter } from './documento.routes'
 import { compromissoRouter } from './compromisso.routes'
-import { quadroRouter } from './quadro.routes'
+import {
+  quadroRouter,
+  colunaRouter,
+  cartaoRouter,
+  etiquetaRouter,
+  checklistRouter,
+  itemChecklistRouter,
+} from './quadro.routes'
 
 export const apiRouter = Router()
 
@@ -29,4 +36,9 @@ apiRouter.use('/fornecedores', fornecedorRouter)
 apiRouter.use('/documentos', documentoRouter)
 apiRouter.use('/compromissos', compromissoRouter)
 apiRouter.use('/quadros', quadroRouter)
+apiRouter.use('/colunas', colunaRouter)
+apiRouter.use('/cartoes', cartaoRouter)
+apiRouter.use('/etiquetas', etiquetaRouter)
+apiRouter.use('/checklists', checklistRouter)
+apiRouter.use('/itens', itemChecklistRouter)
 

@@ -88,9 +88,11 @@ model Usuario {
   tarefas      Tarefa[]
   ocorrencias  Ocorrencia[]
   atividades   Atividade[]
-  quadros      Quadro[]
-  cartao_responsaveis CartaoResponsavel[]
-  comentarios_cartao ComentarioCartao[]
+  quadros          Quadro[]
+  quadro_membros   QuadroMembro[]
+  cartoes_criados  Cartao[]
+  cartao_membros   CartaoMembro[]
+  comentarios      Comentario[]
 
   @@map("usuarios")
 }
@@ -341,16 +343,35 @@ model Compromisso {
   @@map("compromissos")
 }
 
+enum PapelQuadro {
+  ADMIN
+  MEMBRO
+}
+
+enum CorEtiqueta {
+  VERDE
+  AMARELO
+  LARANJA
+  VERMELHO
+  ROXO
+  AZUL
+  LIMA
+  ROSA
+  CEU
+  CINZA
+}
+
 model Quadro {
   id            String   @id @default(uuid()) @db.Uuid
-  dono_id       String   @db.Uuid
   nome          String
-  descricao     String?
-  cor           String?  @db.VarChar(20)
+  fundo         String   @default("azul-1")
+  favorito      Boolean  @default(false)
+  dono_id       String   @db.Uuid
   criado_em     DateTime @default(now())
   atualizado_em DateTime @updatedAt
 
-  dono    Usuario  @relation(fields: [dono_id], references: [id], onDelete: Cascade)
+  dono    Usuario        @relation(fields: [dono_id], references: [id], onDelete: Cascade)
+  membros QuadroMembro[]
   colunas Coluna[]
   etiquetas Etiqueta[]
 
@@ -358,54 +379,72 @@ model Quadro {
   @@map("quadros")
 }
 
+model QuadroMembro {
+  quadro_id      String      @db.Uuid
+  usuario_id     String      @db.Uuid
+  papel          PapelQuadro @default(MEMBRO)
+  criado_em      DateTime    @default(now())
+  atualizado_em  DateTime    @updatedAt
+
+  quadro  Quadro  @relation(fields: [quadro_id], references: [id], onDelete: Cascade)
+  usuario Usuario @relation(fields: [usuario_id], references: [id], onDelete: Cascade)
+
+  @@id([quadro_id, usuario_id])
+  @@index([usuario_id])
+  @@map("quadro_membros")
+}
+
 model Coluna {
   id         String   @id @default(uuid()) @db.Uuid
   quadro_id  String   @db.Uuid
-  nome       String
-  ordem      Int
-  cor        String?  @db.VarChar(20)
+  titulo     String
+  posicao    Float
   criado_em  DateTime @default(now())
   atualizado_em DateTime @updatedAt
 
   quadro Quadro   @relation(fields: [quadro_id], references: [id], onDelete: Cascade)
   cartoes Cartao[]
 
-  @@index([quadro_id, ordem])
+  @@index([quadro_id, posicao])
   @@map("colunas")
 }
 
 model Cartao {
-  id          String   @id @default(uuid()) @db.Uuid
-  coluna_id   String   @db.Uuid
-  titulo      String
-  descricao   String?
-  ordem       Int
-  prazo       DateTime? @db.Date
-  prioridade  String?   @db.VarChar(10)
-  arquivado   Boolean   @default(false)
-  criado_em   DateTime  @default(now())
-  atualizado_em DateTime @updatedAt
+  id            String    @id @default(uuid()) @db.Uuid
+  coluna_id     String    @db.Uuid
+  titulo        String
+  descricao     String?
+  posicao       Float
+  data_entrega  DateTime? @db.Date
+  concluido     Boolean   @default(false)
+  criado_por_id String    @db.Uuid
+  criado_em     DateTime  @default(now())
+  atualizado_em DateTime  @updatedAt
 
-  coluna     Coluna     @relation(fields: [coluna_id], references: [id], onDelete: Cascade)
-  etiquetas  CartaoEtiqueta[]
-  responsaveis CartaoResponsavel[]
-  checklist  ChecklistItem[]
-  comentarios ComentarioCartao[]
+  coluna      Coluna          @relation(fields: [coluna_id], references: [id], onDelete: Cascade)
+  criado_por  Usuario         @relation(fields: [criado_por_id], references: [id])
+  etiquetas   CartaoEtiqueta[]
+  membros     CartaoMembro[]
+  checklists  Checklist[]
+  comentarios Comentario[]
+  anexos      AnexoCartao[]
 
-  @@index([coluna_id, ordem])
+  @@index([coluna_id, posicao])
   @@map("cartoes")
 }
 
 model Etiqueta {
-  id         String   @id @default(uuid()) @db.Uuid
-  quadro_id  String   @db.Uuid
-  nome       String
-  cor        String   @db.VarChar(20)
-  criado_em  DateTime @default(now())
+  id            String      @id @default(uuid()) @db.Uuid
+  quadro_id     String      @db.Uuid
+  nome          String?
+  cor           CorEtiqueta
+  criado_em     DateTime    @default(now())
+  atualizado_em DateTime    @updatedAt
 
-  quadro Quadro @relation(fields: [quadro_id], references: [id], onDelete: Cascade)
+  quadro  Quadro          @relation(fields: [quadro_id], references: [id], onDelete: Cascade)
   cartoes CartaoEtiqueta[]
 
+  @@index([quadro_id])
   @@map("etiquetas")
 }
 
@@ -420,7 +459,7 @@ model CartaoEtiqueta {
   @@map("cartao_etiquetas")
 }
 
-model CartaoResponsavel {
+model CartaoMembro {
   cartao_id  String @db.Uuid
   usuario_id String @db.Uuid
 
@@ -428,33 +467,65 @@ model CartaoResponsavel {
   usuario Usuario @relation(fields: [usuario_id], references: [id], onDelete: Cascade)
 
   @@id([cartao_id, usuario_id])
-  @@map("cartao_responsaveis")
+  @@map("cartao_membros")
+}
+
+model Checklist {
+  id         String   @id @default(uuid()) @db.Uuid
+  cartao_id  String   @db.Uuid
+  titulo     String
+  posicao    Float
+  criado_em  DateTime @default(now())
+  atualizado_em DateTime @updatedAt
+
+  cartao Cartao           @relation(fields: [cartao_id], references: [id], onDelete: Cascade)
+  itens  ChecklistItem[]
+
+  @@index([cartao_id, posicao])
+  @@map("checklists")
 }
 
 model ChecklistItem {
-  id         String   @id @default(uuid()) @db.Uuid
-  cartao_id  String   @db.Uuid
-  texto      String
-  concluido  Boolean  @default(false)
-  ordem      Int
-  criado_em  DateTime @default(now())
+  id            String   @id @default(uuid()) @db.Uuid
+  checklist_id  String   @db.Uuid
+  texto         String
+  concluido     Boolean  @default(false)
+  posicao       Float
+  criado_em     DateTime @default(now())
+  atualizado_em DateTime @updatedAt
+
+  checklist Checklist @relation(fields: [checklist_id], references: [id], onDelete: Cascade)
+
+  @@index([checklist_id, posicao])
+  @@map("checklist_itens")
+}
+
+model AnexoCartao {
+  id              String   @id @default(uuid()) @db.Uuid
+  cartao_id       String   @db.Uuid
+  caminho_arquivo String
+  nome_original   String
+  mime_type       String
+  criado_em       DateTime @default(now())
+  atualizado_em   DateTime @updatedAt
 
   cartao Cartao @relation(fields: [cartao_id], references: [id], onDelete: Cascade)
 
-  @@index([cartao_id, ordem])
-  @@map("checklist_items")
+  @@index([cartao_id])
+  @@map("anexos_cartao")
 }
 
-model ComentarioCartao {
+model Comentario {
   id         String   @id @default(uuid()) @db.Uuid
   cartao_id  String   @db.Uuid
-  usuario_id String   @db.Uuid
+  autor_id   String   @db.Uuid
   texto      String
   criado_em  DateTime @default(now())
+  atualizado_em DateTime @updatedAt
 
-  cartao  Cartao  @relation(fields: [cartao_id], references: [id], onDelete: Cascade)
-  usuario Usuario @relation(fields: [usuario_id], references: [id], onDelete: Cascade)
+  cartao Cartao  @relation(fields: [cartao_id], references: [id], onDelete: Cascade)
+  autor  Usuario @relation(fields: [autor_id], references: [id], onDelete: Cascade)
 
   @@index([cartao_id, criado_em])
-  @@map("comentarios_cartao")
+  @@map("comentarios")
 }

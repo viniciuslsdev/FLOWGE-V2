@@ -1,221 +1,369 @@
-import { prisma } from '../repositories/prisma'
-import { NotFoundError, ForbiddenError } from '../errors'
-import type { UsuarioPublico } from '../dtos/usuario.dto'
+/** Regras de negócio do módulo de quadros (estilo Trello). */
 
-async function verificarQuadro(usuario: UsuarioPublico, quadroId: string) {
-  const quadro = await prisma.quadro.findUnique({ where: { id: quadroId } })
+import { quadroRepository } from '../repositories/quadro.repository'
+import { prisma } from '../repositories/prisma'
+import { NotFoundError, ForbiddenError, BusinessRuleError, ConflictError } from '../errors'
+import { calcularPosicao, posicoesRenumeradas } from '../utils/posicao'
+import type { UsuarioPublico } from '../dtos/usuario.dto'
+import type {
+  CriarQuadroInput,
+  AtualizarQuadroInput,
+  CriarColunaInput,
+  AtualizarColunaInput,
+  MoverColunaInput,
+  CriarCartaoInput,
+  AtualizarCartaoInput,
+  MoverCartaoInput,
+  CriarEtiquetaInput,
+  AtualizarEtiquetaInput,
+  CriarChecklistInput,
+  AtualizarChecklistInput,
+  CriarItemChecklistInput,
+  AtualizarItemChecklistInput,
+  AdicionarMembroQuadroInput,
+} from '../dtos/quadro.dto'
+
+/**
+ * Verifica se o usuário é membro do quadro (dono ou QuadroMembro).
+ * Quem não é membro recebe 404 (não vaza a existência do quadro).
+ */
+async function exigirMembro(usuario: UsuarioPublico, quadroId: string) {
+  const quadro = await quadroRepository.buscarPorId(quadroId)
   if (!quadro) throw new NotFoundError('Quadro')
-  if (usuario.papel === 'ADMIN' || usuario.papel === 'SUPERADMIN') return quadro
-  if (quadro.dono_id !== usuario.id) throw new ForbiddenError('Acesso negado ao quadro.')
+
+  const ehDono = quadro.dono_id === usuario.id
+  const ehMembro = quadro.membros.some((m) => m.usuario_id === usuario.id)
+  if (!ehDono && !ehMembro) throw new NotFoundError('Quadro')
+
   return quadro
 }
 
-const cartaoInclude = {
-  etiquetas: { include: { etiqueta: true } },
-  responsaveis: { include: { usuario: { select: { id: true, nome: true, email: true } } } },
-  checklist: { orderBy: { ordem: 'asc' as const } },
+async function exigirMembroColuna(usuario: UsuarioPublico, colunaId: string) {
+  const coluna = await quadroRepository.buscarColuna(colunaId)
+  if (!coluna) throw new NotFoundError('Lista')
+  const quadro = await exigirMembro(usuario, coluna.quadro_id)
+  return { coluna, quadro }
 }
 
-const colunaInclude = { cartoes: { include: cartaoInclude, orderBy: { ordem: 'asc' as const } } }
+async function exigirMembroCartao(usuario: UsuarioPublico, cartaoId: string) {
+  const cartao = await quadroRepository.buscarCartao(cartaoId)
+  if (!cartao) throw new NotFoundError('Cartão')
+  const quadro = await exigirMembro(usuario, cartao.coluna.quadro_id)
+  return { cartao, quadro }
+}
+
+async function ehAdminDoQuadro(usuario: UsuarioPublico, quadroId: string) {
+  if (usuario.papel === 'SUPERADMIN') return true
+  const membro = await quadroRepository.buscarMembro(quadroId, usuario.id)
+  return membro?.papel === 'ADMIN'
+}
 
 export const quadroService = {
+  // ---------------------------------------------------------------- quadros
+
   async listar(usuario: UsuarioPublico) {
-    return prisma.quadro.findMany({
-      where: usuario.papel === 'ADMIN' || usuario.papel === 'SUPERADMIN' ? {} : { dono_id: usuario.id },
-      orderBy: { criado_em: 'desc' },
-    })
+    return quadroRepository.listarPorUsuario(usuario.id)
   },
-  async criar(usuario: UsuarioPublico, dados: { nome: string; descricao?: string; cor?: string }) {
-    const quadro = await prisma.quadro.create({ data: { dono_id: usuario.id, nome: dados.nome, descricao: dados.descricao, cor: dados.cor } })
-    // default columns
-    await prisma.coluna.createMany({
-      data: [
-        { quadro_id: quadro.id, nome: 'Backlog', ordem: 0 },
-        { quadro_id: quadro.id, nome: 'Em andamento', ordem: 1 },
-        { quadro_id: quadro.id, nome: 'Testes', ordem: 2 },
-        { quadro_id: quadro.id, nome: 'Feito', ordem: 3 },
-        { quadro_id: quadro.id, nome: 'Entregues', ordem: 4 },
-      ],
+
+  async criar(usuario: UsuarioPublico, dados: CriarQuadroInput) {
+    const quadro = await quadroRepository.criar({
+      nome: dados.nome,
+      fundo: dados.fundo,
+      dono: { connect: { id: usuario.id } },
+      membros: { create: { usuario_id: usuario.id, papel: 'ADMIN' } },
     })
+
+    // Colunas padrão de um quadro novo.
+    await Promise.all(
+      ['A fazer', 'Em andamento', 'Concluído'].map((titulo, i) =>
+        quadroRepository.criarColuna({
+          quadro: { connect: { id: quadro.id } },
+          titulo,
+          posicao: 65536 * (i + 1),
+        }),
+      ),
+    )
+
     return quadro
   },
+
   async buscar(usuario: UsuarioPublico, id: string) {
-    await verificarQuadro(usuario, id)
-    return prisma.quadro.findUnique({
-      where: { id },
-      include: {
-        colunas: { include: { ...colunaInclude, cartoes: { ...colunaInclude.cartoes, where: { arquivado: false } } }, orderBy: { ordem: 'asc' } },
-        etiquetas: true,
-      },
-    })
+    return exigirMembro(usuario, id)
   },
-  async atualizar(usuario: UsuarioPublico, id: string, dados: { nome?: string; descricao?: string; cor?: string }) {
-    await verificarQuadro(usuario, id)
-    return prisma.quadro.update({ where: { id }, data: dados })
+
+  async atualizar(usuario: UsuarioPublico, id: string, dados: AtualizarQuadroInput) {
+    await exigirMembro(usuario, id)
+    return quadroRepository.atualizar(id, dados)
   },
+
   async excluir(usuario: UsuarioPublico, id: string) {
-    await verificarQuadro(usuario, id)
-    await prisma.quadro.delete({ where: { id } })
+    const quadro = await quadroRepository.buscarPorId(id)
+    if (!quadro) throw new NotFoundError('Quadro')
+    if (quadro.dono_id !== usuario.id) {
+      throw new ForbiddenError('Apenas o dono do quadro pode excluí-lo.')
+    }
+    await quadroRepository.excluir(id)
   },
 
-  async criarColuna(usuario: UsuarioPublico, quadroId: string, dados: { nome: string; cor?: string }) {
-    await verificarQuadro(usuario, quadroId)
-    const ultima = await prisma.coluna.findFirst({ where: { quadro_id: quadroId }, orderBy: { ordem: 'desc' } })
-    return prisma.coluna.create({ data: { quadro_id: quadroId, nome: dados.nome, cor: dados.cor, ordem: ultima ? ultima.ordem + 1 : 0 } })
-  },
-  async atualizarColuna(usuario: UsuarioPublico, id: string, dados: { nome?: string; cor?: string; ordem?: number }) {
-    const coluna = await prisma.coluna.findUnique({ where: { id } })
-    if (!coluna) throw new NotFoundError('Coluna')
-    await verificarQuadro(usuario, coluna.quadro_id)
-    return prisma.coluna.update({ where: { id }, data: dados })
-  },
-  async excluirColuna(usuario: UsuarioPublico, id: string) {
-    const coluna = await prisma.coluna.findUnique({ where: { id } })
-    if (!coluna) throw new NotFoundError('Coluna')
-    await verificarQuadro(usuario, coluna.quadro_id)
-    await prisma.coluna.delete({ where: { id } })
+  // ----------------------------------------------------------------- membros
+
+  async listarMembros(usuario: UsuarioPublico, quadroId: string) {
+    await exigirMembro(usuario, quadroId)
+    return quadroRepository.listarMembros(quadroId)
   },
 
-  async criarCartao(usuario: UsuarioPublico, colunaId: string, dados: { titulo: string; descricao?: string; prazo?: string; prioridade?: string }) {
-    const coluna = await prisma.coluna.findUnique({ where: { id: colunaId } })
-    if (!coluna) throw new NotFoundError('Coluna')
-    await verificarQuadro(usuario, coluna.quadro_id)
-    const ultimo = await prisma.cartao.findFirst({ where: { coluna_id: colunaId }, orderBy: { ordem: 'desc' } })
-    return prisma.cartao.create({
-      data: {
-        coluna_id: colunaId,
-        titulo: dados.titulo,
-        descricao: dados.descricao,
-        prazo: dados.prazo ? new Date(dados.prazo) : null,
-        prioridade: dados.prioridade,
-        ordem: ultimo ? ultimo.ordem + 1 : 0,
-      },
-      include: cartaoInclude,
+  async adicionarMembro(usuario: UsuarioPublico, quadroId: string, dados: AdicionarMembroQuadroInput) {
+    const quadro = await exigirMembro(usuario, quadroId)
+    const alvo = await quadroRepository.buscarUsuarioPorEmail(dados.email)
+    if (!alvo) throw new NotFoundError('Usuário')
+
+    const existente = await quadroRepository.buscarMembro(quadroId, alvo.id)
+    if (existente || quadro.dono_id === alvo.id) {
+      throw new ConflictError('Este usuário já é membro do quadro.')
+    }
+
+    return quadroRepository.criarMembro({
+      quadro: { connect: { id: quadroId } },
+      usuario: { connect: { id: alvo.id } },
+      papel: 'MEMBRO',
     })
   },
-  async atualizarCartao(usuario: UsuarioPublico, id: string, dados: { titulo?: string; descricao?: string; prazo?: string | null; prioridade?: string; coluna_id?: string; ordem?: number }) {
-    const cartao = await prisma.cartao.findUnique({ where: { id }, include: { coluna: true } })
-    if (!cartao) throw new NotFoundError('Cartão')
-    await verificarQuadro(usuario, cartao.coluna.quadro_id)
-    const data: any = {}
+
+  async removerMembro(usuario: UsuarioPublico, quadroId: string, usuarioId: string) {
+    const quadro = await exigirMembro(usuario, quadroId)
+    if (quadro.dono_id === usuarioId) {
+      throw new BusinessRuleError('O dono do quadro não pode ser removido.')
+    }
+    const ehAdmin = await ehAdminDoQuadro(usuario, quadroId)
+    if (!ehAdmin) throw new ForbiddenError('Apenas administradores podem remover membros.')
+    await quadroRepository.excluirMembro(quadroId, usuarioId)
+  },
+
+  // ----------------------------------------------------------------- colunas
+
+  async criarColuna(usuario: UsuarioPublico, quadroId: string, dados: CriarColunaInput) {
+    await exigirMembro(usuario, quadroId)
+    const colunas = await quadroRepository.listarColunas(quadroId)
+    const ultima = colunas[colunas.length - 1]
+    return quadroRepository.criarColuna({
+      quadro: { connect: { id: quadroId } },
+      titulo: dados.titulo,
+      posicao: ultima ? ultima.posicao + 65536 : 65536,
+    })
+  },
+
+  async atualizarColuna(usuario: UsuarioPublico, id: string, dados: AtualizarColunaInput) {
+    await exigirMembroColuna(usuario, id)
+    return quadroRepository.atualizarColuna(id, dados)
+  },
+
+  async excluirColuna(usuario: UsuarioPublico, id: string) {
+    await exigirMembroColuna(usuario, id)
+    await quadroRepository.excluirColuna(id)
+  },
+
+  async moverColuna(usuario: UsuarioPublico, id: string, dados: MoverColunaInput) {
+    const { coluna, quadro } = await exigirMembroColuna(usuario, id)
+    const todas = await quadroRepository.listarColunas(quadro.id)
+    const outras = todas.filter((c) => c.id !== id)
+
+    const achar = (lista: typeof outras, idBusca?: string | null) =>
+      idBusca ? lista.find((c) => c.id === idBusca) ?? null : null
+
+    let posicao = calcularPosicao({
+      anterior: achar(outras, dados.colunaAnteriorId)?.posicao ?? null,
+      seguinte: achar(outras, dados.colunaSeguinteId)?.posicao ?? null,
+    })
+
+    if (posicao === null) {
+      const posicoes = posicoesRenumeradas(outras.length)
+      await quadroRepository.atualizarPosicoesColunas(outras.map((c, i) => ({ id: c.id, posicao: posicoes[i]! })))
+      const recarregadas = await quadroRepository.listarColunas(quadro.id)
+      const outras2 = recarregadas.filter((c) => c.id !== id)
+      posicao = calcularPosicao({
+        anterior: achar(outras2, dados.colunaAnteriorId)?.posicao ?? null,
+        seguinte: achar(outras2, dados.colunaSeguinteId)?.posicao ?? null,
+      })
+      if (posicao === null) throw new BusinessRuleError('Não foi possível reordenar a lista.')
+    }
+
+    return quadroRepository.atualizarColuna(coluna.id, { posicao })
+  },
+
+  // ----------------------------------------------------------------- cartões
+
+  async criarCartao(usuario: UsuarioPublico, colunaId: string, dados: CriarCartaoInput) {
+    await exigirMembroColuna(usuario, colunaId)
+    const cartoes = await quadroRepository.listarCartoesColuna(colunaId)
+    const ultimo = cartoes[cartoes.length - 1]
+    return quadroRepository.criarCartao({
+      coluna: { connect: { id: colunaId } },
+      titulo: dados.titulo,
+      posicao: ultimo ? ultimo.posicao + 65536 : 65536,
+      criado_por: { connect: { id: usuario.id } },
+    })
+  },
+
+  async buscarCartao(usuario: UsuarioPublico, id: string) {
+    await exigirMembroCartao(usuario, id)
+    return quadroRepository.buscarCartao(id)
+  },
+
+  async atualizarCartao(usuario: UsuarioPublico, id: string, dados: AtualizarCartaoInput) {
+    await exigirMembroCartao(usuario, id)
+    const data: Record<string, unknown> = {}
     if (dados.titulo !== undefined) data.titulo = dados.titulo
     if (dados.descricao !== undefined) data.descricao = dados.descricao
-    if (dados.prazo !== undefined) data.prazo = dados.prazo ? new Date(dados.prazo) : null
-    if (dados.prioridade !== undefined) data.prioridade = dados.prioridade
-    if (dados.coluna_id !== undefined) {
-      const novaColuna = await prisma.coluna.findUnique({ where: { id: dados.coluna_id } })
-      if (!novaColuna) throw new NotFoundError('Coluna')
-      await verificarQuadro(usuario, novaColuna.quadro_id)
-      data.coluna_id = dados.coluna_id
+    if (dados.data_entrega !== undefined) {
+      data.data_entrega = dados.data_entrega ? new Date(dados.data_entrega) : null
     }
-    if (dados.ordem !== undefined) data.ordem = dados.ordem
-    return prisma.cartao.update({ where: { id }, data, include: cartaoInclude })
-  },
-  async excluirCartao(usuario: UsuarioPublico, id: string) {
-    const cartao = await prisma.cartao.findUnique({ where: { id }, include: { coluna: true } })
-    if (!cartao) throw new NotFoundError('Cartão')
-    await verificarQuadro(usuario, cartao.coluna.quadro_id)
-    await prisma.cartao.delete({ where: { id } })
+    if (dados.concluido !== undefined) data.concluido = dados.concluido
+    return quadroRepository.atualizarCartao(id, data)
   },
 
-  async criarEtiqueta(usuario: UsuarioPublico, quadroId: string, dados: { nome: string; cor: string }) {
-    await verificarQuadro(usuario, quadroId)
-    return prisma.etiqueta.create({ data: { quadro_id: quadroId, nome: dados.nome, cor: dados.cor } })
+  async excluirCartao(usuario: UsuarioPublico, id: string) {
+    await exigirMembroCartao(usuario, id)
+    await quadroRepository.excluirCartao(id)
   },
+
+  async moverCartao(usuario: UsuarioPublico, id: string, dados: MoverCartaoInput) {
+    const { cartao } = await exigirMembroCartao(usuario, id)
+
+    const colunaDestino = await quadroRepository.buscarColuna(dados.colunaDestinoId)
+    if (!colunaDestino) throw new NotFoundError('Lista')
+    await exigirMembro(usuario, colunaDestino.quadro_id)
+
+    const cartoes = await quadroRepository.listarCartoesColuna(dados.colunaDestinoId, id)
+    const achar = (lista: typeof cartoes, idBusca?: string | null) =>
+      idBusca ? lista.find((c) => c.id === idBusca) ?? null : null
+
+    let posicao = calcularPosicao({
+      anterior: achar(cartoes, dados.cartaoAnteriorId)?.posicao ?? null,
+      seguinte: achar(cartoes, dados.cartaoSeguinteId)?.posicao ?? null,
+    })
+
+    if (posicao === null) {
+      const posicoes = posicoesRenumeradas(cartoes.length)
+      await quadroRepository.atualizarPosicoesCartoes(cartoes.map((c, i) => ({ id: c.id, posicao: posicoes[i]! })))
+      const recarregados = await quadroRepository.listarCartoesColuna(dados.colunaDestinoId, id)
+      posicao = calcularPosicao({
+        anterior: achar(recarregados, dados.cartaoAnteriorId)?.posicao ?? null,
+        seguinte: achar(recarregados, dados.cartaoSeguinteId)?.posicao ?? null,
+      })
+      if (posicao === null) throw new BusinessRuleError('Não foi possível reordenar o cartão.')
+    }
+
+    return quadroRepository.atualizarCartao(cartao.id, {
+      coluna: { connect: { id: dados.colunaDestinoId } },
+      posicao,
+    })
+  },
+
+  // --------------------------------------------------------------- etiquetas
+
+  async criarEtiqueta(usuario: UsuarioPublico, quadroId: string, dados: CriarEtiquetaInput) {
+    await exigirMembro(usuario, quadroId)
+    return quadroRepository.criarEtiqueta({
+      quadro: { connect: { id: quadroId } },
+      nome: dados.nome ?? null,
+      cor: dados.cor,
+    })
+  },
+
+  async atualizarEtiqueta(usuario: UsuarioPublico, id: string, dados: AtualizarEtiquetaInput) {
+    const etiqueta = await quadroRepository.buscarEtiqueta(id)
+    if (!etiqueta) throw new NotFoundError('Etiqueta')
+    await exigirMembro(usuario, etiqueta.quadro_id)
+    return quadroRepository.atualizarEtiqueta(id, dados)
+  },
+
+  async excluirEtiqueta(usuario: UsuarioPublico, id: string) {
+    const etiqueta = await quadroRepository.buscarEtiqueta(id)
+    if (!etiqueta) throw new NotFoundError('Etiqueta')
+    await exigirMembro(usuario, etiqueta.quadro_id)
+    await quadroRepository.excluirEtiqueta(id)
+  },
+
   async associarEtiqueta(usuario: UsuarioPublico, cartaoId: string, etiquetaId: string) {
-    const cartao = await prisma.cartao.findUnique({ where: { id: cartaoId }, include: { coluna: true } })
-    if (!cartao) throw new NotFoundError('Cartão')
-    await verificarQuadro(usuario, cartao.coluna.quadro_id)
-    const etiqueta = await prisma.etiqueta.findUnique({ where: { id: etiquetaId } })
-    if (!etiqueta || etiqueta.quadro_id !== cartao.coluna.quadro_id) throw new NotFoundError('Etiqueta')
-    return prisma.cartaoEtiqueta.upsert({ where: { cartao_id_etiqueta_id: { cartao_id: cartaoId, etiqueta_id: etiquetaId } }, create: { cartao_id: cartaoId, etiqueta_id: etiquetaId }, update: {} })
+    const { cartao, quadro } = await exigirMembroCartao(usuario, cartaoId)
+    const etiqueta = await quadroRepository.buscarEtiqueta(etiquetaId)
+    if (!etiqueta || etiqueta.quadro_id !== quadro.id) throw new NotFoundError('Etiqueta')
+    await quadroRepository.associarEtiqueta(cartao.id, etiquetaId)
+    return quadroRepository.buscarCartao(cartaoId)
   },
-  async removerEtiqueta(usuario: UsuarioPublico, cartaoId: string, etiquetaId: string) {
-    const cartao = await prisma.cartao.findUnique({ where: { id: cartaoId }, include: { coluna: true } })
-    if (!cartao) throw new NotFoundError('Cartão')
-    await verificarQuadro(usuario, cartao.coluna.quadro_id)
-    await prisma.cartaoEtiqueta.delete({ where: { cartao_id_etiqueta_id: { cartao_id: cartaoId, etiqueta_id: etiquetaId } } })
+
+  async desassociarEtiqueta(usuario: UsuarioPublico, cartaoId: string, etiquetaId: string) {
+    const { cartao, quadro } = await exigirMembroCartao(usuario, cartaoId)
+    const etiqueta = await quadroRepository.buscarEtiqueta(etiquetaId)
+    if (!etiqueta || etiqueta.quadro_id !== quadro.id) throw new NotFoundError('Etiqueta')
+    await quadroRepository.desassociarEtiqueta(cartao.id, etiquetaId)
+    return quadroRepository.buscarCartao(cartaoId)
   },
-  async associarResponsavel(usuario: UsuarioPublico, cartaoId: string, usuarioId: string) {
-    const cartao = await prisma.cartao.findUnique({ where: { id: cartaoId }, include: { coluna: true } })
-    if (!cartao) throw new NotFoundError('Cartão')
-    await verificarQuadro(usuario, cartao.coluna.quadro_id)
-    return prisma.cartaoResponsavel.upsert({ where: { cartao_id_usuario_id: { cartao_id: cartaoId, usuario_id: usuarioId } }, create: { cartao_id: cartaoId, usuario_id: usuarioId }, update: {} })
+
+  // ---------------------------------------------------------- membros de cartão
+
+  async associarMembroCartao(usuario: UsuarioPublico, cartaoId: string, usuarioId: string) {
+    const { cartao, quadro } = await exigirMembroCartao(usuario, cartaoId)
+    const membro = await quadroRepository.buscarMembro(quadro.id, usuarioId)
+    if (!membro) throw new NotFoundError('Membro')
+    await quadroRepository.associarMembroCartao(cartao.id, usuarioId)
+    return quadroRepository.buscarCartao(cartaoId)
   },
-  async removerResponsavel(usuario: UsuarioPublico, cartaoId: string, usuarioId: string) {
-    const cartao = await prisma.cartao.findUnique({ where: { id: cartaoId }, include: { coluna: true } })
-    if (!cartao) throw new NotFoundError('Cartão')
-    await verificarQuadro(usuario, cartao.coluna.quadro_id)
-    await prisma.cartaoResponsavel.delete({ where: { cartao_id_usuario_id: { cartao_id: cartaoId, usuario_id: usuarioId } } })
+
+  async desassociarMembroCartao(usuario: UsuarioPublico, cartaoId: string, usuarioId: string) {
+    const { cartao } = await exigirMembroCartao(usuario, cartaoId)
+    await quadroRepository.desassociarMembroCartao(cartao.id, usuarioId)
+    return quadroRepository.buscarCartao(cartaoId)
   },
-  async criarChecklistItem(usuario: UsuarioPublico, cartaoId: string, texto: string) {
-    const cartao = await prisma.cartao.findUnique({ where: { id: cartaoId }, include: { coluna: true } })
-    if (!cartao) throw new NotFoundError('Cartão')
-    await verificarQuadro(usuario, cartao.coluna.quadro_id)
-    const ultimo = await prisma.checklistItem.findFirst({ where: { cartao_id: cartaoId }, orderBy: { ordem: 'desc' } })
-    return prisma.checklistItem.create({ data: { cartao_id: cartaoId, texto, ordem: ultimo ? ultimo.ordem + 1 : 0 } })
+
+  // -------------------------------------------------------------- checklists
+
+  async criarChecklist(usuario: UsuarioPublico, cartaoId: string, dados: CriarChecklistInput) {
+    const { cartao } = await exigirMembroCartao(usuario, cartaoId)
+    return quadroRepository.criarChecklist({
+      cartao: { connect: { id: cartao.id } },
+      titulo: dados.titulo,
+      posicao: 65536 * (cartao.checklists.length + 1),
+    })
   },
-  async atualizarChecklistItem(usuario: UsuarioPublico, id: string, dados: { texto?: string; concluido?: boolean; ordem?: number }) {
-    const item = await prisma.checklistItem.findUnique({ where: { id }, include: { cartao: { include: { coluna: true } } } })
+
+  async atualizarChecklist(usuario: UsuarioPublico, id: string, dados: AtualizarChecklistInput) {
+    const checklist = await quadroRepository.buscarChecklist(id)
+    if (!checklist) throw new NotFoundError('Checklist')
+    await exigirMembro(usuario, checklist.cartao.coluna.quadro_id)
+    return quadroRepository.atualizarChecklist(id, dados)
+  },
+
+  async excluirChecklist(usuario: UsuarioPublico, id: string) {
+    const checklist = await quadroRepository.buscarChecklist(id)
+    if (!checklist) throw new NotFoundError('Checklist')
+    await exigirMembro(usuario, checklist.cartao.coluna.quadro_id)
+    await quadroRepository.excluirChecklist(id)
+  },
+
+  async criarItemChecklist(usuario: UsuarioPublico, checklistId: string, dados: CriarItemChecklistInput) {
+    const checklist = await quadroRepository.buscarChecklist(checklistId)
+    if (!checklist) throw new NotFoundError('Checklist')
+    await exigirMembro(usuario, checklist.cartao.coluna.quadro_id)
+    const total = await prisma.checklistItem.count({ where: { checklist_id: checklistId } })
+    return quadroRepository.criarItemChecklist({
+      checklist: { connect: { id: checklistId } },
+      texto: dados.texto,
+      posicao: 65536 * (total + 1),
+    })
+  },
+
+  async atualizarItemChecklist(usuario: UsuarioPublico, id: string, dados: AtualizarItemChecklistInput) {
+    const item = await quadroRepository.buscarItemChecklist(id)
     if (!item) throw new NotFoundError('Item')
-    await verificarQuadro(usuario, item.cartao.coluna.quadro_id)
-    return prisma.checklistItem.update({ where: { id }, data: dados })
+    await exigirMembro(usuario, item.checklist.cartao.coluna.quadro_id)
+    return quadroRepository.atualizarItemChecklist(id, dados)
   },
-  async excluirChecklistItem(usuario: UsuarioPublico, id: string) {
-    const item = await prisma.checklistItem.findUnique({ where: { id }, include: { cartao: { include: { coluna: true } } } })
+
+  async excluirItemChecklist(usuario: UsuarioPublico, id: string) {
+    const item = await quadroRepository.buscarItemChecklist(id)
     if (!item) throw new NotFoundError('Item')
-    await verificarQuadro(usuario, item.cartao.coluna.quadro_id)
-    await prisma.checklistItem.delete({ where: { id } })
+    await exigirMembro(usuario, item.checklist.cartao.coluna.quadro_id)
+    await quadroRepository.excluirItemChecklist(id)
   },
 }
-
-// extend via prototype? Instead export helpers through object already exported; use Object.assign
-Object.assign(quadroService, {
-  async arquivarCartao(usuario: UsuarioPublico, id: string, arquivado: boolean) {
-    const cartao = await prisma.cartao.findUnique({ where: { id }, include: { coluna: true } })
-    if (!cartao) throw new NotFoundError('Cartão')
-    await verificarQuadro(usuario, cartao.coluna.quadro_id)
-    return prisma.cartao.update({ where: { id }, data: { arquivado }, include: cartaoInclude })
-  },
-  async duplicarCartao(usuario: UsuarioPublico, id: string) {
-    const cartao = await prisma.cartao.findUnique({ where: { id }, include: { coluna: true, etiquetas: true, responsaveis: true, checklist: true } })
-    if (!cartao) throw new NotFoundError('Cartão')
-    await verificarQuadro(usuario, cartao.coluna.quadro_id)
-    const ultimo = await prisma.cartao.findFirst({ where: { coluna_id: cartao.coluna_id }, orderBy: { ordem: 'desc' } })
-    const novo = await prisma.cartao.create({
-      data: {
-        coluna_id: cartao.coluna_id,
-        titulo: `${cartao.titulo} (cópia)`,
-        descricao: cartao.descricao,
-        prazo: cartao.prazo,
-        prioridade: cartao.prioridade,
-        ordem: ultimo ? ultimo.ordem + 1 : 0,
-      },
-      include: cartaoInclude,
-    })
-    return novo
-  },
-  async listarComentarios(usuario: UsuarioPublico, cartaoId: string) {
-    const cartao = await prisma.cartao.findUnique({ where: { id: cartaoId }, include: { coluna: true } })
-    if (!cartao) throw new NotFoundError('Cartão')
-    await verificarQuadro(usuario, cartao.coluna.quadro_id)
-    return prisma.comentarioCartao.findMany({ where: { cartao_id: cartaoId }, include: { usuario: { select: { id: true, nome: true } } }, orderBy: { criado_em: 'asc' } })
-  },
-  async criarComentario(usuario: UsuarioPublico, cartaoId: string, texto: string) {
-    const cartao = await prisma.cartao.findUnique({ where: { id: cartaoId }, include: { coluna: true } })
-    if (!cartao) throw new NotFoundError('Cartão')
-    await verificarQuadro(usuario, cartao.coluna.quadro_id)
-    return prisma.comentarioCartao.create({ data: { cartao_id: cartaoId, usuario_id: usuario.id, texto }, include: { usuario: { select: { id: true, nome: true } } } })
-  },
-  async excluirComentario(usuario: UsuarioPublico, id: string) {
-    const c = await prisma.comentarioCartao.findUnique({ where: { id }, include: { cartao: { include: { coluna: true } } } })
-    if (!c) throw new NotFoundError('Comentário')
-    await verificarQuadro(usuario, c.cartao.coluna.quadro_id)
-    if (c.usuario_id !== usuario.id && usuario.papel !== 'ADMIN' && usuario.papel !== 'SUPERADMIN') throw new ForbiddenError('Sem permissão.')
-    await prisma.comentarioCartao.delete({ where: { id } })
-  },
-  async listarArquivados(usuario: UsuarioPublico, quadroId: string) {
-    await verificarQuadro(usuario, quadroId)
-    return prisma.cartao.findMany({ where: { coluna: { quadro_id: quadroId }, arquivado: true }, include: cartaoInclude, orderBy: { atualizado_em: 'desc' } })
-  },
-})

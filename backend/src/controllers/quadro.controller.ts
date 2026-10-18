@@ -1,40 +1,227 @@
+/** Converte req/res em chamadas ao service de quadros. */
+
 import type { Request, Response } from 'express'
 import { quadroService } from '../services/quadro.service'
 import { param } from '../utils/param'
+import {
+  criarQuadroSchema,
+  atualizarQuadroSchema,
+  criarColunaSchema,
+  atualizarColunaSchema,
+  moverColunaSchema,
+  criarCartaoSchema,
+  atualizarCartaoSchema,
+  moverCartaoSchema,
+  criarEtiquetaSchema,
+  atualizarEtiquetaSchema,
+  criarChecklistSchema,
+  atualizarChecklistSchema,
+  criarItemChecklistSchema,
+  atualizarItemChecklistSchema,
+  adicionarMembroQuadroSchema,
+} from '../dtos/quadro.dto'
 
-function usuario(req: Request) { const u=req.usuario; if(!u) throw new Error('sem usuário'); return u }
+function usuario(req: Request) {
+  const u = req.usuario
+  if (!u) throw new Error('Requisição sem usuário autenticado.')
+  return u
+}
 
 export class QuadroController {
-  async listar(req: Request, res: Response) { res.status(200).json({ quadros: await (quadroService as any).listar(usuario(req)) }) }
-  async criar(req: Request, res: Response) { res.status(201).json({ quadro: await (quadroService as any).criar(usuario(req), req.body) }) }
-  async buscar(req: Request, res: Response) { res.status(200).json(await (quadroService as any).buscar(usuario(req), param(req,'id'))) }
-  async atualizar(req: Request, res: Response) { res.status(200).json({ quadro: await (quadroService as any).atualizar(usuario(req), param(req,'id'), req.body) }) }
-  async excluir(req: Request, res: Response) { await (quadroService as any).excluir(usuario(req), param(req,'id')); res.status(204).send() }
+  // ---------------------------------------------------------------- quadros
 
-  async criarColuna(req: Request, res: Response) { res.status(201).json({ coluna: await (quadroService as any).criarColuna(usuario(req), param(req,'id'), req.body) }) }
-  async atualizarColuna(req: Request, res: Response) { res.status(200).json({ coluna: await (quadroService as any).atualizarColuna(usuario(req), param(req,'id'), req.body) }) }
-  async excluirColuna(req: Request, res: Response) { await (quadroService as any).excluirColuna(usuario(req), param(req,'id')); res.status(204).send() }
+  async listar(req: Request, res: Response): Promise<void> {
+    const quadros = await quadroService.listar(usuario(req))
+    res.status(200).json({ quadros })
+  }
 
-  async criarCartao(req: Request, res: Response) { res.status(201).json({ cartao: await (quadroService as any).criarCartao(usuario(req), param(req,'id'), req.body) }) }
-  async atualizarCartao(req: Request, res: Response) { res.status(200).json({ cartao: await (quadroService as any).atualizarCartao(usuario(req), param(req,'id'), req.body) }) }
-  async excluirCartao(req: Request, res: Response) { await (quadroService as any).excluirCartao(usuario(req), param(req,'id')); res.status(204).send() }
+  async criar(req: Request, res: Response): Promise<void> {
+    const dados = criarQuadroSchema.parse(req.body)
+    const quadro = await quadroService.criar(usuario(req), dados)
+    res.status(201).json({ quadro })
+  }
 
-  async criarEtiqueta(req: Request, res: Response) { res.status(201).json({ etiqueta: await (quadroService as any).criarEtiqueta(usuario(req), param(req,'id'), req.body) }) }
-  async associarEtiqueta(req: Request, res: Response) { res.status(200).json(await (quadroService as any).associarEtiqueta(usuario(req), param(req,'cartaoId'), req.body.etiqueta_id ?? param(req,'etiquetaId'))) }
-  async removerEtiqueta(req: Request, res: Response) { await (quadroService as any).removerEtiqueta(usuario(req), param(req,'cartaoId'), param(req,'etiquetaId')); res.status(204).send() }
+  async buscar(req: Request, res: Response): Promise<void> {
+    const quadro = await quadroService.buscar(usuario(req), param(req, 'id'))
+    res.status(200).json({ quadro })
+  }
 
-  async associarResponsavel(req: Request, res: Response) { res.status(200).json(await (quadroService as any).associarResponsavel(usuario(req), param(req,'cartaoId'), req.body.usuario_id)) }
-  async removerResponsavel(req: Request, res: Response) { await (quadroService as any).removerResponsavel(usuario(req), param(req,'cartaoId'), param(req,'usuarioId')); res.status(204).send() }
+  async atualizar(req: Request, res: Response): Promise<void> {
+    const dados = atualizarQuadroSchema.parse(req.body)
+    const quadro = await quadroService.atualizar(usuario(req), param(req, 'id'), dados)
+    res.status(200).json({ quadro })
+  }
 
-  async criarChecklistItem(req: Request, res: Response) { res.status(201).json({ item: await (quadroService as any).criarChecklistItem(usuario(req), param(req,'cartaoId'), req.body.texto) }) }
-  async atualizarChecklistItem(req: Request, res: Response) { res.status(200).json({ item: await (quadroService as any).atualizarChecklistItem(usuario(req), param(req,'id'), req.body) }) }
-  async excluirChecklistItem(req: Request, res: Response) { await (quadroService as any).excluirChecklistItem(usuario(req), param(req,'id')); res.status(204).send() }
-  async arquivarCartao(req: Request, res: Response) { res.status(200).json({ cartao: await (quadroService as any).arquivarCartao(usuario(req), param(req,'id'), Boolean(req.body?.arquivado)) }) }
-  async duplicarCartao(req: Request, res: Response) { res.status(201).json({ cartao: await (quadroService as any).duplicarCartao(usuario(req), param(req,'id')) }) }
-  async listarComentarios(req: Request, res: Response) { res.status(200).json({ comentarios: await (quadroService as any).listarComentarios(usuario(req), param(req,'cartaoId')) }) }
-  async criarComentario(req: Request, res: Response) { res.status(201).json({ comentario: await (quadroService as any).criarComentario(usuario(req), param(req,'cartaoId'), req.body.texto) }) }
-  async excluirComentario(req: Request, res: Response) { await (quadroService as any).excluirComentario(usuario(req), param(req,'id')); res.status(204).send() }
-  async listarArquivados(req: Request, res: Response) { res.status(200).json({ cartoes: await (quadroService as any).listarArquivados(usuario(req), param(req,'id')) }) }
+  async excluir(req: Request, res: Response): Promise<void> {
+    await quadroService.excluir(usuario(req), param(req, 'id'))
+    res.status(204).send()
+  }
 
+  // ----------------------------------------------------------------- membros
+
+  async listarMembros(req: Request, res: Response): Promise<void> {
+    const membros = await quadroService.listarMembros(usuario(req), param(req, 'id'))
+    res.status(200).json({ membros })
+  }
+
+  async adicionarMembro(req: Request, res: Response): Promise<void> {
+    const dados = adicionarMembroQuadroSchema.parse(req.body)
+    const membro = await quadroService.adicionarMembro(usuario(req), param(req, 'id'), dados)
+    res.status(201).json({ membro })
+  }
+
+  async removerMembro(req: Request, res: Response): Promise<void> {
+    await quadroService.removerMembro(usuario(req), param(req, 'id'), param(req, 'usuarioId'))
+    res.status(204).send()
+  }
+
+  // ----------------------------------------------------------------- colunas
+
+  async criarColuna(req: Request, res: Response): Promise<void> {
+    const dados = criarColunaSchema.parse(req.body)
+    const coluna = await quadroService.criarColuna(usuario(req), param(req, 'id'), dados)
+    res.status(201).json({ coluna })
+  }
+
+  async atualizarColuna(req: Request, res: Response): Promise<void> {
+    const dados = atualizarColunaSchema.parse(req.body)
+    const coluna = await quadroService.atualizarColuna(usuario(req), param(req, 'id'), dados)
+    res.status(200).json({ coluna })
+  }
+
+  async excluirColuna(req: Request, res: Response): Promise<void> {
+    await quadroService.excluirColuna(usuario(req), param(req, 'id'))
+    res.status(204).send()
+  }
+
+  async moverColuna(req: Request, res: Response): Promise<void> {
+    const dados = moverColunaSchema.parse(req.body)
+    const coluna = await quadroService.moverColuna(usuario(req), param(req, 'id'), dados)
+    res.status(200).json({ coluna })
+  }
+
+  // ----------------------------------------------------------------- cartões
+
+  async criarCartao(req: Request, res: Response): Promise<void> {
+    const dados = criarCartaoSchema.parse(req.body)
+    const cartao = await quadroService.criarCartao(usuario(req), param(req, 'id'), dados)
+    res.status(201).json({ cartao })
+  }
+
+  async buscarCartao(req: Request, res: Response): Promise<void> {
+    const cartao = await quadroService.buscarCartao(usuario(req), param(req, 'id'))
+    res.status(200).json({ cartao })
+  }
+
+  async atualizarCartao(req: Request, res: Response): Promise<void> {
+    const dados = atualizarCartaoSchema.parse(req.body)
+    const cartao = await quadroService.atualizarCartao(usuario(req), param(req, 'id'), dados)
+    res.status(200).json({ cartao })
+  }
+
+  async excluirCartao(req: Request, res: Response): Promise<void> {
+    await quadroService.excluirCartao(usuario(req), param(req, 'id'))
+    res.status(204).send()
+  }
+
+  async moverCartao(req: Request, res: Response): Promise<void> {
+    const dados = moverCartaoSchema.parse(req.body)
+    const cartao = await quadroService.moverCartao(usuario(req), param(req, 'id'), dados)
+    res.status(200).json({ cartao })
+  }
+
+  // --------------------------------------------------------------- etiquetas
+
+  async criarEtiqueta(req: Request, res: Response): Promise<void> {
+    const dados = criarEtiquetaSchema.parse(req.body)
+    const etiqueta = await quadroService.criarEtiqueta(usuario(req), param(req, 'id'), dados)
+    res.status(201).json({ etiqueta })
+  }
+
+  async atualizarEtiqueta(req: Request, res: Response): Promise<void> {
+    const dados = atualizarEtiquetaSchema.parse(req.body)
+    const etiqueta = await quadroService.atualizarEtiqueta(usuario(req), param(req, 'id'), dados)
+    res.status(200).json({ etiqueta })
+  }
+
+  async excluirEtiqueta(req: Request, res: Response): Promise<void> {
+    await quadroService.excluirEtiqueta(usuario(req), param(req, 'id'))
+    res.status(204).send()
+  }
+
+  async associarEtiqueta(req: Request, res: Response): Promise<void> {
+    const cartao = await quadroService.associarEtiqueta(
+      usuario(req),
+      param(req, 'id'),
+      param(req, 'etiquetaId'),
+    )
+    res.status(200).json({ cartao })
+  }
+
+  async desassociarEtiqueta(req: Request, res: Response): Promise<void> {
+    const cartao = await quadroService.desassociarEtiqueta(
+      usuario(req),
+      param(req, 'id'),
+      param(req, 'etiquetaId'),
+    )
+    res.status(200).json({ cartao })
+  }
+
+  // ---------------------------------------------------------- membros de cartão
+
+  async associarMembroCartao(req: Request, res: Response): Promise<void> {
+    const cartao = await quadroService.associarMembroCartao(
+      usuario(req),
+      param(req, 'id'),
+      param(req, 'usuarioId'),
+    )
+    res.status(200).json({ cartao })
+  }
+
+  async desassociarMembroCartao(req: Request, res: Response): Promise<void> {
+    const cartao = await quadroService.desassociarMembroCartao(
+      usuario(req),
+      param(req, 'id'),
+      param(req, 'usuarioId'),
+    )
+    res.status(200).json({ cartao })
+  }
+
+  // -------------------------------------------------------------- checklists
+
+  async criarChecklist(req: Request, res: Response): Promise<void> {
+    const dados = criarChecklistSchema.parse(req.body)
+    const checklist = await quadroService.criarChecklist(usuario(req), param(req, 'id'), dados)
+    res.status(201).json({ checklist })
+  }
+
+  async atualizarChecklist(req: Request, res: Response): Promise<void> {
+    const dados = atualizarChecklistSchema.parse(req.body)
+    const checklist = await quadroService.atualizarChecklist(usuario(req), param(req, 'id'), dados)
+    res.status(200).json({ checklist })
+  }
+
+  async excluirChecklist(req: Request, res: Response): Promise<void> {
+    await quadroService.excluirChecklist(usuario(req), param(req, 'id'))
+    res.status(204).send()
+  }
+
+  async criarItemChecklist(req: Request, res: Response): Promise<void> {
+    const dados = criarItemChecklistSchema.parse(req.body)
+    const item = await quadroService.criarItemChecklist(usuario(req), param(req, 'id'), dados)
+    res.status(201).json({ item })
+  }
+
+  async atualizarItemChecklist(req: Request, res: Response): Promise<void> {
+    const dados = atualizarItemChecklistSchema.parse(req.body)
+    const item = await quadroService.atualizarItemChecklist(usuario(req), param(req, 'id'), dados)
+    res.status(200).json({ item })
+  }
+
+  async excluirItemChecklist(req: Request, res: Response): Promise<void> {
+    await quadroService.excluirItemChecklist(usuario(req), param(req, 'id'))
+    res.status(204).send()
+  }
 }
+
 export const quadroController = new QuadroController()
