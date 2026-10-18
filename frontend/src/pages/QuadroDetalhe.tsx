@@ -1,7 +1,7 @@
 /** Página do quadro (estilo Trello): cabeçalho + colunas + cartões com drag-and-drop. */
 
 import { useEffect, useState, useCallback, useRef } from 'react'
-import { useNavigate, useParams } from '@tanstack/react-router'
+import { useNavigate, useParams, Outlet } from '@tanstack/react-router'
 import { AlertTriangle } from 'lucide-react'
 import {
   DndContext,
@@ -437,6 +437,8 @@ export function QuadroDetalhePage() {
           ) : null}
         </DragOverlay>
       </DndContext>
+
+      <Outlet />
     </div>
   )
 }

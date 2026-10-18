@@ -28,6 +28,8 @@ import { Route as AppTarefasRouteImport } from './routes/_app/tarefas'
 import { Route as AppObrasObraIdRouteImport } from './routes/_app/obras/$obraId'
 import { Route as AppQuadrosIndexRouteImport } from './routes/_app/quadros/index'
 import { Route as AppQuadrosQuadroIdRouteImport } from './routes/_app/quadros/$quadroId'
+import { Route as AppQuadrosQuadroIdIndexRouteImport } from './routes/_app/quadros/$quadroId/index'
+import { Route as AppQuadrosQuadroIdCartoesCartaoIdRouteImport } from './routes/_app/quadros/$quadroId/cartoes/$cartaoId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -123,6 +125,17 @@ const AppQuadrosQuadroIdRoute = AppQuadrosQuadroIdRouteImport.update({
   path: '/quadros/$quadroId',
   getParentRoute: () => AppRoute,
 } as any)
+const AppQuadrosQuadroIdIndexRoute = AppQuadrosQuadroIdIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppQuadrosQuadroIdRoute,
+} as any)
+const AppQuadrosQuadroIdCartoesCartaoIdRoute =
+  AppQuadrosQuadroIdCartoesCartaoIdRouteImport.update({
+    id: '/cartoes/$cartaoId',
+    path: '/cartoes/$cartaoId',
+    getParentRoute: () => AppQuadrosQuadroIdRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -141,8 +154,10 @@ export interface FileRoutesByFullPath {
   '/relatorios': typeof AppRelatoriosRoute
   '/tarefas': typeof AppTarefasRoute
   '/obras/$obraId': typeof AppObrasObraIdRoute
-  '/quadros/$quadroId': typeof AppQuadrosQuadroIdRoute
+  '/quadros/$quadroId': typeof AppQuadrosQuadroIdRouteWithChildren
   '/quadros/': typeof AppQuadrosIndexRoute
+  '/quadros/$quadroId/': typeof AppQuadrosQuadroIdIndexRoute
+  '/quadros/$quadroId/cartoes/$cartaoId': typeof AppQuadrosQuadroIdCartoesCartaoIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -161,8 +176,9 @@ export interface FileRoutesByTo {
   '/relatorios': typeof AppRelatoriosRoute
   '/tarefas': typeof AppTarefasRoute
   '/obras/$obraId': typeof AppObrasObraIdRoute
-  '/quadros/$quadroId': typeof AppQuadrosQuadroIdRoute
   '/quadros': typeof AppQuadrosIndexRoute
+  '/quadros/$quadroId': typeof AppQuadrosQuadroIdIndexRoute
+  '/quadros/$quadroId/cartoes/$cartaoId': typeof AppQuadrosQuadroIdCartoesCartaoIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -183,8 +199,10 @@ export interface FileRoutesById {
   '/_app/relatorios': typeof AppRelatoriosRoute
   '/_app/tarefas': typeof AppTarefasRoute
   '/_app/obras/$obraId': typeof AppObrasObraIdRoute
-  '/_app/quadros/$quadroId': typeof AppQuadrosQuadroIdRoute
+  '/_app/quadros/$quadroId': typeof AppQuadrosQuadroIdRouteWithChildren
   '/_app/quadros/': typeof AppQuadrosIndexRoute
+  '/_app/quadros/$quadroId/': typeof AppQuadrosQuadroIdIndexRoute
+  '/_app/quadros/$quadroId/cartoes/$cartaoId': typeof AppQuadrosQuadroIdCartoesCartaoIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -207,6 +225,8 @@ export interface FileRouteTypes {
     | '/obras/$obraId'
     | '/quadros/$quadroId'
     | '/quadros/'
+    | '/quadros/$quadroId/'
+    | '/quadros/$quadroId/cartoes/$cartaoId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -225,8 +245,9 @@ export interface FileRouteTypes {
     | '/relatorios'
     | '/tarefas'
     | '/obras/$obraId'
-    | '/quadros/$quadroId'
     | '/quadros'
+    | '/quadros/$quadroId'
+    | '/quadros/$quadroId/cartoes/$cartaoId'
   id:
     | '__root__'
     | '/'
@@ -248,6 +269,8 @@ export interface FileRouteTypes {
     | '/_app/obras/$obraId'
     | '/_app/quadros/$quadroId'
     | '/_app/quadros/'
+    | '/_app/quadros/$quadroId/'
+    | '/_app/quadros/$quadroId/cartoes/$cartaoId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -392,6 +415,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppQuadrosQuadroIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/quadros/$quadroId/': {
+      id: '/_app/quadros/$quadroId/'
+      path: '/'
+      fullPath: '/quadros/$quadroId/'
+      preLoaderRoute: typeof AppQuadrosQuadroIdIndexRouteImport
+      parentRoute: typeof AppQuadrosQuadroIdRoute
+    }
+    '/_app/quadros/$quadroId/cartoes/$cartaoId': {
+      id: '/_app/quadros/$quadroId/cartoes/$cartaoId'
+      path: '/cartoes/$cartaoId'
+      fullPath: '/quadros/$quadroId/cartoes/$cartaoId'
+      preLoaderRoute: typeof AppQuadrosQuadroIdCartoesCartaoIdRouteImport
+      parentRoute: typeof AppQuadrosQuadroIdRoute
+    }
   }
 }
 
@@ -407,6 +444,20 @@ const AppObrasRouteWithChildren = AppObrasRoute._addFileChildren(
   AppObrasRouteChildren,
 )
 
+interface AppQuadrosQuadroIdRouteChildren {
+  AppQuadrosQuadroIdIndexRoute: typeof AppQuadrosQuadroIdIndexRoute
+  AppQuadrosQuadroIdCartoesCartaoIdRoute: typeof AppQuadrosQuadroIdCartoesCartaoIdRoute
+}
+
+const AppQuadrosQuadroIdRouteChildren: AppQuadrosQuadroIdRouteChildren = {
+  AppQuadrosQuadroIdIndexRoute: AppQuadrosQuadroIdIndexRoute,
+  AppQuadrosQuadroIdCartoesCartaoIdRoute:
+    AppQuadrosQuadroIdCartoesCartaoIdRoute,
+}
+
+const AppQuadrosQuadroIdRouteWithChildren =
+  AppQuadrosQuadroIdRoute._addFileChildren(AppQuadrosQuadroIdRouteChildren)
+
 interface AppRouteChildren {
   AppAdminRoute: typeof AppAdminRoute
   AppCalendarioRoute: typeof AppCalendarioRoute
@@ -420,7 +471,7 @@ interface AppRouteChildren {
   AppOcorrenciasRoute: typeof AppOcorrenciasRoute
   AppRelatoriosRoute: typeof AppRelatoriosRoute
   AppTarefasRoute: typeof AppTarefasRoute
-  AppQuadrosQuadroIdRoute: typeof AppQuadrosQuadroIdRoute
+  AppQuadrosQuadroIdRoute: typeof AppQuadrosQuadroIdRouteWithChildren
   AppQuadrosIndexRoute: typeof AppQuadrosIndexRoute
 }
 
@@ -437,7 +488,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppOcorrenciasRoute: AppOcorrenciasRoute,
   AppRelatoriosRoute: AppRelatoriosRoute,
   AppTarefasRoute: AppTarefasRoute,
-  AppQuadrosQuadroIdRoute: AppQuadrosQuadroIdRoute,
+  AppQuadrosQuadroIdRoute: AppQuadrosQuadroIdRouteWithChildren,
   AppQuadrosIndexRoute: AppQuadrosIndexRoute,
 }
 

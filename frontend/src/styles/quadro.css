@@ -764,6 +764,436 @@
   position: relative;
 }
 
+.kanban-modal-fechar {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 32px;
+  height: 32px;
+  color: #9fadbc;
+}
+
+.kanban-modal-corpo {
+  padding: 40px 16px 16px;
+}
+
+.kanban-modal-titulo {
+  font-size: 20px;
+  font-weight: 600;
+  color: #ffffff;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 4px;
+  border: 2px solid transparent;
+  margin: 0;
+  line-height: 1.3;
+}
+
+.kanban-modal-titulo:hover {
+  background: rgba(161, 189, 217, 0.08);
+}
+
+.kanban-modal-titulo-input {
+  font-size: 20px;
+  font-weight: 600;
+  color: #ffffff;
+  background: #22272b;
+  border: none;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 2px #579dff;
+  outline: none;
+  padding: 4px 8px;
+  width: 100%;
+  line-height: 1.3;
+}
+
+.kanban-modal-lista {
+  font-size: 14px;
+  color: #9fadbc;
+  margin-top: 4px;
+}
+
+.kanban-modal-duas-colunas {
+  display: flex;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.kanban-modal-principal {
+  flex: 1;
+  min-width: 0;
+}
+
+.kanban-modal-sidebar {
+  width: 168px;
+  flex-shrink: 0;
+  position: relative;
+}
+
+.kanban-modal-grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.kanban-modal-campo-rotulo {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: #9fadbc;
+  margin-bottom: 4px;
+}
+
+.kanban-modal-secao {
+  margin-bottom: 24px;
+}
+
+.kanban-modal-secao-titulo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #b6c2cf;
+  margin-bottom: 12px;
+}
+
+.kanban-modal-descricao-vazia {
+  background: rgba(161, 189, 217, 0.08);
+  border-radius: 8px;
+  min-height: 56px;
+  padding: 8px 12px;
+  color: #8c9bab;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 85ms;
+}
+
+.kanban-modal-descricao-vazia:hover {
+  background: rgba(161, 189, 217, 0.16);
+}
+
+.kanban-modal-descricao-preenchida {
+  background: rgba(161, 189, 217, 0.08);
+  border-radius: 8px;
+  min-height: 56px;
+  padding: 8px 12px;
+  color: #b6c2cf;
+  font-size: 14px;
+  cursor: pointer;
+  white-space: pre-wrap;
+  transition: background 85ms;
+}
+
+.kanban-modal-descricao-preenchida:hover {
+  background: rgba(161, 189, 217, 0.16);
+}
+
+.kanban-modal-textarea {
+  width: 100%;
+  min-height: 108px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: none;
+  background: #22272b;
+  color: #b6c2cf;
+  font-size: 14px;
+  line-height: 1.4;
+  outline: none;
+  box-shadow: inset 0 0 0 2px #579dff;
+  resize: vertical;
+}
+
+.kanban-modal-sidebar-rotulo {
+  font-size: 12px;
+  font-weight: 600;
+  color: #9fadbc;
+  margin-bottom: 8px;
+}
+
+.kanban-modal-sidebar-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 12px;
+  border: none;
+  border-radius: 3px;
+  background: rgba(161, 189, 217, 0.08);
+  color: #b6c2cf;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  margin-bottom: 8px;
+  transition: background 85ms;
+  text-align: left;
+}
+
+.kanban-modal-sidebar-btn:hover {
+  background: rgba(161, 189, 217, 0.16);
+}
+
+.kanban-modal-sidebar-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.kanban-modal-sidebar-perigo {
+  color: #f87168;
+}
+
+/* popovers internos */
+
+.kanban-popover-busca {
+  width: 100%;
+  padding: 6px 8px;
+  border: none;
+  border-radius: 4px;
+  background: #22272b;
+  color: #b6c2cf;
+  font-size: 14px;
+  outline: none;
+  box-shadow: inset 0 0 0 2px #579dff;
+  margin-bottom: 8px;
+}
+
+.kanban-popover-lista {
+  max-height: 320px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.kanban-popover-opcao {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: #b6c2cf;
+  font-size: 14px;
+  cursor: pointer;
+  width: 100%;
+  text-align: left;
+  transition: background 85ms;
+}
+
+.kanban-popover-opcao:hover {
+  background: rgba(161, 189, 217, 0.12);
+}
+
+.kanban-popover-opcao-nome {
+  flex: 1;
+  min-width: 0;
+}
+
+.kanban-popover-check {
+  color: #4bce97;
+  flex-shrink: 0;
+}
+
+.kanban-popover-vazio {
+  padding: 12px 8px;
+  color: #8c9bab;
+  font-size: 14px;
+  text-align: center;
+}
+
+.kanban-popover-acoes {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  padding: 6px 8px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: #579dff;
+  font-size: 14px;
+  cursor: pointer;
+  text-align: left;
+  transition: background 85ms;
+}
+
+.kanban-popover-acoes:hover {
+  background: rgba(87, 157, 255, 0.12);
+}
+
+/* etiquetas popover */
+
+.kanban-etiqueta-linha {
+  gap: 0;
+  padding: 2px 0;
+}
+
+.kanban-etiqueta-item {
+  flex: 1;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+  display: flex;
+}
+
+.kanban-etiqueta-barra {
+  display: flex;
+  align-items: center;
+  height: 32px;
+  min-width: 48px;
+  flex: 1;
+  border-radius: 4px;
+  padding: 0 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #1d2125;
+  transition: filter 85ms;
+}
+
+.kanban-etiqueta-item:hover .kanban-etiqueta-barra {
+  filter: brightness(1.1);
+}
+
+.kanban-etiqueta-editar,
+.kanban-etiqueta-criar {
+  padding: 8px 0;
+}
+
+.kanban-etiqueta-editar-nome {
+  width: 100%;
+  padding: 6px 8px;
+  border: none;
+  border-radius: 4px;
+  background: #22272b;
+  color: #b6c2cf;
+  font-size: 14px;
+  outline: none;
+  box-shadow: inset 0 0 0 2px #579dff;
+  margin-bottom: 8px;
+}
+
+.kanban-etiqueta-cores {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.kanban-etiqueta-cor {
+  width: 28px;
+  height: 28px;
+  border-radius: 4px;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: border-color 85ms;
+}
+
+.kanban-etiqueta-cor.ativo {
+  border-color: #ffffff;
+}
+
+/* checklist no modal */
+
+.kanban-checklist {
+  margin-bottom: 16px;
+}
+
+.kanban-checklist-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.kanban-checklist-titulo {
+  font-size: 16px;
+  font-weight: 600;
+  color: #b6c2cf;
+}
+
+.kanban-checklist-progresso {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.kanban-checklist-pct {
+  font-size: 11px;
+  color: #9fadbc;
+  min-width: 32px;
+}
+
+.kanban-checklist-barra {
+  flex: 1;
+  height: 8px;
+  border-radius: 4px;
+  background: rgba(161, 189, 217, 0.16);
+  overflow: hidden;
+}
+
+.kanban-checklist-barra-fill {
+  height: 100%;
+  border-radius: 4px;
+  background: #579dff;
+  transition: width 85ms, background 85ms;
+}
+
+.kanban-checklist-barra-fill.completa {
+  background: #4bce97;
+}
+
+.kanban-checklist-itens {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.kanban-checklist-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  transition: background 85ms;
+}
+
+.kanban-checklist-item:hover {
+  background: rgba(161, 189, 217, 0.08);
+}
+
+.kanban-checklist-item-texto {
+  flex: 1;
+  font-size: 14px;
+  color: #b6c2cf;
+  min-width: 0;
+}
+
+.kanban-checklist-item-texto.concluido {
+  text-decoration: line-through;
+  color: #8c9bab;
+}
+
+.kanban-checklist-adicionar {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  padding: 6px 8px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: #579dff;
+  font-size: 14px;
+  cursor: pointer;
+  text-align: left;
+  transition: background 85ms;
+}
+
+.kanban-checklist-adicionar:hover {
+  background: rgba(87, 157, 255, 0.12);
+}
+
 /* --------------------------------------------------------- filtros */
 
 .kanban-filtros-secao {
