@@ -1232,6 +1232,20 @@
   color: #579dff;
 }
 
+.kanban-filtros-barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 8px 12px 0;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: rgba(87, 157, 255, 0.15);
+  color: #b6c2cf;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+
 /* ------------------------------------------------------- responsivo */
 
 @media (max-width: 1023px) {

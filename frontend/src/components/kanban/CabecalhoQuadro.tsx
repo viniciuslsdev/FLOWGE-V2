@@ -2,16 +2,24 @@
 
 import { useState, useRef, useEffect } from 'react'
 import { Star, Filter, Share2, MoreHorizontal, X, Trash2, Pencil } from 'lucide-react'
-import type { QuadroCompleto } from '~/types/quadros'
+import type { QuadroCompleto, FiltroQuadro } from '~/types/quadros'
 import { Avatar } from './Avatar'
+import { PopoverFiltros } from './PopoverFiltros'
+import { PopoverCompartilhar } from './PopoverCompartilhar'
 
 export function CabecalhoQuadro({
   quadro,
+  filtro,
+  onAplicarFiltro,
+  onAtualizarMembros,
   onRenomear,
   onAlternarFavorito,
   onExcluir,
 }: {
   quadro: QuadroCompleto
+  filtro: FiltroQuadro
+  onAplicarFiltro: (filtro: FiltroQuadro) => void
+  onAtualizarMembros: (membros: QuadroCompleto['membros']) => void
   onRenomear: (nome: string) => Promise<void>
   onAlternarFavorito: () => Promise<void>
   onExcluir: () => Promise<void>
@@ -19,6 +27,8 @@ export function CabecalhoQuadro({
   const [editando, setEditando] = useState(false)
   const [nomeEdicao, setNomeEdicao] = useState(quadro.nome)
   const [menuAberto, setMenuAberto] = useState(false)
+  const [filtrosAbertos, setFiltrosAbertos] = useState(false)
+  const [compartilharAberto, setCompartilharAberto] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
@@ -27,6 +37,12 @@ export function CabecalhoQuadro({
       inputRef.current?.select()
     }
   }, [editando])
+
+  const fecharPopovers = () => {
+    setMenuAberto(false)
+    setFiltrosAbertos(false)
+    setCompartilharAberto(false)
+  }
 
   const salvarNome = async () => {
     const nome = nomeEdicao.trim()
@@ -42,7 +58,7 @@ export function CabecalhoQuadro({
   const excedente = quadro.membros.length - membros.length
 
   return (
-    <div className="kanban-cabecalho" onClick={() => menuAberto && setMenuAberto(false)}>
+    <div className="kanban-cabecalho" onClick={fecharPopovers}>
       <div className="kanban-cabecalho-esquerda">
         {editando ? (
           <input
@@ -85,10 +101,35 @@ export function CabecalhoQuadro({
       </div>
 
       <div className="kanban-cabecalho-direita">
-        <button type="button" className="kanban-btn" title="Filtros">
-          <Filter size={16} />
-          <span className="kanban-btn-texto">Filtros</span>
-        </button>
+        <div style={{ position: 'relative' }}>
+          <button
+            type="button"
+            className="kanban-btn"
+            title="Filtros"
+            onClick={(e) => {
+              e.stopPropagation()
+              setFiltrosAbertos((v) => !v)
+              setCompartilharAberto(false)
+              setMenuAberto(false)
+            }}
+          >
+            <Filter size={16} />
+            <span className="kanban-btn-texto">Filtros</span>
+          </button>
+          {filtrosAbertos && (
+            <div onClick={(e) => e.stopPropagation()}>
+              <PopoverFiltros
+                quadro={quadro}
+                filtro={filtro}
+                onAplicar={(f) => {
+                  onAplicarFiltro(f)
+                  setFiltrosAbertos(false)
+                }}
+                onFechar={() => setFiltrosAbertos(false)}
+              />
+            </div>
+          )}
+        </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
           {membros.map((m) => (
@@ -104,10 +145,31 @@ export function CabecalhoQuadro({
           )}
         </div>
 
-        <button type="button" className="kanban-btn" title="Compartilhar">
-          <Share2 size={16} />
-          <span className="kanban-btn-texto">Compartilhar</span>
-        </button>
+        <div style={{ position: 'relative' }}>
+          <button
+            type="button"
+            className="kanban-btn"
+            title="Compartilhar"
+            onClick={(e) => {
+              e.stopPropagation()
+              setCompartilharAberto((v) => !v)
+              setFiltrosAbertos(false)
+              setMenuAberto(false)
+            }}
+          >
+            <Share2 size={16} />
+            <span className="kanban-btn-texto">Compartilhar</span>
+          </button>
+          {compartilharAberto && (
+            <div onClick={(e) => e.stopPropagation()}>
+              <PopoverCompartilhar
+                quadro={quadro}
+                onAtualizarMembros={onAtualizarMembros}
+                onFechar={() => setCompartilharAberto(false)}
+              />
+            </div>
+          )}
+        </div>
 
         <div style={{ position: 'relative' }}>
           <button
@@ -117,6 +179,8 @@ export function CabecalhoQuadro({
             onClick={(e) => {
               e.stopPropagation()
               setMenuAberto((v) => !v)
+              setFiltrosAbertos(false)
+              setCompartilharAberto(false)
             }}
           >
             <MoreHorizontal size={18} />

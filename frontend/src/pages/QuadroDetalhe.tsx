@@ -23,7 +23,15 @@ import {
   arrayMove,
 } from '@dnd-kit/sortable'
 import { quadrosApi } from '../services/quadros'
-import type { QuadroCompleto, Cartao } from '../types/quadros'
+import {
+  type QuadroCompleto,
+  type Cartao,
+  type FiltroQuadro,
+  FILTRO_VAZIO,
+  filtroAtivo,
+  cartaoPassaFiltro,
+} from '../types/quadros'
+import { useAuth } from '../contexts/auth'
 import { CabecalhoQuadro } from '../components/kanban/CabecalhoQuadro'
 import { ColunaKanban } from '../components/kanban/ColunaKanban'
 import { ComposerColuna } from '../components/kanban/ComposerColuna'
@@ -33,11 +41,13 @@ import { Avatar } from '../components/kanban/Avatar'
 export function QuadroDetalhePage() {
   const { quadroId } = useParams({ from: '/_app/quadros/$quadroId' })
   const navigate = useNavigate()
+  const { usuario } = useAuth()
   const [quadro, setQuadro] = useState<QuadroCompleto | null>(null)
   const [carregando, setCarregando] = useState(true)
   const [erro, setErro] = useState('')
   const [erroAcao, setErroAcao] = useState('')
   const [idArrastando, setIdArrastando] = useState<string | null>(null)
+  const [filtro, setFiltro] = useState<FiltroQuadro>(FILTRO_VAZIO)
   const ignorarCliqueRef = useRef(false)
 
   const sensors = useSensors(
@@ -305,6 +315,20 @@ export function QuadroDetalhePage() {
 
   const cartaoArrastado = encontrarCartaoArrastado()
 
+  // ------------------------------------------------- filtros
+
+  const comFiltro = filtroAtivo(filtro)
+  const usuarioId = usuario?.id ?? ''
+
+  const colunasFiltradas = quadro
+    ? quadro.colunas.map((coluna) => ({
+        ...coluna,
+        cartoes: comFiltro ? coluna.cartoes.filter((c) => cartaoPassaFiltro(c, filtro, usuarioId)) : coluna.cartoes,
+      }))
+    : []
+
+  const totalCartoesFiltrados = colunasFiltradas.reduce((acc, c) => acc + c.cartoes.length, 0)
+
   // ------------------------------------------------------------- render
 
   if (carregando) {
@@ -341,10 +365,24 @@ export function QuadroDetalhePage() {
     <div className="kanban kanban-quadro">
       <CabecalhoQuadro
         quadro={quadro}
+        filtro={filtro}
+        onAplicarFiltro={setFiltro}
+        onAtualizarMembros={(membros) => setQuadro((q) => (q ? { ...q, membros } : q))}
         onRenomear={renomearQuadro}
         onAlternarFavorito={alternarFavorito}
         onExcluir={excluirQuadro}
       />
+
+      {comFiltro && (
+        <div className="kanban-filtros-barra">
+          <span>
+            {totalCartoesFiltrados === 1 ? '1 cartão corresponde' : `${totalCartoesFiltrados} cartões correspondem`}
+          </span>
+          <button type="button" className="kanban-btn" onClick={() => setFiltro(FILTRO_VAZIO)}>
+            Limpar filtros
+          </button>
+        </div>
+      )}
 
       {erroAcao && (
         <div
@@ -374,7 +412,7 @@ export function QuadroDetalhePage() {
           strategy={horizontalListSortingStrategy}
         >
           <div className="kanban-area-colunas">
-            {quadro.colunas.map((coluna) => (
+            {(comFiltro ? colunasFiltradas : quadro.colunas).map((coluna) => (
               <ColunaKanban
                 key={coluna.id}
                 coluna={coluna}
