@@ -52,6 +52,7 @@ errado, a aplicação não sobe e lista o que corrigir.
 | `npm start` | Sobe a API compilada |
 | `npm test` | Testes Jest (`TEST=true`, usa `flowge_v2_test`) |
 | `npm run typecheck` | Checagem de tipos sem gerar saída |
+| `npm run lint` | ESLint (flat config) |
 | `npm run prisma:migrate` | Cria/aplica migration em desenvolvimento |
 | `npm run prisma:deploy` | Aplica migrations pendentes (produção) |
 | `npm run prisma:seed` | Povoa o banco com dados de demonstração |
@@ -65,6 +66,7 @@ errado, a aplicação não sobe e lista o que corrigir.
 | `npm run build` | Build de produção em `dist/` |
 | `npm run preview` | Serve o build de produção |
 | `npm run typecheck` | Checagem de tipos |
+| `npm run lint` | ESLint (flat config) |
 
 ### Com Docker/Podman
 
@@ -96,6 +98,43 @@ docker compose down -v      # para e apaga os volumes
 ```bash
 curl http://localhost:3000/api/v1/saude   # {"ok":true}
 curl http://localhost:5173/                # shell SPA
+```
+
+## Módulo de quadros (estilo Trello)
+
+Quadros, listas, cartões, etiquetas, checklists, anexos e comentários — tema escuro fiel ao Trello, interface em pt-BR, sem branding.
+
+### Rotas do frontend
+
+| Rota | Descrição |
+| --- | --- |
+| `/quadros` | Lista de quadros (com fundo em gradiente por quadro) |
+| `/quadros/:quadroId` | Board com colunas, cartões e drag-and-drop |
+| `/quadros/:quadroId/cartoes/:cartaoId` | Modal de cartão (sobre o board) |
+
+### Endpoints principais (`/api/v1`)
+
+| Método | Caminho | Descrição |
+| --- | --- | --- |
+| `GET/POST` | `/quadros` | Listar/criar quadros |
+| `GET/PUT/DELETE` | `/quadros/:id` | Buscar/editar/excluir quadro |
+| `GET/POST` | `/quadros/:id/membros` | Membros do quadro (adiciona por e-mail) |
+| `POST` | `/quadros/:id/colunas` | Criar lista |
+| `POST` | `/quadros/:id/etiquetas` | Criar etiqueta (10 cores) |
+| `POST` | `/colunas/:id/cartoes` | Criar cartão |
+| `PATCH` | `/cartoes/:id/mover` | Mover cartão (vizinhos, não números) |
+| `POST` | `/cartoes/:id/anexos` | Upload de anexo (multipart, 10 MB) |
+| `GET/POST` | `/cartoes/:id/comentarios` | Comentários do cartão |
+
+Ordenação usa posição fracionária (`backend/src/utils/posicao.ts`): o cliente
+envia os vizinhos (`cartaoAnteriorId`/`cartaoSeguinteId`), o backend calcula a
+posição média e renumera quando o passo fica esgotado.
+
+### Gates do módulo
+
+```bash
+cd backend  && npm run typecheck && npm run lint && npm test   # 57 testes
+cd frontend && npm run typecheck && npm run lint && npm run build
 ```
 
 ## Padrões do projeto

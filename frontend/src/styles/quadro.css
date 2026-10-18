@@ -1312,3 +1312,21 @@
     padding: 0;
   }
 }
+
+/* ------------------------------------------------------------ foco (a11y) */
+
+.kanban-btn:focus-visible,
+.kanban-btn-icon:focus-visible,
+.kanban-btn-favorito:focus-visible,
+.kanban-nome-quadro:focus-visible,
+.kanban-coluna-titulo-texto:focus-visible,
+.kanban-adicionar-cartao:focus-visible,
+.kanban-adicionar-lista:focus-visible,
+.kanban-filtros-opcao:focus-visible,
+.kanban-popover-opcao:focus-visible,
+.kanban-popover-acoes:focus-visible,
+.kanban-modal-sidebar-btn:focus-visible,
+.kanban-checklist-adicionar:focus-visible {
+  outline: 2px solid #579dff;
+  outline-offset: 1px;
+}
