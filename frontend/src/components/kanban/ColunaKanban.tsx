@@ -1,13 +1,20 @@
 /** Coluna do quadro — reordenável horizontalmente; cartões reordenáveis verticalmente. */
 
 import { useState, useRef, useEffect } from 'react'
-import { MoreHorizontal, Plus, X } from 'lucide-react'
+import { MoreHorizontal, Plus, X, Tag } from 'lucide-react'
 import { useSortable } from '@dnd-kit/sortable'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import type { Coluna } from '~/types/quadros'
 import { CartaoKanban } from './CartaoKanban'
 import { ComposerCartao } from './ComposerCartao'
+
+const CHAVE_COMPACTA = 'flowge.quadros.etiquetasCompactas'
+
+function lerCompacta(): boolean {
+  if (typeof window === 'undefined') return false
+  return window.localStorage.getItem(CHAVE_COMPACTA) === '1'
+}
 
 export function ColunaKanban({
   coluna,
@@ -26,6 +33,7 @@ export function ColunaKanban({
   const [tituloEdicao, setTituloEdicao] = useState(coluna.titulo)
   const [menuAberto, setMenuAberto] = useState(false)
   const [composerAberto, setComposerAberto] = useState(false)
+  const [compactaEtiquetas, setCompactaEtiquetas] = useState(lerCompacta)
   const inputRef = useRef<HTMLInputElement>(null)
 
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } =
@@ -51,6 +59,15 @@ export function ColunaKanban({
       return
     }
     await onRenomear(titulo)
+  }
+
+  const alternarCompacta = () => {
+    setCompactaEtiquetas((v) => {
+      const novo = !v
+      window.localStorage.setItem(CHAVE_COMPACTA, novo ? '1' : '0')
+      return novo
+    })
+    setMenuAberto(false)
   }
 
   const idsCartoes = coluna.cartoes.map((c) => `cartao-${c.id}`)
@@ -131,6 +148,14 @@ export function ColunaKanban({
             <button
               type="button"
               className="kanban-filtros-opcao"
+              onClick={alternarCompacta}
+            >
+              <Tag size={16} />
+              {compactaEtiquetas ? 'Mostrar etiquetas' : 'Etiquetas compactas'}
+            </button>
+            <button
+              type="button"
+              className="kanban-filtros-opcao"
               onClick={() => {
                 setMenuAberto(false)
                 void onExcluir()
@@ -146,7 +171,12 @@ export function ColunaKanban({
       <SortableContext items={idsCartoes} strategy={verticalListSortingStrategy}>
         <div className="kanban-coluna-cartoes">
           {coluna.cartoes.map((cartao) => (
-            <CartaoKanban key={cartao.id} cartao={cartao} onAbrir={() => onAbrirCartao(cartao.id)} />
+            <CartaoKanban
+              key={cartao.id}
+              cartao={cartao}
+              compactaEtiquetas={compactaEtiquetas}
+              onAbrir={() => onAbrirCartao(cartao.id)}
+            />
           ))}
         </div>
       </SortableContext>
