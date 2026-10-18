@@ -20,13 +20,14 @@ import { Route as AppDashboardRouteImport } from './routes/_app/dashboard'
 import { Route as AppDocumentosRouteImport } from './routes/_app/documentos'
 import { Route as AppEquipesRouteImport } from './routes/_app/equipes'
 import { Route as AppFinanceiroRouteImport } from './routes/_app/financeiro'
-import { Route as AppKanbanRouteImport } from './routes/_app/kanban'
 import { Route as AppMateriaisRouteImport } from './routes/_app/materiais'
 import { Route as AppObrasRouteImport } from './routes/_app/obras'
 import { Route as AppOcorrenciasRouteImport } from './routes/_app/ocorrencias'
 import { Route as AppRelatoriosRouteImport } from './routes/_app/relatorios'
 import { Route as AppTarefasRouteImport } from './routes/_app/tarefas'
 import { Route as AppObrasObraIdRouteImport } from './routes/_app/obras/$obraId'
+import { Route as AppQuadrosIndexRouteImport } from './routes/_app/quadros/index'
+import { Route as AppQuadrosQuadroIdRouteImport } from './routes/_app/quadros/$quadroId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -82,11 +83,6 @@ const AppFinanceiroRoute = AppFinanceiroRouteImport.update({
   path: '/financeiro',
   getParentRoute: () => AppRoute,
 } as any)
-const AppKanbanRoute = AppKanbanRouteImport.update({
-  id: '/kanban',
-  path: '/kanban',
-  getParentRoute: () => AppRoute,
-} as any)
 const AppMateriaisRoute = AppMateriaisRouteImport.update({
   id: '/materiais',
   path: '/materiais',
@@ -117,6 +113,16 @@ const AppObrasObraIdRoute = AppObrasObraIdRouteImport.update({
   path: '/$obraId',
   getParentRoute: () => AppObrasRoute,
 } as any)
+const AppQuadrosIndexRoute = AppQuadrosIndexRouteImport.update({
+  id: '/quadros/',
+  path: '/quadros/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppQuadrosQuadroIdRoute = AppQuadrosQuadroIdRouteImport.update({
+  id: '/quadros/$quadroId',
+  path: '/quadros/$quadroId',
+  getParentRoute: () => AppRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -129,13 +135,14 @@ export interface FileRoutesByFullPath {
   '/documentos': typeof AppDocumentosRoute
   '/equipes': typeof AppEquipesRoute
   '/financeiro': typeof AppFinanceiroRoute
-  '/kanban': typeof AppKanbanRoute
   '/materiais': typeof AppMateriaisRoute
   '/obras': typeof AppObrasRouteWithChildren
   '/ocorrencias': typeof AppOcorrenciasRoute
   '/relatorios': typeof AppRelatoriosRoute
   '/tarefas': typeof AppTarefasRoute
   '/obras/$obraId': typeof AppObrasObraIdRoute
+  '/quadros/$quadroId': typeof AppQuadrosQuadroIdRoute
+  '/quadros/': typeof AppQuadrosIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -148,13 +155,14 @@ export interface FileRoutesByTo {
   '/documentos': typeof AppDocumentosRoute
   '/equipes': typeof AppEquipesRoute
   '/financeiro': typeof AppFinanceiroRoute
-  '/kanban': typeof AppKanbanRoute
   '/materiais': typeof AppMateriaisRoute
   '/obras': typeof AppObrasRouteWithChildren
   '/ocorrencias': typeof AppOcorrenciasRoute
   '/relatorios': typeof AppRelatoriosRoute
   '/tarefas': typeof AppTarefasRoute
   '/obras/$obraId': typeof AppObrasObraIdRoute
+  '/quadros/$quadroId': typeof AppQuadrosQuadroIdRoute
+  '/quadros': typeof AppQuadrosIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -169,13 +177,14 @@ export interface FileRoutesById {
   '/_app/documentos': typeof AppDocumentosRoute
   '/_app/equipes': typeof AppEquipesRoute
   '/_app/financeiro': typeof AppFinanceiroRoute
-  '/_app/kanban': typeof AppKanbanRoute
   '/_app/materiais': typeof AppMateriaisRoute
   '/_app/obras': typeof AppObrasRouteWithChildren
   '/_app/ocorrencias': typeof AppOcorrenciasRoute
   '/_app/relatorios': typeof AppRelatoriosRoute
   '/_app/tarefas': typeof AppTarefasRoute
   '/_app/obras/$obraId': typeof AppObrasObraIdRoute
+  '/_app/quadros/$quadroId': typeof AppQuadrosQuadroIdRoute
+  '/_app/quadros/': typeof AppQuadrosIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -190,13 +199,14 @@ export interface FileRouteTypes {
     | '/documentos'
     | '/equipes'
     | '/financeiro'
-    | '/kanban'
     | '/materiais'
     | '/obras'
     | '/ocorrencias'
     | '/relatorios'
     | '/tarefas'
     | '/obras/$obraId'
+    | '/quadros/$quadroId'
+    | '/quadros/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -209,13 +219,14 @@ export interface FileRouteTypes {
     | '/documentos'
     | '/equipes'
     | '/financeiro'
-    | '/kanban'
     | '/materiais'
     | '/obras'
     | '/ocorrencias'
     | '/relatorios'
     | '/tarefas'
     | '/obras/$obraId'
+    | '/quadros/$quadroId'
+    | '/quadros'
   id:
     | '__root__'
     | '/'
@@ -229,13 +240,14 @@ export interface FileRouteTypes {
     | '/_app/documentos'
     | '/_app/equipes'
     | '/_app/financeiro'
-    | '/_app/kanban'
     | '/_app/materiais'
     | '/_app/obras'
     | '/_app/ocorrencias'
     | '/_app/relatorios'
     | '/_app/tarefas'
     | '/_app/obras/$obraId'
+    | '/_app/quadros/$quadroId'
+    | '/_app/quadros/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -324,13 +336,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppFinanceiroRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/kanban': {
-      id: '/_app/kanban'
-      path: '/kanban'
-      fullPath: '/kanban'
-      preLoaderRoute: typeof AppKanbanRouteImport
-      parentRoute: typeof AppRoute
-    }
     '/_app/materiais': {
       id: '/_app/materiais'
       path: '/materiais'
@@ -373,6 +378,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppObrasObraIdRouteImport
       parentRoute: typeof AppObrasRoute
     }
+    '/_app/quadros/': {
+      id: '/_app/quadros/'
+      path: '/quadros'
+      fullPath: '/quadros/'
+      preLoaderRoute: typeof AppQuadrosIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/quadros/$quadroId': {
+      id: '/_app/quadros/$quadroId'
+      path: '/quadros/$quadroId'
+      fullPath: '/quadros/$quadroId'
+      preLoaderRoute: typeof AppQuadrosQuadroIdRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
 
@@ -396,12 +415,13 @@ interface AppRouteChildren {
   AppDocumentosRoute: typeof AppDocumentosRoute
   AppEquipesRoute: typeof AppEquipesRoute
   AppFinanceiroRoute: typeof AppFinanceiroRoute
-  AppKanbanRoute: typeof AppKanbanRoute
   AppMateriaisRoute: typeof AppMateriaisRoute
   AppObrasRoute: typeof AppObrasRouteWithChildren
   AppOcorrenciasRoute: typeof AppOcorrenciasRoute
   AppRelatoriosRoute: typeof AppRelatoriosRoute
   AppTarefasRoute: typeof AppTarefasRoute
+  AppQuadrosQuadroIdRoute: typeof AppQuadrosQuadroIdRoute
+  AppQuadrosIndexRoute: typeof AppQuadrosIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
@@ -412,12 +432,13 @@ const AppRouteChildren: AppRouteChildren = {
   AppDocumentosRoute: AppDocumentosRoute,
   AppEquipesRoute: AppEquipesRoute,
   AppFinanceiroRoute: AppFinanceiroRoute,
-  AppKanbanRoute: AppKanbanRoute,
   AppMateriaisRoute: AppMateriaisRoute,
   AppObrasRoute: AppObrasRouteWithChildren,
   AppOcorrenciasRoute: AppOcorrenciasRoute,
   AppRelatoriosRoute: AppRelatoriosRoute,
   AppTarefasRoute: AppTarefasRoute,
+  AppQuadrosQuadroIdRoute: AppQuadrosQuadroIdRoute,
+  AppQuadrosIndexRoute: AppQuadrosIndexRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)

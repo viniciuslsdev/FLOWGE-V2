@@ -3,9 +3,12 @@
 import { useEffect, useState, useCallback } from 'react'
 
 import { api } from '../services/api'
+import { quadrosApi } from '../services/quadros'
 import { useAuth } from '../contexts/auth'
 import { tempoRelativo } from '../lib/format'
-import { Building2, ListTodo, AlertTriangle, Wallet, ArrowRight } from 'lucide-react'
+import { Building2, ListTodo, AlertTriangle, Wallet, ArrowRight, SquareKanban, Star } from 'lucide-react'
+import { obterFundoQuadro } from './Quadros'
+import type { QuadroListagem } from '../types/quadros'
 
 interface ObraResumo {
   id: string
@@ -70,13 +73,18 @@ export function DashboardPage() {
   const [mostrarOnboarding, setMostrarOnboarding] = useState(() => (typeof window !== 'undefined' && localStorage.getItem('flowge.onboarding') !== 'concluido'))
   const { usuario } = useAuth()
   const [dados, setDados] = useState<DashboardData | null>(null)
+  const [quadros, setQuadros] = useState<QuadroListagem[]>([])
   const [erro, setErro] = useState('')
   const [carregando, setCarregando] = useState(true)
 
   const carregar = useCallback(async () => {
     try {
-      const data = await api.get<DashboardData>('/dashboard')
+      const [data, quadrosResposta] = await Promise.all([
+        api.get<DashboardData>('/dashboard'),
+        quadrosApi.listar().catch(() => ({ quadros: [] as QuadroListagem[] })),
+      ])
       setDados(data)
+      setQuadros(quadrosResposta.quadros)
     } catch (err) {
       setErro((err as { mensagem?: string }).mensagem ?? 'Erro ao carregar dashboard.')
     } finally {
@@ -142,6 +150,42 @@ export function DashboardPage() {
           cor="text-emerald-600 bg-emerald-50"
         />
       </div>
+
+      {quadros.length > 0 && (
+        <div className="rounded-[12px] border border-[var(--cor-borda)] bg-[var(--cor-superficie)] p-4">
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="flex items-center gap-2 text-sm font-semibold">
+              <SquareKanban className="h-4 w-4" />
+              Seus quadros
+            </h2>
+            <a
+              href="/quadros"
+              className="flex items-center gap-1 text-xs font-medium text-[var(--cor-primaria)] no-underline hover:underline"
+            >
+              Ver todos
+              <ArrowRight className="h-3 w-3" />
+            </a>
+          </div>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+            {quadros.slice(0, 8).map((q) => (
+              <a
+                key={q.id}
+                href={`/quadros/${q.id}`}
+                className="flex h-20 flex-col justify-between rounded-[8px] p-3 no-underline transition-transform hover:-translate-y-0.5"
+                style={{
+                  background: obterFundoQuadro(q.fundo),
+                  boxShadow: '0 1px 2px rgba(9,30,66,0.25)',
+                }}
+              >
+                <div className="flex items-start justify-between gap-1">
+                  <span className="line-clamp-2 text-sm font-bold text-white drop-shadow">{q.nome}</span>
+                  {q.favorito && <Star className="h-3.5 w-3.5 shrink-0 text-[#F5CD47]" fill="currentColor" />}
+                </div>
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Secao titulo="Obras recentes" link="/obras" linkTexto="Ver todas">

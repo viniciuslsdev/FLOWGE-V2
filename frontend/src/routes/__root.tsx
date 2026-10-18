@@ -3,6 +3,7 @@ import { createRootRoute, HeadContent, Outlet, Scripts } from '@tanstack/react-r
 import type { ReactNode } from 'react'
 
 import '~/styles/app.css'
+import '~/styles/quadro.css'
 import { AuthProvider } from '~/contexts/auth'
 import { inicializarTema } from '~/lib/tema'
 

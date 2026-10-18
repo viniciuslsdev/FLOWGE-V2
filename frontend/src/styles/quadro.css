@@ -1,0 +1,818 @@
+/*
+ * Quadro — visual do Trello no tema escuro.
+ * Todos os estilos ficam escopados em .kanban para não vazar para o app.
+ * Cores e medidas conforme spec: coluna 272px, cartão #22272B, etc.
+ */
+
+.kanban {
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans', Ubuntu, 'Helvetica Neue',
+    sans-serif;
+  font-size: 14px;
+  line-height: 20px;
+  color: #b6c2cf;
+  background: linear-gradient(135deg, #0c4a94 0%, #0a2e5f 100%);
+}
+
+/* ----------------------------------------------------------------- fundo */
+
+.kanban-quadro {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* -------------------------------------------------------------- cabeçalho */
+
+.kanban-cabecalho {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 12px;
+  background: rgba(0, 0, 0, 0.32);
+  backdrop-filter: blur(6px);
+  flex-shrink: 0;
+}
+
+.kanban-cabecalho-esquerda {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.kanban-cabecalho-direita {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.kanban-nome-quadro {
+  display: inline-flex;
+  align-items: center;
+  max-width: 320px;
+  padding: 0 10px;
+  border-radius: 3px;
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 700;
+  color: #fff;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background 85ms;
+}
+
+.kanban-nome-quadro:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.kanban-nome-input {
+  width: 280px;
+  padding: 4px 10px;
+  border: none;
+  border-radius: 3px;
+  background: #22272b;
+  box-shadow: inset 0 0 0 2px #579dff;
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 700;
+  color: #fff;
+  outline: none;
+}
+
+.kanban-btn-favorito {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #9fadbc;
+  cursor: pointer;
+  transition: background 85ms, color 85ms;
+}
+
+.kanban-btn-favorito:hover {
+  background: rgba(161, 189, 217, 0.12);
+}
+
+.kanban-btn-favorito.ativo {
+  color: #f5cd47;
+}
+
+/* --------------------------------------------------------------- botões */
+
+.kanban-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 85ms;
+}
+
+.kanban-btn:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.kanban-btn-primario {
+  background: #579dff;
+  color: #1d2125;
+  font-weight: 600;
+}
+
+.kanban-btn-primario:hover {
+  background: #85b8ff;
+}
+
+.kanban-btn-perigo {
+  background: #f87168;
+  color: #1d2125;
+  font-weight: 600;
+}
+
+.kanban-btn-perigo:hover {
+  background: #fca5a1;
+}
+
+.kanban-btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #9fadbc;
+  cursor: pointer;
+  transition: background 85ms;
+}
+
+.kanban-btn-icon:hover {
+  background: rgba(161, 189, 217, 0.12);
+}
+
+/* ------------------------------------------------------ área de colunas */
+
+.kanban-area-colunas {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px 12px 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  flex: 1;
+  min-height: 0;
+}
+
+.kanban-area-colunas::-webkit-scrollbar {
+  height: 14px;
+}
+
+.kanban-area-colunas::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 8px;
+}
+
+.kanban-area-colunas::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.4);
+  border-radius: 8px;
+}
+
+/* ---------------------------------------------------------------- coluna */
+
+.kanban-coluna {
+  display: flex;
+  flex-direction: column;
+  width: 272px;
+  flex-shrink: 0;
+  max-height: 100%;
+  background: #101204;
+  border-radius: 12px;
+}
+
+.kanban-coluna-titulo {
+  display: flex;
+  align-items: center;
+  padding: 8px 8px 4px 12px;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.kanban-coluna-titulo-texto {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  color: #b6c2cf;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 2px 0;
+  border-radius: 3px;
+}
+
+.kanban-coluna-titulo-input {
+  flex: 1;
+  min-width: 0;
+  padding: 2px 6px;
+  border: none;
+  border-radius: 3px;
+  background: #22272b;
+  box-shadow: inset 0 0 0 2px #579dff;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  color: #b6c2cf;
+  outline: none;
+}
+
+.kanban-coluna-menu {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #9fadbc;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 85ms;
+}
+
+.kanban-coluna-menu:hover {
+  background: rgba(161, 189, 217, 0.12);
+}
+
+.kanban-coluna-cartoes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 4px;
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+}
+
+.kanban-coluna-cartoes::-webkit-scrollbar {
+  width: 8px;
+}
+
+.kanban-coluna-cartoes::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
+}
+
+.kanban-coluna-rodape {
+  padding: 4px;
+  flex-shrink: 0;
+}
+
+/* ---------------------------------------------------------------- cartão */
+
+.kanban-cartao {
+  position: relative;
+  background: #22272b;
+  border-radius: 8px;
+  padding: 8px 12px;
+  min-height: 36px;
+  box-shadow:
+    0 1px 1px #091e4240,
+    0 0 1px #091e424f;
+  cursor: pointer;
+  transition: background 85ms;
+}
+
+.kanban-cartao:hover {
+  background: #2c333a;
+}
+
+.kanban-cartao:hover .kanban-cartao-lapis {
+  opacity: 1;
+}
+
+.kanban-cartao-lapis {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 6px;
+  background: rgba(161, 189, 217, 0.16);
+  color: #9fadbc;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 85ms;
+}
+
+.kanban-cartao-etiquetas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+
+.kanban-etiqueta {
+  display: inline-flex;
+  align-items: center;
+  height: 16px;
+  padding: 0 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  color: #1d2125;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.kanban-etiqueta-compacta {
+  display: inline-block;
+  width: 40px;
+  height: 8px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.kanban-cartao-titulo {
+  font-size: 14px;
+  line-height: 20px;
+  color: #b6c2cf;
+  word-break: break-word;
+}
+
+.kanban-cartao-inferior {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 4px;
+  flex-wrap: wrap;
+}
+
+.kanban-cartao-membros {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+}
+
+/* -------------------------------------------------------------- emblemas */
+
+.kanban-emblema {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  line-height: 16px;
+  color: #9fadbc;
+}
+
+.kanban-emblema svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.kanban-badge-data {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 4px;
+  border-radius: 3px;
+  font-size: 12px;
+  line-height: 16px;
+  color: #9fadbc;
+}
+
+.kanban-badge-data svg {
+  width: 16px;
+  height: 16px;
+}
+
+.kanban-badge-data.atrasado {
+  background: #f87168;
+  color: #1d2125;
+}
+
+.kanban-badge-data.proximo {
+  background: #f5cd47;
+  color: #1d2125;
+}
+
+.kanban-badge-data.concluido {
+  background: #4bce97;
+  color: #1d2125;
+}
+
+.kanban-badge-checklist {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 4px;
+  border-radius: 3px;
+  font-size: 12px;
+  line-height: 16px;
+  color: #9fadbc;
+}
+
+.kanban-badge-checklist svg {
+  width: 16px;
+  height: 16px;
+}
+
+.kanban-badge-checklist.completo {
+  background: #4bce97;
+  color: #1d2125;
+}
+
+/* ---------------------------------------------------------------- avatar */
+
+.kanban-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 600;
+  color: #1d2125;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+/* -------------------------------------------------------- adicionar cartão */
+
+.kanban-adicionar-cartao {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  margin: 4px 0;
+  padding: 6px 8px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #9fadbc;
+  font-size: 14px;
+  cursor: pointer;
+  text-align: left;
+  transition: background 85ms, color 85ms;
+}
+
+.kanban-adicionar-cartao:hover {
+  background: rgba(161, 189, 217, 0.12);
+  color: #b6c2cf;
+}
+
+/* ---------------------------------------------------------------- composer */
+
+.kanban-composer {
+  background: #22272b;
+  border-radius: 8px;
+  padding: 8px 12px;
+  min-height: 54px;
+  box-shadow:
+    0 1px 1px #091e4240,
+    0 0 1px #091e424f;
+}
+
+.kanban-composer textarea {
+  width: 100%;
+  min-height: 54px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  resize: none;
+  font-size: 14px;
+  line-height: 20px;
+  color: #b6c2cf;
+  outline: none;
+  font-family: inherit;
+}
+
+.kanban-composer textarea::placeholder {
+  color: #6b778c;
+}
+
+.kanban-composer-acoes {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.kanban-composer-acoes .kanban-btn-primario {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 3px;
+}
+
+/* --------------------------------------------------------- adicionar lista */
+
+.kanban-adicionar-lista {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 272px;
+  flex-shrink: 0;
+  padding: 12px;
+  border: none;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.24);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: left;
+  transition: background 85ms;
+}
+
+.kanban-adicionar-lista:hover {
+  background: rgba(255, 255, 255, 0.32);
+}
+
+.kanban-form-lista {
+  width: 272px;
+  flex-shrink: 0;
+  background: #101204;
+  border-radius: 12px;
+  padding: 8px;
+}
+
+.kanban-form-lista input {
+  width: 100%;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 3px;
+  background: #22272b;
+  box-shadow: inset 0 0 0 2px #579dff;
+  font-size: 14px;
+  line-height: 20px;
+  color: #b6c2cf;
+  outline: none;
+}
+
+.kanban-form-lista input::placeholder {
+  color: #6b778c;
+}
+
+.kanban-form-lista-acoes {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+/* ------------------------------------------------------------ estados */
+
+.kanban-esqueleto {
+  display: flex;
+  gap: 8px;
+  padding: 12px 12px 8px;
+}
+
+.kanban-esqueleto-coluna {
+  width: 272px;
+  flex-shrink: 0;
+  background: #101204;
+  border-radius: 12px;
+  padding: 12px 4px;
+}
+
+.kanban-esqueleto-cartao {
+  height: 36px;
+  margin: 0 4px 8px;
+  background: #22272b;
+  border-radius: 8px;
+  animation: kanban-pulsar 1.4s ease-in-out infinite;
+}
+
+@keyframes kanban-pulsar {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+.kanban-erro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex: 1;
+  color: #b6c2cf;
+}
+
+/* ------------------------------------------------------ lista de quadros */
+
+.kanban-lista {
+  min-height: 100%;
+}
+
+.kanban-lista-cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.kanban-lista-titulo {
+  font-size: 20px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.kanban-lista-grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.kanban-card-quadro {
+  display: flex;
+  flex-direction: column;
+  height: 120px;
+  border-radius: 12px;
+  padding: 12px;
+  cursor: pointer;
+  box-shadow: 0 1px 2px #091e4240;
+  transition: transform 85ms;
+  text-decoration: none;
+}
+
+.kanban-card-quadro:hover {
+  transform: translateY(-2px);
+}
+
+.kanban-card-quadro-nome {
+  font-size: 16px;
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+
+.kanban-card-quadro-favorito {
+  margin-left: auto;
+  color: #f5cd47;
+}
+
+/* ------------------------------------------------------------ popovers */
+
+.kanban-popover-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+}
+
+.kanban-popover {
+  position: absolute;
+  z-index: 50;
+  width: 304px;
+  background: #282e33;
+  border-radius: 8px;
+  box-shadow:
+    0 8px 16px #091e4240,
+    0 0 1px #091e424f;
+  padding: 12px;
+}
+
+.kanban-popover-titulo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  font-size: 14px;
+  font-weight: 600;
+  color: #b6c2cf;
+  margin-bottom: 12px;
+  text-align: center;
+}
+
+.kanban-popover-titulo .kanban-btn-icon {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 28px;
+}
+
+/* ------------------------------------------------------------- modal */
+
+.kanban-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(0, 0, 0, 0.64);
+  overflow-y: auto;
+  padding: 48px 16px 80px;
+}
+
+.kanban-modal {
+  width: 768px;
+  max-width: 95vw;
+  margin: 0 auto;
+  background: #323940;
+  border-radius: 12px;
+  box-shadow:
+    0 16px 32px #091e4280,
+    0 0 1px #091e424f;
+  position: relative;
+}
+
+/* --------------------------------------------------------- filtros */
+
+.kanban-filtros-secao {
+  margin-bottom: 12px;
+}
+
+.kanban-filtros-rotulo {
+  font-size: 12px;
+  font-weight: 600;
+  color: #9fadbc;
+  margin-bottom: 4px;
+}
+
+.kanban-filtros-opcao {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 8px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: #b6c2cf;
+  font-size: 14px;
+  cursor: pointer;
+  text-align: left;
+  transition: background 85ms;
+}
+
+.kanban-filtros-opcao:hover {
+  background: rgba(161, 189, 217, 0.12);
+}
+
+.kanban-filtros-opcao.ativo {
+  background: rgba(87, 157, 255, 0.2);
+  color: #579dff;
+}
+
+/* ------------------------------------------------------- responsivo */
+
+@media (max-width: 1023px) {
+  .kanban-btn span.kanban-btn-texto {
+    display: none;
+  }
+}
+
+@media (max-width: 639px) {
+  .kanban-area-colunas {
+    scroll-snap-type: x mandatory;
+    padding: 8px;
+  }
+
+  .kanban-coluna {
+    width: 85vw;
+    scroll-snap-align: start;
+  }
+
+  .kanban-modal {
+    width: 100%;
+    max-width: 100%;
+    border-radius: 0;
+    min-height: 100vh;
+  }
+
+  .kanban-modal-overlay {
+    padding: 0;
+  }
+}
