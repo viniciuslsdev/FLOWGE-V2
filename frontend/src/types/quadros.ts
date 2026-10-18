@@ -88,8 +88,28 @@ export interface Cartao {
   etiquetas: CartaoEtiqueta[]
   membros: CartaoMembro[]
   checklists: Checklist[]
-  comentarios: { id: string }[]
-  anexos: { id: string }[]
+  comentarios: Comentario[]
+  anexos: AnexoCartao[]
+}
+
+export interface Comentario {
+  id: string
+  cartao_id: string
+  autor_id: string
+  texto: string
+  criado_em: string
+  atualizado_em: string
+  autor: UsuarioPublico
+}
+
+export interface AnexoCartao {
+  id: string
+  cartao_id: string
+  caminho_arquivo: string
+  nome_original: string
+  mime_type: string
+  criado_em: string
+  atualizado_em: string
 }
 
 export interface Coluna {

@@ -1,8 +1,11 @@
 import { Router } from 'express'
+import multer from 'multer'
 import { quadroController } from '../controllers/quadro.controller'
 import { autenticar } from '../middlewares/autenticacao.middleware'
 
 // Roteadores autenticados; os caminhos seguem o spec em /api/v1.
+
+const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 10 * 1024 * 1024 } })
 
 export const quadroRouter = Router()
 quadroRouter.use(autenticar)
@@ -44,6 +47,10 @@ cartaoRouter.delete('/:id/etiquetas/:etiquetaId', (req, res) => quadroController
 
 cartaoRouter.post('/:id/checklists', (req, res) => quadroController.criarChecklist(req, res))
 
+cartaoRouter.post('/:id/anexos', upload.single('arquivo'), (req, res) => quadroController.criarAnexo(req, res))
+cartaoRouter.get('/:id/comentarios', (req, res) => quadroController.listarComentarios(req, res))
+cartaoRouter.post('/:id/comentarios', (req, res) => quadroController.criarComentario(req, res))
+
 export const etiquetaRouter = Router()
 etiquetaRouter.use(autenticar)
 
@@ -62,3 +69,15 @@ itemChecklistRouter.use(autenticar)
 
 itemChecklistRouter.put('/:id', (req, res) => quadroController.atualizarItemChecklist(req, res))
 itemChecklistRouter.delete('/:id', (req, res) => quadroController.excluirItemChecklist(req, res))
+
+export const anexoRouter = Router()
+anexoRouter.use(autenticar)
+
+anexoRouter.get('/:id/download', (req, res) => quadroController.buscarAnexoDownload(req, res))
+anexoRouter.delete('/:id', (req, res) => quadroController.excluirAnexo(req, res))
+
+export const comentarioRouter = Router()
+comentarioRouter.use(autenticar)
+
+comentarioRouter.put('/:id', (req, res) => quadroController.atualizarComentario(req, res))
+comentarioRouter.delete('/:id', (req, res) => quadroController.excluirComentario(req, res))

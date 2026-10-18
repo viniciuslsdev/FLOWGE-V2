@@ -120,3 +120,15 @@ export const adicionarMembroQuadroSchema = z.object({
 })
 
 export type AdicionarMembroQuadroInput = z.infer<typeof adicionarMembroQuadroSchema>
+
+export const criarComentarioSchema = z.object({
+  texto: z.string().trim().min(1, 'O comentário não pode ser vazio.').max(2000),
+})
+
+export type CriarComentarioInput = z.infer<typeof criarComentarioSchema>
+
+export const atualizarComentarioSchema = z.object({
+  texto: z.string().trim().min(1, 'O comentário não pode ser vazio.').max(2000),
+})
+
+export type AtualizarComentarioInput = z.infer<typeof atualizarComentarioSchema>

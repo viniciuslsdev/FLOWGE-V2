@@ -1,6 +1,6 @@
 /** Camada de acesso à API do módulo de quadros. */
 
-import { api } from './api'
+import { api, API_URL_BASE } from './api'
 import type {
   QuadroListagem,
   QuadroCompleto,
@@ -12,6 +12,8 @@ import type {
   Checklist,
   ChecklistItem,
   CorEtiqueta,
+  Comentario,
+  AnexoCartao,
 } from '../types/quadros'
 
 export const quadrosApi = {
@@ -83,4 +85,22 @@ export const quadrosApi = {
   atualizarItemChecklist: (itemId: string, dados: { texto?: string; concluido?: boolean }) =>
     api.put<{ item: ChecklistItem }>(`/itens/${itemId}`, dados),
   excluirItemChecklist: (itemId: string) => api.delete<void>(`/itens/${itemId}`),
+
+  // anexos de cartão
+  criarAnexo: (cartaoId: string, arquivo: File) => {
+    const fd = new FormData()
+    fd.append('arquivo', arquivo)
+    return api.post<{ anexo: AnexoCartao }>(`/cartoes/${cartaoId}/anexos`, fd, { formData: true })
+  },
+  urlAnexo: (anexoId: string) => `${API_URL_BASE}/anexos/${anexoId}/download`,
+  excluirAnexo: (anexoId: string) => api.delete<void>(`/anexos/${anexoId}`),
+
+  // comentários de cartão
+  listarComentarios: (cartaoId: string) =>
+    api.get<{ comentarios: Comentario[] }>(`/cartoes/${cartaoId}/comentarios`),
+  criarComentario: (cartaoId: string, texto: string) =>
+    api.post<{ comentario: Comentario }>(`/cartoes/${cartaoId}/comentarios`, { texto }),
+  atualizarComentario: (comentarioId: string, texto: string) =>
+    api.put<{ comentario: Comentario }>(`/comentarios/${comentarioId}`, { texto }),
+  excluirComentario: (comentarioId: string) => api.delete<void>(`/comentarios/${comentarioId}`),
 }

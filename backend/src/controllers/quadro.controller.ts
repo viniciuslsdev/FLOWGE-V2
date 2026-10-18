@@ -19,6 +19,8 @@ import {
   criarItemChecklistSchema,
   atualizarItemChecklistSchema,
   adicionarMembroQuadroSchema,
+  criarComentarioSchema,
+  atualizarComentarioSchema,
 } from '../dtos/quadro.dto'
 
 function usuario(req: Request) {
@@ -220,6 +222,58 @@ export class QuadroController {
 
   async excluirItemChecklist(req: Request, res: Response): Promise<void> {
     await quadroService.excluirItemChecklist(usuario(req), param(req, 'id'))
+    res.status(204).send()
+  }
+
+  // -------------------------------------------------------------- anexos de cartão
+
+  async criarAnexo(req: Request, res: Response): Promise<void> {
+    const arquivo = (req.file as Express.Multer.File) || undefined
+    const anexo = await quadroService.criarAnexo(usuario(req), param(req, 'id'), arquivo!)
+    res.status(201).json({ anexo })
+  }
+
+  async buscarAnexoDownload(req: Request, res: Response): Promise<void> {
+    const { default: path } = await import('path')
+    const { default: fs } = await import('fs')
+    const { env } = await import('../config/env')
+    const anexo = await quadroService.buscarAnexo(usuario(req), param(req, 'id'))
+    const caminho = path.resolve(env.UPLOAD_DIR, anexo.caminho_arquivo)
+    if (!fs.existsSync(caminho)) {
+      res.status(404).json({ erro: { codigo: 'NAO_ENCONTRADO', mensagem: 'Arquivo não encontrado no servidor.' } })
+      return
+    }
+    res.setHeader('Content-Type', anexo.mime_type)
+    res.setHeader('Content-Disposition', `inline; filename="${encodeURIComponent(anexo.nome_original)}"`)
+    fs.createReadStream(caminho).pipe(res)
+  }
+
+  async excluirAnexo(req: Request, res: Response): Promise<void> {
+    await quadroService.excluirAnexo(usuario(req), param(req, 'id'))
+    res.status(204).send()
+  }
+
+  // -------------------------------------------------------------- comentários de cartão
+
+  async listarComentarios(req: Request, res: Response): Promise<void> {
+    const comentarios = await quadroService.listarComentarios(usuario(req), param(req, 'id'))
+    res.status(200).json({ comentarios })
+  }
+
+  async criarComentario(req: Request, res: Response): Promise<void> {
+    const dados = criarComentarioSchema.parse(req.body)
+    const comentario = await quadroService.criarComentario(usuario(req), param(req, 'id'), dados)
+    res.status(201).json({ comentario })
+  }
+
+  async atualizarComentario(req: Request, res: Response): Promise<void> {
+    const dados = atualizarComentarioSchema.parse(req.body)
+    const comentario = await quadroService.atualizarComentario(usuario(req), param(req, 'id'), dados)
+    res.status(200).json({ comentario })
+  }
+
+  async excluirComentario(req: Request, res: Response): Promise<void> {
+    await quadroService.excluirComentario(usuario(req), param(req, 'id'))
     res.status(204).send()
   }
 }

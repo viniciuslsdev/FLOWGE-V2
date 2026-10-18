@@ -1194,6 +1194,42 @@
   background: rgba(87, 157, 255, 0.12);
 }
 
+/* anexos no modal */
+
+.kanban-anexo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border-radius: 8px;
+  background: rgba(161, 189, 217, 0.08);
+  transition: background 85ms;
+}
+
+.kanban-anexo:hover {
+  background: rgba(161, 189, 217, 0.14);
+}
+
+.kanban-anexo-icone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 6px;
+  background: #22272b;
+  color: #9fadbc;
+  flex-shrink: 0;
+}
+
+.kanban-anexo-nome {
+  font-size: 14px;
+  color: #b6c2cf;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* --------------------------------------------------------- filtros */
 
 .kanban-filtros-secao {

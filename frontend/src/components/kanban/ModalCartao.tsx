@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback, useRef } from 'react'
 import { useNavigate } from '@tanstack/react-router'
-import { X, AlignLeft, CalendarDays, Tag, Users, Paperclip, CheckSquare, Trash2, ArrowRight, AlertTriangle } from 'lucide-react'
+import { X, AlignLeft, CalendarDays, Tag, Users, CheckSquare, Trash2, ArrowRight, AlertTriangle } from 'lucide-react'
 import { quadrosApi } from '~/services/quadros'
 import type { QuadroCompleto, Cartao } from '~/types/quadros'
 import { Avatar } from './Avatar'
@@ -11,6 +11,8 @@ import { PopoverMembros } from './PopoverMembros'
 import { PopoverEtiquetas } from './PopoverEtiquetas'
 import { PopoverData } from './PopoverData'
 import { ChecklistCartao } from './ChecklistCartao'
+import { AnexosCartao } from './AnexosCartao'
+import { ComentariosCartao } from './ComentariosCartao'
 
 type Abertura = 'membros' | 'etiquetas' | 'datas' | 'checklist' | 'mover' | null
 
@@ -330,7 +332,11 @@ export function ModalCartao({ quadroId, cartaoId }: { quadroId: string; cartaoId
               {/* checklists */}
               <ChecklistCartao cartao={cartao} onAtualizar={atualizarCartaoLocal} onRecarregar={carregar} />
 
-              {/* anexos + atividade: fase 6 */}
+              {/* anexos */}
+              <AnexosCartao cartao={cartao} onAtualizar={atualizarCartaoLocal} onRecarregar={carregar} />
+
+              {/* atividade/comentários */}
+              <ComentariosCartao cartao={cartao} onAtualizar={atualizarCartaoLocal} onRecarregar={carregar} />
             </div>
 
             {/* ------------------------------------------------- sidebar */}
@@ -351,10 +357,6 @@ export function ModalCartao({ quadroId, cartaoId }: { quadroId: string; cartaoId
               <button type="button" className="kanban-modal-sidebar-btn" onClick={() => setPopover(popover === 'datas' ? null : 'datas')}>
                 <CalendarDays size={16} />
                 Datas
-              </button>
-              <button type="button" className="kanban-modal-sidebar-btn" disabled title="Disponível na fase 6">
-                <Paperclip size={16} />
-                Anexo
               </button>
 
               <div className="kanban-modal-sidebar-rotulo" style={{ marginTop: 16 }}>Ações</div>

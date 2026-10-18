@@ -28,8 +28,11 @@ const cartaoInclude = {
   etiquetas: { include: { etiqueta: true } },
   membros: { include: { usuario: { select: { id: true, nome: true, email: true } } } },
   checklists: { include: { itens: { orderBy: { posicao: 'asc' as const } } }, orderBy: { posicao: 'asc' as const } },
-  comentarios: { select: { id: true } },
-  anexos: { select: { id: true } },
+  comentarios: {
+    include: { autor: { select: { id: true, nome: true, email: true } } },
+    orderBy: { criado_em: 'desc' as const },
+  },
+  anexos: { orderBy: { criado_em: 'desc' as const } },
 } satisfies Prisma.CartaoInclude
 
 const colunaInclude = {
@@ -243,6 +246,57 @@ export class QuadroRepository {
 
   async excluirItemChecklist(id: string): Promise<void> {
     await prisma.checklistItem.delete({ where: { id } })
+  }
+
+  // ------------------------------------------------------------------ anexos de cartão
+
+  async criarAnexo(data: Prisma.AnexoCartaoCreateInput) {
+    return prisma.anexoCartao.create({ data })
+  }
+
+  async buscarAnexo(id: string) {
+    return prisma.anexoCartao.findUnique({ where: { id }, include: { cartao: { include: { coluna: true } } } })
+  }
+
+  async listarAnexos(cartaoId: string) {
+    return prisma.anexoCartao.findMany({ where: { cartao_id: cartaoId }, orderBy: { criado_em: 'desc' } })
+  }
+
+  async excluirAnexo(id: string): Promise<void> {
+    await prisma.anexoCartao.delete({ where: { id } })
+  }
+
+  // ------------------------------------------------------------------ comentários de cartão
+
+  async criarComentario(data: Prisma.ComentarioCreateInput) {
+    return prisma.comentario.create({ data, include: { autor: { select: { id: true, nome: true, email: true } } } })
+  }
+
+  async buscarComentario(id: string) {
+    return prisma.comentario.findUnique({
+      where: { id },
+      include: { cartao: { include: { coluna: true } }, autor: { select: { id: true, nome: true, email: true } } },
+    })
+  }
+
+  async listarComentarios(cartaoId: string) {
+    return prisma.comentario.findMany({
+      where: { cartao_id: cartaoId },
+      include: { autor: { select: { id: true, nome: true, email: true } } },
+      orderBy: { criado_em: 'desc' },
+    })
+  }
+
+  async atualizarComentario(id: string, data: Prisma.ComentarioUpdateInput) {
+    return prisma.comentario.update({
+      where: { id },
+      data,
+      include: { autor: { select: { id: true, nome: true, email: true } } },
+    })
+  }
+
+  async excluirComentario(id: string): Promise<void> {
+    await prisma.comentario.delete({ where: { id } })
   }
 
   // ------------------------------------------------------------------ busca de usuário

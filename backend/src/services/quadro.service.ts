@@ -366,4 +366,86 @@ export const quadroService = {
     await exigirMembro(usuario, item.checklist.cartao.coluna.quadro_id)
     await quadroRepository.excluirItemChecklist(id)
   },
+
+  // ------------------------------------------------------------------ anexos de cartão
+
+  async criarAnexo(usuario: UsuarioPublico, cartaoId: string, arquivo: Express.Multer.File) {
+    const { cartao } = await exigirMembroCartao(usuario, cartaoId)
+    if (!arquivo) throw new BusinessRuleError('Envie um arquivo.')
+    if (arquivo.size > 10 * 1024 * 1024) throw new BusinessRuleError('Arquivo maior que 10 MB.')
+
+    const { default: path } = await import('path')
+    const { default: fs } = await import('fs')
+    const { randomUUID } = await import('crypto')
+    const { env } = await import('../config/env')
+
+    const extensao = path.extname(arquivo.originalname).replace('.', '') || 'bin'
+    const nomeArquivo = `${randomUUID()}.${extensao}`
+    const caminho = path.resolve(env.UPLOAD_DIR, nomeArquivo)
+    fs.writeFileSync(caminho, arquivo.buffer)
+    try {
+      return await quadroRepository.criarAnexo({
+        cartao: { connect: { id: cartao.id } },
+        caminho_arquivo: nomeArquivo,
+        nome_original: arquivo.originalname,
+        mime_type: arquivo.mimetype,
+      })
+    } catch (e) {
+      if (fs.existsSync(caminho)) fs.unlinkSync(caminho)
+      throw e
+    }
+  },
+
+  async buscarAnexo(usuario: UsuarioPublico, id: string) {
+    const anexo = await quadroRepository.buscarAnexo(id)
+    if (!anexo) throw new NotFoundError('Anexo')
+    await exigirMembro(usuario, anexo.cartao.coluna.quadro_id)
+    return anexo
+  },
+
+  async excluirAnexo(usuario: UsuarioPublico, id: string) {
+    const anexo = await quadroRepository.buscarAnexo(id)
+    if (!anexo) throw new NotFoundError('Anexo')
+    await exigirMembro(usuario, anexo.cartao.coluna.quadro_id)
+
+    const { default: path } = await import('path')
+    const { default: fs } = await import('fs')
+    const { env } = await import('../config/env')
+
+    const caminho = path.resolve(env.UPLOAD_DIR, anexo.caminho_arquivo)
+    if (fs.existsSync(caminho)) fs.unlinkSync(caminho)
+    await quadroRepository.excluirAnexo(id)
+  },
+
+  // ------------------------------------------------------------------ comentários de cartão
+
+  async listarComentarios(usuario: UsuarioPublico, cartaoId: string) {
+    const { cartao } = await exigirMembroCartao(usuario, cartaoId)
+    return quadroRepository.listarComentarios(cartao.id)
+  },
+
+  async criarComentario(usuario: UsuarioPublico, cartaoId: string, dados: { texto: string }) {
+    const { cartao } = await exigirMembroCartao(usuario, cartaoId)
+    return quadroRepository.criarComentario({
+      cartao: { connect: { id: cartao.id } },
+      autor: { connect: { id: usuario.id } },
+      texto: dados.texto,
+    })
+  },
+
+  async atualizarComentario(usuario: UsuarioPublico, id: string, dados: { texto: string }) {
+    const comentario = await quadroRepository.buscarComentario(id)
+    if (!comentario) throw new NotFoundError('Comentário')
+    await exigirMembro(usuario, comentario.cartao.coluna.quadro_id)
+    if (comentario.autor_id !== usuario.id) throw new ForbiddenError('Apenas o autor pode editar o comentário.')
+    return quadroRepository.atualizarComentario(id, { texto: dados.texto })
+  },
+
+  async excluirComentario(usuario: UsuarioPublico, id: string) {
+    const comentario = await quadroRepository.buscarComentario(id)
+    if (!comentario) throw new NotFoundError('Comentário')
+    await exigirMembro(usuario, comentario.cartao.coluna.quadro_id)
+    if (comentario.autor_id !== usuario.id) throw new ForbiddenError('Apenas o autor pode excluir o comentário.')
+    await quadroRepository.excluirComentario(id)
+  },
 }

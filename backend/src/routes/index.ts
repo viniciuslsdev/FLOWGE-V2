@@ -17,6 +17,8 @@ import {
   etiquetaRouter,
   checklistRouter,
   itemChecklistRouter,
+  anexoRouter,
+  comentarioRouter,
 } from './quadro.routes'
 
 export const apiRouter = Router()
@@ -41,4 +43,6 @@ apiRouter.use('/cartoes', cartaoRouter)
 apiRouter.use('/etiquetas', etiquetaRouter)
 apiRouter.use('/checklists', checklistRouter)
 apiRouter.use('/itens', itemChecklistRouter)
+apiRouter.use('/anexos', anexoRouter)
+apiRouter.use('/comentarios', comentarioRouter)
 
