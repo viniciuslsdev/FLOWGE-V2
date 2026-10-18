@@ -1,7 +1,10 @@
-/** Coluna do quadro: título editável, menu, lista de cartões e rodapé. */
+/** Coluna do quadro — reordenável horizontalmente; cartões reordenáveis verticalmente. */
 
 import { useState, useRef, useEffect } from 'react'
 import { MoreHorizontal, Plus, X } from 'lucide-react'
+import { useSortable } from '@dnd-kit/sortable'
+import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
+import { CSS } from '@dnd-kit/utilities'
 import type { Coluna } from '~/types/quadros'
 import { CartaoKanban } from './CartaoKanban'
 import { ComposerCartao } from './ComposerCartao'
@@ -25,6 +28,14 @@ export function ColunaKanban({
   const [composerAberto, setComposerAberto] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
 
+  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } =
+    useSortable({ id: `coluna-${coluna.id}` })
+
+  const estilo = {
+    transform: CSS.Translate.toString(transform),
+    transition,
+  }
+
   useEffect(() => {
     if (editando) {
       inputRef.current?.focus()
@@ -42,14 +53,22 @@ export function ColunaKanban({
     await onRenomear(titulo)
   }
 
+  const idsCartoes = coluna.cartoes.map((c) => `cartao-${c.id}`)
+
   return (
-    <div className="kanban-coluna" onClick={() => menuAberto && setMenuAberto(false)}>
+    <div
+      ref={setNodeRef}
+      style={estilo}
+      className={`kanban-coluna${isDragging ? ' arrastando' : ''}`}
+      onClick={() => menuAberto && setMenuAberto(false)}
+    >
       <div className="kanban-coluna-titulo">
         {editando ? (
           <input
             ref={inputRef}
             className="kanban-coluna-titulo-input"
             value={tituloEdicao}
+            onPointerDown={(e) => e.stopPropagation()}
             onChange={(e) => setTituloEdicao(e.target.value)}
             onBlur={() => void salvarTitulo()}
             onKeyDown={(e) => {
@@ -65,11 +84,14 @@ export function ColunaKanban({
           />
         ) : (
           <span
+            ref={setActivatorNodeRef}
             className="kanban-coluna-titulo-texto"
             onClick={() => {
               setTituloEdicao(coluna.titulo)
               setEditando(true)
             }}
+            {...attributes}
+            {...listeners}
           >
             {coluna.titulo}
           </span>
@@ -78,6 +100,7 @@ export function ColunaKanban({
           type="button"
           className="kanban-coluna-menu"
           title="Menu da lista"
+          onPointerDown={(e) => e.stopPropagation()}
           onClick={(e) => {
             e.stopPropagation()
             setMenuAberto((v) => !v)
@@ -120,11 +143,13 @@ export function ColunaKanban({
         )}
       </div>
 
-      <div className="kanban-coluna-cartoes">
-        {coluna.cartoes.map((cartao) => (
-          <CartaoKanban key={cartao.id} cartao={cartao} onAbrir={() => onAbrirCartao(cartao.id)} />
-        ))}
-      </div>
+      <SortableContext items={idsCartoes} strategy={verticalListSortingStrategy}>
+        <div className="kanban-coluna-cartoes">
+          {coluna.cartoes.map((cartao) => (
+            <CartaoKanban key={cartao.id} cartao={cartao} onAbrir={() => onAbrirCartao(cartao.id)} />
+          ))}
+        </div>
+      </SortableContext>
 
       <div className="kanban-coluna-rodape">
         {composerAberto ? (

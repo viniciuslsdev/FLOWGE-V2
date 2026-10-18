@@ -1,6 +1,8 @@
-/** Cartão do quadro: etiquetas, título, emblemas e membros. */
+/** Cartão do quadro — arrastável via @dnd-kit (Trello-style: arrasta de qualquer ponto). */
 
 import { AlignLeft, MessageSquare, Paperclip, CheckSquare, Clock, Pencil } from 'lucide-react'
+import { useSortable } from '@dnd-kit/sortable'
+import { CSS } from '@dnd-kit/utilities'
 import type { Cartao } from '~/types/quadros'
 import { EtiquetaPill } from './EtiquetaPill'
 import { Avatar } from './Avatar'
@@ -32,6 +34,15 @@ export function CartaoKanban({
   compactaEtiquetas?: boolean
   onAbrir?: () => void
 }) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: `cartao-${cartao.id}`,
+  })
+
+  const estilo = {
+    transform: CSS.Translate.toString(transform),
+    transition,
+  }
+
   const totalItens = cartao.checklists.reduce((s, c) => s + c.itens.length, 0)
   const itensConcluidos = cartao.checklists.reduce((s, c) => s + c.itens.filter((i) => i.concluido).length, 0)
 
@@ -45,7 +56,16 @@ export function CartaoKanban({
   const statusData = cartao.data_entrega ? statusVencimento(cartao.data_entrega, cartao.concluido) : 'normal'
 
   return (
-    <div className="kanban-cartao" onClick={onAbrir}>
+    <div
+      ref={setNodeRef}
+      style={estilo}
+      className={`kanban-cartao${isDragging ? ' arrastando' : ''}`}
+      onClick={() => {
+        if (!isDragging) onAbrir?.()
+      }}
+      {...attributes}
+      {...listeners}
+    >
       {cartao.etiquetas.length > 0 && (
         <div className="kanban-cartao-etiquetas">
           {cartao.etiquetas.map((ce) => (
@@ -114,6 +134,7 @@ export function CartaoKanban({
         type="button"
         className="kanban-cartao-lapis"
         title="Editar cartão"
+        onPointerDown={(e) => e.stopPropagation()}
         onClick={(e) => {
           e.stopPropagation()
           onAbrir?.()
