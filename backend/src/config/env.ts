@@ -19,7 +19,10 @@ const ambiente = z.object({
     ),
   JWT_EXPIRES_IN: z.string().min(1).default('7d'),
   PORT: z.coerce.number().int().positive().max(65535).default(3000),
-  CORS_ORIGIN: z.string().min(1).default('http://localhost:5173'),
+  CORS_ORIGIN: z
+    .string()
+    .min(1)
+    .default('http://localhost:5173,http://127.0.0.1:5173,http://0.0.0.0:5173'),
   UPLOAD_DIR: z.string().min(1).default('uploads'),
   LIMITE_OBRAS_PLANO: z.coerce.number().int().positive().default(4),
   DEMO_MODE: z
