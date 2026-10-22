@@ -1,6 +1,6 @@
 /** Cartão do quadro — arrastável via @dnd-kit (Trello-style: arrasta de qualquer ponto). */
 
-import { AlignLeft, MessageSquare, Paperclip, CheckSquare, Clock, Pencil } from 'lucide-react'
+import { AlignLeft, MessageSquare, Paperclip, CheckSquare, Clock, Pencil, Check } from 'lucide-react'
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import type { Cartao } from '~/types/quadros'
@@ -29,10 +29,12 @@ export function CartaoKanban({
   cartao,
   compactaEtiquetas = false,
   onAbrir,
+  onAlternarConcluido,
 }: {
   cartao: Cartao
   compactaEtiquetas?: boolean
   onAbrir?: () => void
+  onAlternarConcluido?: (concluido: boolean) => void
 }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: `cartao-${cartao.id}`,
@@ -59,7 +61,7 @@ export function CartaoKanban({
     <div
       ref={setNodeRef}
       style={estilo}
-      className={`kanban-cartao${isDragging ? ' arrastando' : ''}`}
+      className={`kanban-cartao${isDragging ? ' arrastando' : ''}${cartao.concluido ? ' concluido' : ''}`}
       onClick={() => {
         if (!isDragging) onAbrir?.()
       }}
@@ -74,7 +76,24 @@ export function CartaoKanban({
         </div>
       )}
 
-      <div className="kanban-cartao-titulo">{cartao.titulo}</div>
+      <div className="kanban-cartao-linha-titulo">
+        <span className="kanban-cartao-check-slot">
+          <button
+            type="button"
+            className={`kanban-cartao-check${cartao.concluido ? ' concluido' : ''}`}
+            title={cartao.concluido ? 'Marcar como pendente' : 'Marcar como concluído'}
+            aria-label={cartao.concluido ? 'Marcar como pendente' : 'Marcar como concluído'}
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={(e) => {
+              e.stopPropagation()
+              onAlternarConcluido?.(!cartao.concluido)
+            }}
+          >
+            {cartao.concluido && <Check size={11} strokeWidth={3.5} />}
+          </button>
+        </span>
+        <div className="kanban-cartao-titulo">{cartao.titulo}</div>
+      </div>
 
       {temEmblemas && (
         <div className="kanban-cartao-inferior">

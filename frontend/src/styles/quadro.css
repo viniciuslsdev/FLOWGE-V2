@@ -318,39 +318,113 @@
   position: relative;
   background: #22272b;
   border-radius: 8px;
-  padding: 8px 12px;
+  padding: 8px 10px;
   min-height: 36px;
   box-shadow:
     0 1px 1px #091e4240,
     0 0 1px #091e424f;
   cursor: pointer;
-  transition: background 85ms;
+  transition:
+    background 85ms,
+    box-shadow 85ms;
 }
 
 .kanban-cartao:hover {
   background: #2c333a;
+  box-shadow:
+    0 2px 4px #091e4240,
+    0 0 1px #091e424f;
+}
+
+/* --------- bolinha de marca (círculo de conclusão, como no Trello) --------- */
+
+.kanban-cartao-linha-titulo {
+  display: flex;
+  align-items: flex-start;
+}
+
+.kanban-cartao-check-slot {
+  flex-shrink: 0;
+  width: 0;
+  overflow: hidden;
+  transition: width 140ms ease;
+}
+
+.kanban-cartao:hover .kanban-cartao-check-slot,
+.kanban-cartao.concluido .kanban-cartao-check-slot {
+  width: 22px;
+}
+
+.kanban-cartao-check {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  flex-shrink: 0;
+  padding: 0;
+  border: 2px solid #8c9bab;
+  border-radius: 50%;
+  background: transparent;
+  color: #1d2125;
+  cursor: pointer;
+  opacity: 0;
+  transform: scale(0.6);
+  transition:
+    opacity 140ms ease,
+    transform 140ms ease,
+    background 85ms,
+    border-color 85ms;
+}
+
+.kanban-cartao:hover .kanban-cartao-check {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.kanban-cartao-check:hover {
+  background: #4bce97;
+  border-color: #4bce97;
+}
+
+.kanban-cartao-check.concluido {
+  opacity: 1;
+  transform: scale(1);
+  background: #4bce97;
+  border-color: #4bce97;
 }
 
 .kanban-cartao:hover .kanban-cartao-lapis {
   opacity: 1;
+  transform: scale(1);
+}
+
+.kanban-cartao-lapis:hover {
+  background: rgba(87, 157, 255, 0.9);
+  color: #1d2125;
 }
 
 .kanban-cartao-lapis {
   position: absolute;
-  top: 6px;
-  right: 6px;
+  top: 4px;
+  right: 4px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 28px;
   height: 28px;
   border: none;
-  border-radius: 6px;
-  background: rgba(161, 189, 217, 0.16);
-  color: #9fadbc;
+  border-radius: 4px;
+  background: rgba(29, 33, 37, 0.8);
+  color: #b6c2cf;
   cursor: pointer;
   opacity: 0;
-  transition: opacity 85ms;
+  transform: scale(0.9);
+  transition:
+    opacity 120ms ease,
+    transform 120ms ease,
+    background 85ms;
 }
 
 .kanban-cartao-etiquetas {

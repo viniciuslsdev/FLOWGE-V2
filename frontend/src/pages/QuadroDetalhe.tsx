@@ -168,6 +168,27 @@ export function QuadroDetalhePage() {
     navigate({ to: `/quadros/${quadroId}/cartoes/${cartaoId}` })
   }
 
+  const alternarConcluido = async (cartaoId: string, concluido: boolean) => {
+    const snapshot = quadro
+    setQuadro((q) =>
+      q
+        ? {
+            ...q,
+            colunas: q.colunas.map((c) => ({
+              ...c,
+              cartoes: c.cartoes.map((ct) => (ct.id === cartaoId ? { ...ct, concluido } : ct)),
+            })),
+          }
+        : q,
+    )
+    try {
+      await quadrosApi.atualizarCartao(cartaoId, { concluido })
+    } catch {
+      setQuadro(snapshot)
+      setErroAcao('Erro ao atualizar o cartão.')
+    }
+  }
+
   // ------------------------------------------------- drag-and-drop
 
   function aoIniciarArrasto(event: DragStartEvent) {
@@ -420,6 +441,7 @@ export function QuadroDetalhePage() {
                 onExcluir={() => excluirColuna(coluna.id)}
                 onCriarCartao={(titulo) => criarCartao(coluna.id, titulo)}
                 onAbrirCartao={abrirCartao}
+                onAlternarConcluido={alternarConcluido}
               />
             ))}
             <ComposerColuna onAdicionar={criarColuna} />
