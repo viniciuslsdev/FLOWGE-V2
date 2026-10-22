@@ -1,6 +1,6 @@
 /** Seção de anexos dentro do modal do cartão — cards no estilo Trello. */
 
-import { useRef, useState } from 'react'
+import { useRef, useState, useEffect } from 'react'
 import { Paperclip, Trash2, Download, FileText, Image as ImageIcon, Plus } from 'lucide-react'
 import { quadrosApi } from '~/services/quadros'
 import { obterToken } from '~/services/api'
@@ -19,15 +19,21 @@ export function AnexosCartao({
   cartao,
   onAtualizar,
   onRecarregar,
+  gatilho = 0,
 }: {
   cartao: Cartao
   onAtualizar: (parcial: Partial<Cartao>) => void
   onRecarregar: () => void
+  gatilho?: number
 }) {
   const inputRef = useRef<HTMLInputElement>(null)
   const [enviando, setEnviando] = useState(false)
   const [erro, setErro] = useState('')
 
+  // abre o seletor de arquivos quando o pai dispara (chip "Anexo")
+  useEffect(() => {
+    if (gatilho > 0) inputRef.current?.click()
+  }, [gatilho])
   const enviar = async (arquivo: File) => {
     setEnviando(true)
     setErro('')

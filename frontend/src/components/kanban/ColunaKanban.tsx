@@ -1,7 +1,7 @@
 /** Coluna do quadro — reordenável horizontalmente; cartões reordenáveis verticalmente. */
 
 import { useState, useRef, useEffect } from 'react'
-import { MoreHorizontal, Plus, X, Tag } from 'lucide-react'
+import { MoreHorizontal, Plus, X, Tag, SquareKanban } from 'lucide-react'
 import { useSortable } from '@dnd-kit/sortable'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
@@ -100,18 +100,21 @@ export function ColunaKanban({
             }}
           />
         ) : (
-          <span
-            ref={setActivatorNodeRef}
-            className="kanban-coluna-titulo-texto"
-            onClick={() => {
-              setTituloEdicao(coluna.titulo)
-              setEditando(true)
-            }}
-            {...attributes}
-            {...listeners}
-          >
-            {coluna.titulo}
-          </span>
+        <span
+          ref={setActivatorNodeRef}
+          className="kanban-coluna-titulo-texto"
+          onClick={() => {
+            setTituloEdicao(coluna.titulo)
+            setEditando(true)
+          }}
+          {...attributes}
+          {...listeners}
+        >
+          {coluna.titulo}
+        </span>
+        )}
+        {coluna.cartoes.length > 0 && (
+          <span className="kanban-coluna-contagem">{coluna.cartoes.length}</span>
         )}
         <button
           type="button"
@@ -191,8 +194,8 @@ export function ColunaKanban({
           />
         ) : (
           <button type="button" className="kanban-adicionar-cartao" onClick={() => setComposerAberto(true)}>
-            <Plus size={16} />
-            Adicionar um cartão
+            <span>Adicionar um cartão</span>
+            <SquareKanban size={16} className="kanban-adicionar-cartao-icone" />
           </button>
         )}
       </div>
