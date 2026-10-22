@@ -2,13 +2,14 @@
 
 import { useEffect, useState, useCallback, useRef } from 'react'
 import { useNavigate } from '@tanstack/react-router'
-import { X, AlignLeft, CalendarDays, Tag, Users, CheckSquare, Trash2, ArrowRight, AlertTriangle } from 'lucide-react'
+import { X, AlignLeft, CalendarDays, Tag, Users, CheckSquare, Trash2, ArrowRight, AlertTriangle, Plus, Pencil } from 'lucide-react'
 import { quadrosApi } from '~/services/quadros'
-import type { QuadroCompleto, Cartao } from '~/types/quadros'
+import type { QuadroCompleto, Cartao, Etiqueta } from '~/types/quadros'
 import { Avatar } from './Avatar'
 import { CORES_ETIQUETA } from './EtiquetaPill'
 import { PopoverMembros } from './PopoverMembros'
 import { PopoverEtiquetas } from './PopoverEtiquetas'
+import { EditorEtiqueta } from './EditorEtiqueta'
 import { PopoverData } from './PopoverData'
 import { ChecklistCartao } from './ChecklistCartao'
 import { AnexosCartao } from './AnexosCartao'
@@ -46,6 +47,7 @@ export function ModalCartao({ quadroId, cartaoId }: { quadroId: string; cartaoId
   const [carregando, setCarregando] = useState(true)
   const [erro, setErro] = useState('')
   const [popover, setPopover] = useState<Abertura>(null)
+  const [etiquetaEditando, setEtiquetaEditando] = useState<Etiqueta | null>(null)
   const [tituloEdicao, setTituloEdicao] = useState('')
   const [editandoTitulo, setEditandoTitulo] = useState(false)
   const tituloRef = useRef<HTMLInputElement>(null)
@@ -89,11 +91,21 @@ export function ModalCartao({ quadroId, cartaoId }: { quadroId: string; cartaoId
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') fechar()
+      if (e.key !== 'Escape') return
+      // fecha primeiro o que está aberto (popover/editor); o modal por último
+      if (etiquetaEditando) {
+        setEtiquetaEditando(null)
+        return
+      }
+      if (popover) {
+        setPopover(null)
+        return
+      }
+      fechar()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [fechar])
+  }, [fechar, popover, etiquetaEditando])
 
   useEffect(() => {
     if (editandoTitulo) tituloRef.current?.select()
@@ -284,17 +296,63 @@ export function ModalCartao({ quadroId, cartaoId }: { quadroId: string; cartaoId
                   {cartao.etiquetas.length > 0 && (
                     <div className="kanban-modal-campo">
                       <span className="kanban-modal-campo-rotulo">Etiquetas</span>
-                      <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
+                      <div className="kanban-modal-etiquetas">
                         {cartao.etiquetas.map((ce) => (
-                          <span
+                          <button
                             key={ce.etiqueta_id}
-                            className="kanban-etiqueta"
-                            style={{ background: CORES_ETIQUETA[ce.etiqueta.cor], height: 32, minWidth: 48, borderRadius: 4, fontSize: 14 }}
+                            type="button"
+                            className="kanban-etiqueta kanban-etiqueta-botao"
+                            style={{ background: CORES_ETIQUETA[ce.etiqueta.cor] }}
+                            onClick={() => setEtiquetaEditando(ce.etiqueta)}
+                            title="Editar etiqueta"
                           >
                             {ce.etiqueta.nome ?? ''}
-                          </span>
+                            <Pencil size={12} className="kanban-etiqueta-lapis" />
+                          </button>
                         ))}
                       </div>
+                      {etiquetaEditando && (
+                        <div className="kanban-modal-etiqueta-editor">
+                          <EditorEtiqueta
+                            etiqueta={etiquetaEditando}
+                            onSalvar={async (dados) => {
+                              const { etiqueta } = await quadrosApi.atualizarEtiqueta(etiquetaEditando.id, dados)
+                              setQuadro((q) =>
+                                q
+                                  ? { ...q, etiquetas: q.etiquetas.map((e) => (e.id === etiqueta.id ? etiqueta : e)) }
+                                  : q,
+                              )
+                              setCartao((c) =>
+                                c
+                                  ? {
+                                      ...c,
+                                      etiquetas: c.etiquetas.map((ce) =>
+                                        ce.etiqueta_id === etiqueta.id ? { ...ce, etiqueta } : ce,
+                                      ),
+                                    }
+                                  : c,
+                              )
+                              setEtiquetaEditando(null)
+                            }}
+                            onRemover={async () => {
+                              await quadrosApi.excluirEtiqueta(etiquetaEditando.id)
+                              setQuadro((q) =>
+                                q ? { ...q, etiquetas: q.etiquetas.filter((e) => e.id !== etiquetaEditando.id) } : q,
+                              )
+                              setCartao((c) =>
+                                c
+                                  ? {
+                                      ...c,
+                                      etiquetas: c.etiquetas.filter((ce) => ce.etiqueta_id !== etiquetaEditando.id),
+                                    }
+                                  : c,
+                              )
+                              setEtiquetaEditando(null)
+                            }}
+                            onFechar={() => setEtiquetaEditando(null)}
+                          />
+                        </div>
+                      )}
                     </div>
                   )}
                   {cartao.data_entrega && (
@@ -403,6 +461,20 @@ export function ModalCartao({ quadroId, cartaoId }: { quadroId: string; cartaoId
                         : c,
                     )
                   }}
+                  onRemover={async (etiqueta) => {
+                    await quadrosApi.excluirEtiqueta(etiqueta.id)
+                    setQuadro((q) =>
+                      q ? { ...q, etiquetas: q.etiquetas.filter((e) => e.id !== etiqueta.id) } : q,
+                    )
+                    setCartao((c) =>
+                      c
+                        ? {
+                            ...c,
+                            etiquetas: c.etiquetas.filter((ce) => ce.etiqueta_id !== etiqueta.id),
+                          }
+                        : c,
+                    )
+                  }}
                   onFechar={() => setPopover(null)}
                 />
               )}
@@ -461,47 +533,75 @@ function DescricaoCartao({
     if (editando) ref.current?.focus()
   }, [editando])
 
+  // auto-grow do textarea
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    el.style.height = 'auto'
+    el.style.height = `${Math.max(el.scrollHeight, 108)}px`
+  }, [texto, editando])
+
+  const salvar = async () => {
+    await onSalvar(texto.trim() || null)
+    setEditando(false)
+  }
+
   if (editando) {
     return (
-      <div>
+      <div className="kanban-editor">
+        <div className="kanban-editor-topo">
+          <span className="kanban-editor-rotulo">Descrição</span>
+          <div style={{ display: 'flex', gap: 8 }}>
+            <button type="button" className="kanban-btn kanban-btn-primario" onClick={() => void salvar()}>
+              Salvar
+            </button>
+            <button
+              type="button"
+              className="kanban-btn"
+              onClick={() => {
+                setTexto(descricao ?? '')
+                setEditando(false)
+              }}
+            >
+              Cancelar
+            </button>
+          </div>
+        </div>
         <textarea
           ref={ref}
-          className="kanban-modal-textarea"
+          className="kanban-editor-area"
           value={texto}
           placeholder="Adicione uma descrição mais detalhada…"
           onChange={(e) => setTexto(e.target.value)}
-        />
-        <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
-          <button
-            type="button"
-            className="kanban-btn kanban-btn-primario"
-            onClick={() => {
-              void onSalvar(texto.trim() || null)
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') {
+              setTexto(descricao ?? '')
               setEditando(false)
-            }}
-          >
-            Salvar
-          </button>
-          <button type="button" className="kanban-btn" onClick={() => setEditando(false)}>
-            Cancelar
-          </button>
-        </div>
+            }
+          }}
+        />
       </div>
     )
   }
 
   if (descricao) {
     return (
-      <div className="kanban-modal-descricao-preenchida" onClick={() => { setTexto(descricao); setEditando(true) }}>
-        {descricao}
+      <div className="kanban-descricao" onClick={() => { setTexto(descricao); setEditando(true) }}>
+        <p className="kanban-descricao-texto">{descricao}</p>
+        <span className="kanban-descricao-editar">Editar</span>
       </div>
     )
   }
 
   return (
-    <div className="kanban-modal-descricao-vazia" onClick={() => { setTexto(''); setEditando(true) }}>
+    <button
+      type="button"
+      className="kanban-descricao kanban-descricao-vazia"
+      onClick={() => { setTexto(''); setEditando(true) }}
+    >
+      <Plus size={16} />
       Adicione uma descrição mais detalhada…
-    </div>
+    </button>
   )
 }
 
@@ -525,7 +625,7 @@ function PopoverChecklistCriar({
   }
 
   return (
-    <div className="kanban-popover" style={{ top: '100%', left: 0, marginTop: 4 }}>
+    <div className="kanban-popover kanban-popover-lateral">
       <div className="kanban-popover-titulo">
         Adicionar checklist
         <button type="button" className="kanban-btn-icon" onClick={onFechar}>
@@ -587,7 +687,7 @@ function PopoverMover({
   }
 
   return (
-    <div className="kanban-popover" style={{ top: '100%', left: 0, marginTop: 4 }}>
+    <div className="kanban-popover kanban-popover-lateral">
       <div className="kanban-popover-titulo">
         Mover cartão
         <button type="button" className="kanban-btn-icon" onClick={onFechar}>

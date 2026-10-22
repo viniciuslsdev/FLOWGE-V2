@@ -1,4 +1,4 @@
-/** Popover de membros do cartão: busca + lista com check. */
+/** Popover de membros do cartão: busca + lista com check (estilo Trello). */
 
 import { useState } from 'react'
 import { X, Check } from 'lucide-react'
@@ -23,7 +23,7 @@ export function PopoverMembros({
   )
 
   return (
-    <div className="kanban-popover" style={{ top: '100%', left: 0, marginTop: 4 }}>
+    <div className="kanban-popover kanban-popover-lateral">
       <div className="kanban-popover-titulo">
         Membros
         <button type="button" className="kanban-btn-icon" onClick={onFechar}>

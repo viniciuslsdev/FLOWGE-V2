@@ -1,14 +1,18 @@
-/** Seção de anexos dentro do modal do cartão. */
+/** Seção de anexos dentro do modal do cartão — cards no estilo Trello. */
 
 import { useRef, useState } from 'react'
-import { Paperclip, Trash2, Download, FileText, Image as ImageIcon } from 'lucide-react'
+import { Paperclip, Trash2, Download, FileText, Image as ImageIcon, Plus } from 'lucide-react'
 import { quadrosApi } from '~/services/quadros'
 import { obterToken } from '~/services/api'
 import type { Cartao, AnexoCartao } from '~/types/quadros'
 
 function iconeParaMime(mime: string) {
-  if (mime.startsWith('image/')) return <ImageIcon size={16} />
-  return <FileText size={16} />
+  if (mime.startsWith('image/')) return <ImageIcon size={20} />
+  return <FileText size={20} />
+}
+
+function formatarData(iso: string): string {
+  return new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' })
 }
 
 export function AnexosCartao({
@@ -73,41 +77,39 @@ export function AnexosCartao({
       <div className="kanban-modal-secao-titulo">
         <Paperclip size={18} />
         Anexos
+        {cartao.anexos.length > 0 && (
+          <span className="kanban-modal-secao-contagem">{cartao.anexos.length}</span>
+        )}
       </div>
 
-      <input
-        ref={inputRef}
-        type="file"
-        style={{ display: 'none' }}
-        onChange={(e) => {
-          const f = e.target.files?.[0]
-          if (f) void enviar(f)
-        }}
-      />
-      <button
-        type="button"
-        className="kanban-modal-sidebar-btn"
-        onClick={() => inputRef.current?.click()}
-        disabled={enviando}
-        style={{ marginBottom: 12 }}
-      >
-        <Paperclip size={16} />
-        {enviando ? 'Enviando…' : 'Adicionar anexo'}
-      </button>
+      {erro && <div className="kanban-modal-erro">{erro}</div>}
 
-      {erro && <div style={{ color: '#F87168', fontSize: 12, marginBottom: 8 }}>{erro}</div>}
+      <div className="kanban-anexos">
+        {/* botão de envio */}
+        <button
+          type="button"
+          className="kanban-anexo-anexar"
+          onClick={() => inputRef.current?.click()}
+          disabled={enviando}
+        >
+          <span className="kanban-anexo-anexar-icone">
+            {enviando ? <Paperclip size={18} /> : <Plus size={18} />}
+          </span>
+          <span className="kanban-anexo-anexar-texto">
+            {enviando ? 'Enviando…' : 'Anexar um arquivo'}
+          </span>
+        </button>
 
-      {cartao.anexos.length > 0 && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          {cartao.anexos.map((anexo) => (
-            <div key={anexo.id} className="kanban-anexo">
-              <span className="kanban-anexo-icone">{iconeParaMime(anexo.mime_type)}</span>
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div className="kanban-anexo-nome">{anexo.nome_original}</div>
-                <div style={{ fontSize: 11, color: '#8C9BAB' }}>
-                  {new Date(anexo.criado_em).toLocaleDateString('pt-BR')}
-                </div>
-              </div>
+        {cartao.anexos.map((anexo) => (
+          <div key={anexo.id} className="kanban-anexo">
+            <span className="kanban-anexo-icone">{iconeParaMime(anexo.mime_type)}</span>
+            <div className="kanban-anexo-info">
+              <span className="kanban-anexo-nome" title={anexo.nome_original}>
+                {anexo.nome_original}
+              </span>
+              <span className="kanban-anexo-data">{formatarData(anexo.criado_em)}</span>
+            </div>
+            <div className="kanban-anexo-acoes">
               <button
                 type="button"
                 className="kanban-btn-icon"
@@ -126,9 +128,19 @@ export function AnexosCartao({
                 <Trash2 size={16} />
               </button>
             </div>
-          ))}
-        </div>
-      )}
+          </div>
+        ))}
+      </div>
+
+      <input
+        ref={inputRef}
+        type="file"
+        style={{ display: 'none' }}
+        onChange={(e) => {
+          const f = e.target.files?.[0]
+          if (f) void enviar(f)
+        }}
+      />
     </div>
   )
 }
