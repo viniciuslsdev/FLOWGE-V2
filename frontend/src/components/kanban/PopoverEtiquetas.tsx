@@ -1,9 +1,10 @@
-/** Popover de etiquetas: busca, seleção, criação e edição de cor/nome. */
+/** Popover de etiquetas do cartão: busca, seleção e criação/edição com paleta. */
 
 import { useState } from 'react'
-import { X, Pencil } from 'lucide-react'
+import { X, Pencil, Plus, Check } from 'lucide-react'
 import { quadrosApi } from '~/services/quadros'
-import { CORES_ETIQUETA, ORDEM_CORES } from './EtiquetaPill'
+import { CORES_ETIQUETA } from './EtiquetaPill'
+import { EditorEtiqueta } from './EditorEtiqueta'
 import type { Etiqueta, CorEtiqueta } from '~/types/quadros'
 
 export function PopoverEtiquetas({
@@ -12,6 +13,7 @@ export function PopoverEtiquetas({
   onAlternar,
   onCriar,
   onAtualizar,
+  onRemover,
   onFechar,
 }: {
   etiquetas: Etiqueta[]
@@ -19,137 +21,101 @@ export function PopoverEtiquetas({
   onAlternar: (etiquetaId: string) => void
   onCriar: (dados: { nome?: string | null; cor: CorEtiqueta }) => Promise<void>
   onAtualizar: (etiqueta: Etiqueta) => void
+  onRemover: (etiqueta: Etiqueta) => Promise<void>
   onFechar: () => void
 }) {
   const [busca, setBusca] = useState('')
+  const [editando, setEditando] = useState<Etiqueta | null>(null)
   const [criando, setCriando] = useState(false)
-  const [nomeNova, setNomeNova] = useState('')
-  const [corNova, setCorNova] = useState<CorEtiqueta>('VERDE')
-  const [editandoId, setEditandoId] = useState<string | null>(null)
-  const [nomeEdicao, setNomeEdicao] = useState('')
-  const [corEdicao, setCorEdicao] = useState<CorEtiqueta>('VERDE')
 
-  const filtradas = etiquetas.filter((e) =>
-    (e.nome ?? '').toLowerCase().includes(busca.toLowerCase()),
-  )
+  const filtradas = etiquetas.filter((e) => (e.nome ?? '').toLowerCase().includes(busca.toLowerCase()))
 
-  const iniciarEdicao = (e: Etiqueta) => {
-    setEditandoId(e.id)
-    setNomeEdicao(e.nome ?? '')
-    setCorEdicao(e.cor)
+  // ------------------------------------------------------------- edição
+  if (editando) {
+    return (
+      <EditorEtiqueta
+        lateral
+        etiqueta={editando}
+        onSalvar={async (dados) => {
+          const { etiqueta } = await quadrosApi.atualizarEtiqueta(editando.id, dados)
+          onAtualizar(etiqueta)
+          setEditando(null)
+        }}
+        onRemover={async () => {
+          await onRemover(editando)
+          setEditando(null)
+        }}
+        onFechar={() => setEditando(null)}
+      />
+    )
   }
 
-  const salvarEdicao = async (id: string) => {
-    const { etiqueta } = await quadrosApi.atualizarEtiqueta(id, { nome: nomeEdicao.trim() || null, cor: corEdicao })
-    setEditandoId(null)
-    onAtualizar(etiqueta)
+  // ------------------------------------------------------------ criação
+  if (criando) {
+    return (
+      <EditorEtiqueta
+        lateral
+        etiqueta={null}
+        onSalvar={async (dados) => {
+          await onCriar({ nome: dados.nome, cor: dados.cor })
+          setCriando(false)
+        }}
+        onFechar={() => setCriando(false)}
+      />
+    )
   }
 
+  // ------------------------------------------------------------- lista
   return (
-    <div className="kanban-popover" style={{ top: '100%', left: 0, marginTop: 4, width: 304 }}>
+    <div className="kanban-popover kanban-popover-lateral" style={{ width: 304 }}>
       <div className="kanban-popover-titulo">
         Etiquetas
         <button type="button" className="kanban-btn-icon" onClick={onFechar}>
           <X size={16} />
         </button>
       </div>
+
       <input
         value={busca}
         onChange={(e) => setBusca(e.target.value)}
         placeholder="Buscar etiquetas…"
         className="kanban-popover-busca"
       />
+
       <div className="kanban-popover-lista">
         {filtradas.map((e) => {
           const marcada = etiquetasCartao.includes(e.id)
-          if (editandoId === e.id) {
-            return (
-              <div key={e.id} className="kanban-etiqueta-editar">
-                <input
-                  value={nomeEdicao}
-                  onChange={(ev) => setNomeEdicao(ev.target.value)}
-                  placeholder="Nome"
-                  className="kanban-etiqueta-editar-nome"
-                />
-                <div className="kanban-etiqueta-cores">
-                  {ORDEM_CORES.map((cor) => (
-                    <button
-                      key={cor}
-                      type="button"
-                      className={`kanban-etiqueta-cor${corEdicao === cor ? ' ativo' : ''}`}
-                      style={{ background: CORES_ETIQUETA[cor] }}
-                      onClick={() => setCorEdicao(cor)}
-                    />
-                  ))}
-                </div>
-                <button
-                  type="button"
-                  className="kanban-btn kanban-btn-primario"
-                  style={{ marginTop: 8 }}
-                  onClick={() => void salvarEdicao(e.id)}
-                >
-                  Salvar
-                </button>
-              </div>
-            )
-          }
           return (
-            <div key={e.id} className="kanban-popover-opcao kanban-etiqueta-linha">
+            <div key={e.id} className="kanban-popover-linha">
               <button
                 type="button"
-                className={`kanban-etiqueta-item${marcada ? ' marcada' : ''}`}
+                className={`kanban-popover-item${marcada ? ' marcada' : ''}`}
                 onClick={() => onAlternar(e.id)}
               >
-                <span className="kanban-etiqueta-barra" style={{ background: CORES_ETIQUETA[e.cor] }}>
-                  {e.nome ?? ''}
-                </span>
+                <span className="kanban-popover-item-cor" style={{ background: CORES_ETIQUETA[e.cor] }} />
+                <span className="kanban-popover-item-nome">{e.nome ?? 'Sem nome'}</span>
+                {marcada && <Check size={16} className="kanban-popover-check" />}
               </button>
-              <button type="button" className="kanban-btn-icon" onClick={() => iniciarEdicao(e)} title="Editar">
+              <button
+                type="button"
+                className="kanban-btn-icon"
+                onClick={() => setEditando(e)}
+                title="Editar etiqueta"
+              >
                 <Pencil size={14} />
               </button>
             </div>
           )
         })}
+        {filtradas.length === 0 && (
+          <div className="kanban-popover-vazio">Nenhuma etiqueta encontrada.</div>
+        )}
       </div>
 
-      {criando ? (
-        <div className="kanban-etiqueta-criar">
-          <input
-            value={nomeNova}
-            onChange={(e) => setNomeNova(e.target.value)}
-            placeholder="Nome da etiqueta"
-            className="kanban-etiqueta-editar-nome"
-          />
-          <div className="kanban-etiqueta-cores">
-            {ORDEM_CORES.map((cor) => (
-              <button
-                key={cor}
-                type="button"
-                className={`kanban-etiqueta-cor${corNova === cor ? ' ativo' : ''}`}
-                style={{ background: CORES_ETIQUETA[cor] }}
-                onClick={() => setCorNova(cor)}
-              />
-            ))}
-          </div>
-          <button
-            type="button"
-            className="kanban-btn kanban-btn-primario"
-            style={{ marginTop: 8 }}
-            onClick={() => {
-              void onCriar({ nome: nomeNova.trim() || null, cor: corNova })
-              setNomeNova('')
-              setCorNova('VERDE')
-              setCriando(false)
-            }}
-          >
-            Criar
-          </button>
-        </div>
-      ) : (
-        <button type="button" className="kanban-popover-acoes" onClick={() => setCriando(true)}>
-          Criar uma nova etiqueta
-        </button>
-      )}
+      <button type="button" className="kanban-popover-acoes" onClick={() => setCriando(true)}>
+        <Plus size={14} />
+        Criar uma nova etiqueta
+      </button>
     </div>
   )
 }

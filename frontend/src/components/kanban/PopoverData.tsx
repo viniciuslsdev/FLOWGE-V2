@@ -1,7 +1,7 @@
-/** Popover de data de entrega do cartão. */
+/** Popover de data de entrega do cartão — com atalhos rápidos (estilo Trello). */
 
 import { useState } from 'react'
-import { X } from 'lucide-react'
+import { X, CalendarDays } from 'lucide-react'
 
 function paraInput(iso: string | null): string {
   if (!iso) return ''
@@ -9,6 +9,19 @@ function paraInput(iso: string | null): string {
   const pad = (n: number) => String(n).padStart(2, '0')
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
 }
+
+/** Início do dia (meio-dia, para não cair no dia anterior por fuso). */
+function inicioDoDia(base: Date): Date {
+  const d = new Date(base)
+  d.setHours(12, 0, 0, 0)
+  return d
+}
+
+const ATALHOS: { rotulo: string; calcular: () => Date }[] = [
+  { rotulo: 'Hoje', calcular: () => inicioDoDia(new Date()) },
+  { rotulo: 'Amanhã', calcular: () => { const d = new Date(); d.setDate(d.getDate() + 1); return inicioDoDia(d) } },
+  { rotulo: 'Próxima semana', calcular: () => { const d = new Date(); d.setDate(d.getDate() + 7); return inicioDoDia(d) } },
+]
 
 export function PopoverData({
   dataEntrega,
@@ -22,32 +35,43 @@ export function PopoverData({
   const [valor, setValor] = useState(paraInput(dataEntrega))
 
   return (
-    <div className="kanban-popover" style={{ top: '100%', left: 0, marginTop: 4 }}>
+    <div className="kanban-popover kanban-popover-lateral">
       <div className="kanban-popover-titulo">
         Data de entrega
         <button type="button" className="kanban-btn-icon" onClick={onFechar}>
           <X size={16} />
         </button>
       </div>
+
+      <div className="kanban-popover-atalhos">
+        {ATALHOS.map((a) => (
+          <button
+            key={a.rotulo}
+            type="button"
+            className="kanban-popover-atalho"
+            onClick={() => {
+              const data = a.calcular().toISOString()
+              setValor(paraInput(data))
+              void onSalvar(data)
+              onFechar()
+            }}
+          >
+            <CalendarDays size={14} />
+            {a.rotulo}
+          </button>
+        ))}
+      </div>
+
+      <div className="kanban-popover-divisor" />
+
       <input
         type="datetime-local"
         value={valor}
         onChange={(e) => setValor(e.target.value)}
-        style={{
-          width: '100%',
-          padding: '6px 8px',
-          borderRadius: 4,
-          border: 'none',
-          background: '#22272B',
-          boxShadow: 'inset 0 0 0 2px #579DFF',
-          color: '#B6C2CF',
-          fontSize: 14,
-          outline: 'none',
-          marginBottom: 8,
-          colorScheme: 'dark',
-        }}
+        className="kanban-popover-data"
       />
-      <div style={{ display: 'flex', gap: 8 }}>
+
+      <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
         <button
           type="button"
           className="kanban-btn kanban-btn-primario"
