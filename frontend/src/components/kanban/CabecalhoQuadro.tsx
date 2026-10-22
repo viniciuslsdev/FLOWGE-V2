@@ -104,7 +104,7 @@ export function CabecalhoQuadro({
         <div style={{ position: 'relative' }}>
           <button
             type="button"
-            className="kanban-btn"
+            className="kanban-btn-icon"
             title="Filtros"
             onClick={(e) => {
               e.stopPropagation()
@@ -114,7 +114,6 @@ export function CabecalhoQuadro({
             }}
           >
             <Filter size={16} />
-            <span className="kanban-btn-texto">Filtros</span>
           </button>
           {filtrosAbertos && (
             <div onClick={(e) => e.stopPropagation()}>

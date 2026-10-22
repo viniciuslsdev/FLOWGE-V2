@@ -22,12 +22,14 @@ export function ColunaKanban({
   onExcluir,
   onCriarCartao,
   onAbrirCartao,
+  onAlternarConcluido,
 }: {
   coluna: Coluna
   onRenomear: (titulo: string) => Promise<void>
   onExcluir: () => Promise<void>
   onCriarCartao: (titulo: string) => Promise<void>
   onAbrirCartao: (cartaoId: string) => void
+  onAlternarConcluido?: (cartaoId: string, concluido: boolean) => void
 }) {
   const [editando, setEditando] = useState(false)
   const [tituloEdicao, setTituloEdicao] = useState(coluna.titulo)
@@ -179,6 +181,7 @@ export function ColunaKanban({
               cartao={cartao}
               compactaEtiquetas={compactaEtiquetas}
               onAbrir={() => onAbrirCartao(cartao.id)}
+              onAlternarConcluido={(concluido) => onAlternarConcluido?.(cartao.id, concluido)}
             />
           ))}
         </div>
