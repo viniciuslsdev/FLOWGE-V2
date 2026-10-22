@@ -1,20 +1,29 @@
-/** Página de lista de quadros: grade de miniaturas + criação. */
+/** Página de lista de quadros: grade de cards + criação. */
 
 import { useEffect, useState, useCallback } from 'react'
-import { Plus, X, Star } from 'lucide-react'
+import { Plus, X, Star, SquareKanban } from 'lucide-react'
 import { quadrosApi } from '../services/quadros'
 import type { QuadroListagem } from '../types/quadros'
 
-const FUNDOS: Record<string, string> = {
-  'azul-1': 'linear-gradient(135deg, #0C4A94 0%, #0A2E5F 100%)',
-  'verde-1': 'linear-gradient(135deg, #0A5C36 0%, #063D24 100%)',
-  'roxo-1': 'linear-gradient(135deg, #4A1D96 0%, #2E0F5F 100%)',
-  'laranja-1': 'linear-gradient(135deg, #C2410C 0%, #7C2D12 100%)',
-  'cinza-1': 'linear-gradient(135deg, #334155 0%, #1E293B 100%)',
+/** Cores de destaque por quadro — só a faixa e o ícone usam a cor. */
+const FUNDOS: Record<string, { cor: string; gradiente: string }> = {
+  'azul-1': { cor: '#3B6EA5', gradiente: 'linear-gradient(135deg, #3B6EA5 0%, #27507C 100%)' },
+  'verde-1': { cor: '#2E8B6B', gradiente: 'linear-gradient(135deg, #2E8B6B 0%, #1D6449 100%)' },
+  'roxo-1': { cor: '#7C5CBF', gradiente: 'linear-gradient(135deg, #7C5CBF 0%, #573F8C 100%)' },
+  'laranja-1': { cor: '#D97706', gradiente: 'linear-gradient(135deg, #D97706 0%, #A35505 100%)' },
+  'cinza-1': { cor: '#5A6472', gradiente: 'linear-gradient(135deg, #5A6472 0%, #3D4550 100%)' },
+  'teal-1': { cor: '#0E8C8C', gradiente: 'linear-gradient(135deg, #0E8C8C 0%, #0A6363 100%)' },
+  'rosa-1': { cor: '#C2557E', gradiente: 'linear-gradient(135deg, #C2557E 0%, #963A5B 100%)' },
+}
+
+const PADRAO = FUNDOS['azul-1']!
+
+export function obterCorQuadro(fundo: string): string {
+  return FUNDOS[fundo]?.cor ?? PADRAO.cor
 }
 
 export function obterFundoQuadro(fundo: string): string {
-  return FUNDOS[fundo] ?? FUNDOS['azul-1'] ?? 'linear-gradient(135deg, #0C4A94 0%, #0A2E5F 100%)'
+  return FUNDOS[fundo]?.gradiente ?? PADRAO.gradiente
 }
 
 export function QuadrosPage() {
@@ -46,7 +55,10 @@ export function QuadrosPage() {
     if (!nome) return
     try {
       const { quadro } = await quadrosApi.criar({ nome })
-      setQuadros((qs) => [{ ...quadro, membros: [{ usuario_id: quadro.dono_id }] }, ...qs])
+      setQuadros((qs) => [
+        { ...quadro, membros: [{ usuario_id: quadro.dono_id }], total_colunas: 0, total_cartoes: 0 },
+        ...qs,
+      ])
       setNomeNovo('')
       setCriando(false)
     } catch (err) {
@@ -54,18 +66,30 @@ export function QuadrosPage() {
     }
   }
 
+  const totalListas = quadros.reduce((s, q) => s + (q.total_colunas ?? 0), 0)
+  const totalCartoes = quadros.reduce((s, q) => s + (q.total_cartoes ?? 0), 0)
+
   return (
     <div className="kanban kanban-lista">
       <div className="kanban-lista-cabecalho">
-        <h1 className="kanban-lista-titulo">Quadros</h1>
-        <button type="button" className="kanban-btn kanban-btn-primario" onClick={() => setCriando(true)}>
+        <div>
+          <h1 className="kanban-lista-titulo">Quadros</h1>
+          <p className="kanban-lista-subtitulo">
+            {quadros.length === 0
+              ? 'Organize o trabalho em listas e cartões.'
+              : `${quadros.length} ${quadros.length === 1 ? 'quadro' : 'quadros'} · ${totalListas} ${
+                  totalListas === 1 ? 'lista' : 'listas'
+                } · ${totalCartoes} ${totalCartoes === 1 ? 'cartão' : 'cartões'}`}
+          </p>
+        </div>
+        <button type="button" className="kanban-btn" onClick={() => setCriando((v) => !v)}>
           <Plus size={16} />
           Novo quadro
         </button>
       </div>
 
       {criando && (
-        <div style={{ marginBottom: 20, display: 'flex', gap: 8, alignItems: 'center' }}>
+        <div className="kanban-lista-form">
           <input
             value={nomeNovo}
             autoFocus
@@ -75,20 +99,8 @@ export function QuadrosPage() {
               if (e.key === 'Enter') void criar()
               if (e.key === 'Escape') setCriando(false)
             }}
-            style={{
-              flex: 1,
-              maxWidth: 360,
-              padding: '8px 12px',
-              border: 'none',
-              borderRadius: 3,
-              background: '#22272B',
-              boxShadow: 'inset 0 0 0 2px #579DFF',
-              color: '#B6C2CF',
-              fontSize: 14,
-              outline: 'none',
-            }}
           />
-          <button type="button" className="kanban-btn kanban-btn-primario" onClick={() => void criar()}>
+          <button type="button" className="kanban-btn" onClick={() => void criar()}>
             Criar quadro
           </button>
           <button type="button" className="kanban-btn-icon" onClick={() => setCriando(false)} title="Cancelar">
@@ -103,8 +115,8 @@ export function QuadrosPage() {
             marginBottom: 16,
             padding: '10px 14px',
             borderRadius: 8,
-            background: 'rgba(248,113,104,0.15)',
-            color: '#F87168',
+            background: 'var(--cor-perigo-suave)',
+            color: 'var(--cor-perigo)',
             fontSize: 14,
           }}
         >
@@ -115,29 +127,55 @@ export function QuadrosPage() {
       {carregando ? (
         <div className="kanban-lista-grade">
           {[0, 1, 2, 3].map((i) => (
-            <div
-              key={i}
-              className="kanban-esqueleto-cartao"
-              style={{ height: 120, borderRadius: 12, margin: 0 }}
-            />
+            <div key={i} className="kanban-esqueleto-cartao" style={{ minHeight: 148, borderRadius: 14 }} />
           ))}
         </div>
       ) : quadros.length === 0 ? (
-        <p style={{ color: '#9FADBC', fontSize: 14 }}>Nenhum quadro ainda. Crie o primeiro!</p>
+        <div className="kanban-lista-vazio">
+          <SquareKanban size={32} />
+          <p>Nenhum quadro ainda. Crie o primeiro para começar a organizar o trabalho.</p>
+          <button type="button" className="kanban-btn" onClick={() => setCriando(true)}>
+            <Plus size={16} />
+            Criar quadro
+          </button>
+        </div>
       ) : (
         <div className="kanban-lista-grade">
-          {quadros.map((q) => (
-            <a key={q.id} href={`/quadros/${q.id}`} className="kanban-card-quadro" style={{ background: obterFundoQuadro(q.fundo) }}>
-              <div style={{ display: 'flex', alignItems: 'flex-start', width: '100%' }}>
-                <span className="kanban-card-quadro-nome">{q.nome}</span>
-                {q.favorito && (
-                  <span className="kanban-card-quadro-favorito">
-                    <Star size={16} fill="currentColor" />
+          {quadros.map((q) => {
+            const cor = obterCorQuadro(q.fundo)
+            const listas = q.total_colunas ?? 0
+            const cartoes = q.total_cartoes ?? 0
+            return (
+              <a
+                key={q.id}
+                href={`/quadros/${q.id}`}
+                className="kanban-card-quadro"
+                aria-label={`Abrir quadro ${q.nome}`}
+              >
+                <span className="kanban-card-quadro-faixa" style={{ background: cor }} />
+                <div className="kanban-card-quadro-topo">
+                  <span className="kanban-card-quadro-icone" style={{ background: cor }}>
+                    <SquareKanban size={19} />
                   </span>
-                )}
-              </div>
-            </a>
-          ))}
+                  {q.favorito && (
+                    <span className="kanban-card-quadro-favorito" title="Favorito">
+                      <Star size={16} fill="currentColor" />
+                    </span>
+                  )}
+                </div>
+                <h2 className="kanban-card-quadro-nome">{q.nome}</h2>
+                <div className="kanban-card-quadro-meta">
+                  <span>
+                    {listas} {listas === 1 ? 'lista' : 'listas'}
+                  </span>
+                  <span aria-hidden>·</span>
+                  <span>
+                    {cartoes} {cartoes === 1 ? 'cartão' : 'cartões'}
+                  </span>
+                </div>
+              </a>
+            )
+          })}
         </div>
       )}
     </div>

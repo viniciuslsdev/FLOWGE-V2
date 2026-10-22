@@ -30,6 +30,8 @@ export interface Quadro {
 
 export interface QuadroListagem extends Quadro {
   membros: { usuario_id: string }[]
+  total_colunas: number
+  total_cartoes: number
 }
 
 export interface QuadroMembro {
