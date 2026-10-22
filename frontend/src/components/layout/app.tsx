@@ -1,4 +1,4 @@
-/** Layout principal autenticado: sidebar + header + conteúdo. Rotas com telaCheia escondem chrome. */
+/** Layout principal autenticado: sidebar + header + conteúdo. Rotas largas usam a área toda. */
 
 import type { ReactNode } from 'react'
 import { useMatches } from '@tanstack/react-router'
@@ -7,28 +7,22 @@ import { Header } from './header'
 
 export function LayoutApp({ children }: { children: ReactNode }) {
   const matches = useMatches()
-  const telaCheia = matches.some(
-    (m) => (m.loaderData as { telaCheia?: boolean } | undefined)?.telaCheia === true,
+  const conteudoLargo = matches.some(
+    (m) => (m.loaderData as { conteudoLargo?: boolean } | undefined)?.conteudoLargo === true,
   )
-
-  if (telaCheia) {
-    return (
-      <div className="flex h-screen overflow-hidden">
-        <main className="flex-1 overflow-hidden">{children}</main>
-      </div>
-    )
-  }
 
   return (
     <div className="flex h-screen bg-[var(--cor-fundo)]">
       <Sidebar />
       <div className="flex flex-1 flex-col overflow-hidden">
         <Header />
-        <main className="flex-1 overflow-y-auto">
-          <div className="mx-auto max-w-7xl p-6">
-            {children}
-          </div>
-        </main>
+        {conteudoLargo ? (
+          <main className="flex-1 overflow-hidden">{children}</main>
+        ) : (
+          <main className="flex-1 overflow-y-auto">
+            <div className="mx-auto max-w-7xl p-6">{children}</div>
+          </main>
+        )}
       </div>
     </div>
   )

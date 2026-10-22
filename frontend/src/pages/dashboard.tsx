@@ -7,7 +7,7 @@ import { quadrosApi } from '../services/quadros'
 import { useAuth } from '../contexts/auth'
 import { tempoRelativo } from '../lib/format'
 import { Building2, ListTodo, AlertTriangle, Wallet, ArrowRight, SquareKanban, Star } from 'lucide-react'
-import { obterFundoQuadro } from './Quadros'
+import { obterCorQuadro } from './Quadros'
 import type { QuadroListagem } from '../types/quadros'
 
 interface ObraResumo {
@@ -167,22 +167,27 @@ export function DashboardPage() {
             </a>
           </div>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-            {quadros.slice(0, 8).map((q) => (
-              <a
-                key={q.id}
-                href={`/quadros/${q.id}`}
-                className="flex h-20 flex-col justify-between rounded-[8px] p-3 no-underline transition-transform hover:-translate-y-0.5"
-                style={{
-                  background: obterFundoQuadro(q.fundo),
-                  boxShadow: '0 1px 2px rgba(9,30,66,0.25)',
-                }}
-              >
-                <div className="flex items-start justify-between gap-1">
-                  <span className="line-clamp-2 text-sm font-bold text-white drop-shadow">{q.nome}</span>
-                  {q.favorito && <Star className="h-3.5 w-3.5 shrink-0 text-[#F5CD47]" fill="currentColor" />}
-                </div>
-              </a>
-            ))}
+            {quadros.slice(0, 8).map((q) => {
+              const cor = obterCorQuadro(q.fundo)
+              return (
+                <a
+                  key={q.id}
+                  href={`/quadros/${q.id}`}
+                  className="flex h-20 flex-col justify-between rounded-[10px] border border-[var(--cor-borda)] bg-[var(--cor-superficie)] p-3 no-underline shadow-sm transition-transform hover:-translate-y-0.5"
+                >
+                  <div className="flex items-start justify-between gap-1">
+                    <span
+                      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-white"
+                      style={{ background: cor, boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.18)' }}
+                    >
+                      <SquareKanban className="h-4 w-4" />
+                    </span>
+                    {q.favorito && <Star className="h-3.5 w-3.5 shrink-0 text-[#F5CD47]" fill="currentColor" />}
+                  </div>
+                  <span className="line-clamp-2 text-sm font-semibold text-[var(--cor-texto)]">{q.nome}</span>
+                </a>
+              )
+            })}
           </div>
         </div>
       )}

@@ -45,17 +45,36 @@ const quadroInclude = {
   colunas: { include: colunaInclude, orderBy: { posicao: 'asc' as const } },
 } satisfies Prisma.QuadroInclude
 
+/** Quadro na listagem, com contagens de listas e cartões para o card da home. */
+export type QuadroListagem = Prisma.QuadroGetPayload<{
+  include: {
+    membros: true
+    _count: { select: { colunas: true } }
+    colunas: { select: { _count: { select: { cartoes: true } } } }
+  }
+}> & { total_colunas: number; total_cartoes: number }
+
 export class QuadroRepository {
   // ---------------------------------------------------------------- quadros
 
-  async listarPorUsuario(usuarioId: string): Promise<Prisma.QuadroGetPayload<{ include: { membros: true } }>[]> {
-    return prisma.quadro.findMany({
+  async listarPorUsuario(usuarioId: string): Promise<QuadroListagem[]> {
+    const quadros = await prisma.quadro.findMany({
       where: {
         OR: [{ dono_id: usuarioId }, { membros: { some: { usuario_id: usuarioId } } }],
       },
-      include: { membros: true },
+      include: {
+        membros: true,
+        _count: { select: { colunas: true } },
+        colunas: { select: { _count: { select: { cartoes: true } } } },
+      },
       orderBy: [{ favorito: 'desc' }, { atualizado_em: 'desc' }],
     })
+
+    return quadros.map((quadro) => ({
+      ...quadro,
+      total_colunas: quadro._count.colunas,
+      total_cartoes: quadro.colunas.reduce((soma, c) => soma + c._count.cartoes, 0),
+    }))
   }
 
   async buscarPorId(id: string): Promise<QuadroCompleto | null> {
