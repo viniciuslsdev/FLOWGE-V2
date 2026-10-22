@@ -2,10 +2,25 @@
 
 import { useEffect, useState, useCallback, useRef } from 'react'
 import { useNavigate } from '@tanstack/react-router'
-import { X, AlignLeft, CalendarDays, Tag, Users, CheckSquare, Trash2, ArrowRight, AlertTriangle, Plus, Pencil } from 'lucide-react'
+import {
+  X,
+  AlignLeft,
+  CalendarDays,
+  Tag,
+  Users,
+  CheckSquare,
+  Trash2,
+  ArrowRight,
+  AlertTriangle,
+  Plus,
+  Pencil,
+  Check,
+  ChevronDown,
+  MoreHorizontal,
+  Paperclip,
+} from 'lucide-react'
 import { quadrosApi } from '~/services/quadros'
 import type { QuadroCompleto, Cartao, Etiqueta } from '~/types/quadros'
-import { Avatar } from './Avatar'
 import { CORES_ETIQUETA } from './EtiquetaPill'
 import { PopoverMembros } from './PopoverMembros'
 import { PopoverEtiquetas } from './PopoverEtiquetas'
@@ -15,7 +30,7 @@ import { ChecklistCartao } from './ChecklistCartao'
 import { AnexosCartao } from './AnexosCartao'
 import { ComentariosCartao } from './ComentariosCartao'
 
-type Abertura = 'membros' | 'etiquetas' | 'datas' | 'checklist' | 'mover' | null
+type Abertura = 'membros' | 'etiquetas' | 'datas' | 'checklist' | 'mover' | 'adicionar' | 'acoes' | null
 
 const MESES_CURTOS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez']
 
@@ -48,6 +63,8 @@ export function ModalCartao({ quadroId, cartaoId }: { quadroId: string; cartaoId
   const [erro, setErro] = useState('')
   const [popover, setPopover] = useState<Abertura>(null)
   const [etiquetaEditando, setEtiquetaEditando] = useState<Etiqueta | null>(null)
+  const [gatilhoDescricao, setGatilhoDescricao] = useState(0)
+  const [gatilhoAnexo, setGatilhoAnexo] = useState(0)
   const [tituloEdicao, setTituloEdicao] = useState('')
   const [editandoTitulo, setEditandoTitulo] = useState(false)
   const tituloRef = useRef<HTMLInputElement>(null)
@@ -243,273 +260,459 @@ export function ModalCartao({ quadroId, cartaoId }: { quadroId: string; cartaoId
 
   const statusData = cartao.data_entrega ? statusVencimento(cartao.data_entrega, cartao.concluido) : null
 
+  const abrirMenuAdicionar = (destino: Abertura) => {
+    setPopover(popover === destino ? null : destino)
+  }
+
   return (
     <div className="kanban-modal-overlay" onClick={fechar}>
       <div className="kanban-modal" onClick={(e) => e.stopPropagation()}>
-        <button type="button" className="kanban-btn-icon kanban-modal-fechar" onClick={fechar} title="Fechar">
-          <X size={18} />
-        </button>
+        {/* ------------------------------------------------- barra superior */}
+        <div className="kanban-modal-topo">
+          <div className="kanban-chip-anchor">
+            <button
+              type="button"
+              className="kanban-modal-lista-btn"
+              onClick={(e) => {
+                e.stopPropagation()
+                setPopover(popover === 'mover' ? null : 'mover')
+              }}
+            >
+              {colunaNome}
+              <ChevronDown size={14} />
+            </button>
+            {popover === 'mover' && (
+              <PopoverMover
+                quadro={quadro}
+                colunaAtualNome={colunaNome}
+                cartaoId={cartaoId}
+                onMover={(novaColunaNome) => {
+                  setColunaNome(novaColunaNome)
+                  setPopover(null)
+                  void carregar()
+                }}
+                onFechar={() => setPopover(null)}
+              />
+            )}
+          </div>
+
+          <div className="kanban-modal-topo-acoes">
+            <button
+              type="button"
+              className="kanban-btn-icon"
+              title="Anexos"
+              onClick={(e) => {
+                e.stopPropagation()
+                setGatilhoAnexo((g) => g + 1)
+              }}
+            >
+              <Paperclip size={16} />
+            </button>
+            <button
+              type="button"
+              className="kanban-btn-icon"
+              title="Mais ações"
+              onClick={(e) => {
+                e.stopPropagation()
+                setPopover(popover === 'acoes' ? null : 'acoes')
+              }}
+            >
+              <MoreHorizontal size={18} />
+            </button>
+            <button
+              type="button"
+              className="kanban-btn-icon"
+              title="Fechar"
+              onClick={(e) => {
+                e.stopPropagation()
+                fechar()
+              }}
+            >
+              <X size={18} />
+            </button>
+
+            {popover === 'acoes' && (
+              <div className="kanban-popover kanban-popover-topo" onClick={(e) => e.stopPropagation()}>
+                <button
+                  type="button"
+                  className="kanban-filtros-opcao"
+                  onClick={() => {
+                    setPopover('mover')
+                  }}
+                >
+                  <ArrowRight size={16} />
+                  Mover para outra lista
+                </button>
+                <button
+                  type="button"
+                  className="kanban-filtros-opcao"
+                  style={{ color: '#F87168' }}
+                  onClick={() => {
+                    setPopover(null)
+                    void excluirCartao()
+                  }}
+                >
+                  <Trash2 size={16} />
+                  Excluir cartão
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
 
         <div className="kanban-modal-corpo">
-          {/* ---------------------------------------------------- topo */}
-          {editandoTitulo ? (
-            <input
-              ref={tituloRef}
-              className="kanban-modal-titulo-input"
-              value={tituloEdicao}
-              onChange={(e) => setTituloEdicao(e.target.value)}
-              onBlur={() => void salvarTitulo()}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  e.preventDefault()
-                  void salvarTitulo()
-                }
-                if (e.key === 'Escape') {
-                  setTituloEdicao(cartao.titulo)
-                  setEditandoTitulo(false)
-                }
-              }}
-            />
-          ) : (
-            <h2 className="kanban-modal-titulo" onClick={() => setEditandoTitulo(true)}>
-              {cartao.titulo}
-            </h2>
-          )}
-          <div className="kanban-modal-lista">na lista {colunaNome}</div>
-
-          <div className="kanban-modal-duas-colunas">
-            {/* -------------------------------------------- coluna principal */}
-            <div className="kanban-modal-principal">
-              {/* membros + etiquetas + data */}
-              {(cartao.membros.length > 0 || cartao.etiquetas.length > 0 || cartao.data_entrega) && (
-                <div className="kanban-modal-grupo">
-                  {cartao.membros.length > 0 && (
-                    <div className="kanban-modal-campo">
-                      <span className="kanban-modal-campo-rotulo">Membros</span>
-                      <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
-                        {cartao.membros.map((cm) => (
-                          <Avatar key={cm.usuario_id} nome={cm.usuario.nome} tamanho={32} />
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                  {cartao.etiquetas.length > 0 && (
-                    <div className="kanban-modal-campo">
-                      <span className="kanban-modal-campo-rotulo">Etiquetas</span>
-                      <div className="kanban-modal-etiquetas">
-                        {cartao.etiquetas.map((ce) => (
-                          <button
-                            key={ce.etiqueta_id}
-                            type="button"
-                            className="kanban-etiqueta kanban-etiqueta-botao"
-                            style={{ background: CORES_ETIQUETA[ce.etiqueta.cor] }}
-                            onClick={() => setEtiquetaEditando(ce.etiqueta)}
-                            title="Editar etiqueta"
-                          >
-                            {ce.etiqueta.nome ?? ''}
-                            <Pencil size={12} className="kanban-etiqueta-lapis" />
-                          </button>
-                        ))}
-                      </div>
-                      {etiquetaEditando && (
-                        <div className="kanban-modal-etiqueta-editor">
-                          <EditorEtiqueta
-                            etiqueta={etiquetaEditando}
-                            onSalvar={async (dados) => {
-                              const { etiqueta } = await quadrosApi.atualizarEtiqueta(etiquetaEditando.id, dados)
-                              setQuadro((q) =>
-                                q
-                                  ? { ...q, etiquetas: q.etiquetas.map((e) => (e.id === etiqueta.id ? etiqueta : e)) }
-                                  : q,
-                              )
-                              setCartao((c) =>
-                                c
-                                  ? {
-                                      ...c,
-                                      etiquetas: c.etiquetas.map((ce) =>
-                                        ce.etiqueta_id === etiqueta.id ? { ...ce, etiqueta } : ce,
-                                      ),
-                                    }
-                                  : c,
-                              )
-                              setEtiquetaEditando(null)
-                            }}
-                            onRemover={async () => {
-                              await quadrosApi.excluirEtiqueta(etiquetaEditando.id)
-                              setQuadro((q) =>
-                                q ? { ...q, etiquetas: q.etiquetas.filter((e) => e.id !== etiquetaEditando.id) } : q,
-                              )
-                              setCartao((c) =>
-                                c
-                                  ? {
-                                      ...c,
-                                      etiquetas: c.etiquetas.filter((ce) => ce.etiqueta_id !== etiquetaEditando.id),
-                                    }
-                                  : c,
-                              )
-                              setEtiquetaEditando(null)
-                            }}
-                            onFechar={() => setEtiquetaEditando(null)}
-                          />
-                        </div>
-                      )}
-                    </div>
-                  )}
-                  {cartao.data_entrega && (
-                    <div className="kanban-modal-campo">
-                      <span className="kanban-modal-campo-rotulo">Data de entrega</span>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                        <input
-                          type="checkbox"
-                          checked={cartao.concluido}
-                          onChange={(e) => {
-                            atualizarCartaoLocal({ concluido: e.target.checked })
-                            void quadrosApi.atualizarCartao(cartaoId, { concluido: e.target.checked }).catch(() => void carregar())
-                          }}
-                          style={{ width: 16, height: 16, accentColor: '#579DFF' }}
-                        />
-                        <span style={{ fontSize: 14, color: '#B6C2CF' }}>{formatarDataCurta(cartao.data_entrega)}</span>
-                        {statusData && (
-                          <span className={`kanban-badge-data ${statusData}`}>{rotuloStatus(statusData)}</span>
-                        )}
-                      </div>
-                    </div>
-                  )}
-                </div>
+          {/* -------------------------------------------- coluna principal */}
+          <div className="kanban-modal-principal">
+            {/* título com círculo de conclusão */}
+            <div className="kanban-modal-titulo-linha">
+              <button
+                type="button"
+                className={`kanban-modal-check${cartao.concluido ? ' concluido' : ''}`}
+                title={cartao.concluido ? 'Marcar como pendente' : 'Marcar como concluído'}
+                onClick={() => {
+                  const novo = !cartao.concluido
+                  atualizarCartaoLocal({ concluido: novo })
+                  void quadrosApi
+                    .atualizarCartao(cartaoId, { concluido: novo })
+                    .catch(() => void carregar())
+                }}
+              >
+                {cartao.concluido && <Check size={14} strokeWidth={3} />}
+              </button>
+              {editandoTitulo ? (
+                <input
+                  ref={tituloRef}
+                  className="kanban-modal-titulo-input"
+                  value={tituloEdicao}
+                  onChange={(e) => setTituloEdicao(e.target.value)}
+                  onBlur={() => void salvarTitulo()}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault()
+                      void salvarTitulo()
+                    }
+                    if (e.key === 'Escape') {
+                      setTituloEdicao(cartao.titulo)
+                      setEditandoTitulo(false)
+                    }
+                  }}
+                />
+              ) : (
+                <h2 className="kanban-modal-titulo" onClick={() => setEditandoTitulo(true)}>
+                  {cartao.titulo}
+                </h2>
               )}
+            </div>
 
-              {/* descrição */}
-              <div className="kanban-modal-secao">
-                <div className="kanban-modal-secao-titulo">
-                  <AlignLeft size={18} />
-                  Descrição
-                </div>
-                <DescricaoCartao descricao={cartao.descricao} onSalvar={salvarDescricao} />
+            {/* data de entrega (se houver) */}
+            {cartao.data_entrega && (
+              <div className="kanban-modal-data">
+                <CalendarDays size={14} />
+                <span>{formatarDataCurta(cartao.data_entrega)}</span>
+                {statusData && <span className={`kanban-badge-data ${statusData}`}>{rotuloStatus(statusData)}</span>}
+              </div>
+            )}
+
+            {/* chips de ação */}
+            <div className="kanban-modal-chips">
+              <div className="kanban-chip-anchor">
+                <button
+                  type="button"
+                  className="kanban-chip"
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    abrirMenuAdicionar('adicionar')
+                  }}
+                >
+                  <Plus size={14} />
+                  Adicionar
+                  <ChevronDown size={12} />
+                </button>
+                {popover === 'adicionar' && (
+                  <div className="kanban-popover kanban-popover-menu">
+                    <button
+                      type="button"
+                      className="kanban-filtros-opcao"
+                      onClick={() => setPopover('membros')}
+                    >
+                      <Users size={16} />
+                      Membros
+                    </button>
+                    <button
+                      type="button"
+                      className="kanban-filtros-opcao"
+                      onClick={() => setPopover('etiquetas')}
+                    >
+                      <Tag size={16} />
+                      Etiquetas
+                    </button>
+                    <button
+                      type="button"
+                      className="kanban-filtros-opcao"
+                      onClick={() => setPopover('checklist')}
+                    >
+                      <CheckSquare size={16} />
+                      Checklist
+                    </button>
+                    <button
+                      type="button"
+                      className="kanban-filtros-opcao"
+                      onClick={() => setPopover('datas')}
+                    >
+                      <CalendarDays size={16} />
+                      Datas
+                    </button>
+                    <button
+                      type="button"
+                      className="kanban-filtros-opcao"
+                      onClick={() => {
+                        setPopover(null)
+                        setGatilhoAnexo((g) => g + 1)
+                      }}
+                    >
+                      <Paperclip size={16} />
+                      Anexo
+                    </button>
+                  </div>
+                )}
               </div>
 
-              {/* checklists */}
-              <ChecklistCartao cartao={cartao} onAtualizar={atualizarCartaoLocal} onRecarregar={carregar} />
+              <div className="kanban-chip-anchor">
+                <button
+                  type="button"
+                  className="kanban-chip"
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    setPopover(popover === 'datas' ? null : 'datas')
+                  }}
+                >
+                  <CalendarDays size={14} />
+                  Datas
+                </button>
+                {popover === 'datas' && (
+                  <PopoverData
+                    dataEntrega={cartao.data_entrega}
+                    onSalvar={salvarData}
+                    onFechar={() => setPopover(null)}
+                  />
+                )}
+              </div>
 
-              {/* anexos */}
-              <AnexosCartao cartao={cartao} onAtualizar={atualizarCartaoLocal} onRecarregar={carregar} />
+              <div className="kanban-chip-anchor">
+                <button
+                  type="button"
+                  className="kanban-chip"
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    setPopover(popover === 'checklist' ? null : 'checklist')
+                  }}
+                >
+                  <CheckSquare size={14} />
+                  Checklist
+                </button>
+                {popover === 'checklist' && (
+                  <PopoverChecklistCriar
+                    cartaoId={cartaoId}
+                    onCriado={(checklist) => {
+                      atualizarCartaoLocal({ checklists: [...cartao.checklists, checklist] })
+                      setPopover(null)
+                    }}
+                    onFechar={() => setPopover(null)}
+                  />
+                )}
+              </div>
 
-              {/* atividade/comentários */}
-              <ComentariosCartao cartao={cartao} onAtualizar={atualizarCartaoLocal} onRecarregar={carregar} />
+              <div className="kanban-chip-anchor">
+                <button
+                  type="button"
+                  className="kanban-chip"
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    setPopover(popover === 'membros' ? null : 'membros')
+                  }}
+                >
+                  <Users size={14} />
+                  Membros
+                </button>
+                {popover === 'membros' && (
+                  <PopoverMembros
+                    membrosQuadro={quadro.membros}
+                    membrosCartao={cartao.membros.map((cm) => cm.usuario_id)}
+                    onAlternar={alternarMembro}
+                    onFechar={() => setPopover(null)}
+                  />
+                )}
+              </div>
+
+              <div className="kanban-chip-anchor">
+                <button
+                  type="button"
+                  className="kanban-chip"
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    setGatilhoAnexo((g) => g + 1)
+                  }}
+                >
+                  <Paperclip size={14} />
+                  Anexo
+                </button>
+              </div>
             </div>
 
-            {/* ------------------------------------------------- sidebar */}
-            <div className="kanban-modal-sidebar">
-              <div className="kanban-modal-sidebar-rotulo">Adicionar ao cartão</div>
-              <button type="button" className="kanban-modal-sidebar-btn" onClick={() => setPopover(popover === 'membros' ? null : 'membros')}>
-                <Users size={16} />
-                Membros
-              </button>
-              <button type="button" className="kanban-modal-sidebar-btn" onClick={() => setPopover(popover === 'etiquetas' ? null : 'etiquetas')}>
-                <Tag size={16} />
-                Etiquetas
-              </button>
-              <button type="button" className="kanban-modal-sidebar-btn" onClick={() => setPopover(popover === 'checklist' ? null : 'checklist')}>
-                <CheckSquare size={16} />
-                Checklist
-              </button>
-              <button type="button" className="kanban-modal-sidebar-btn" onClick={() => setPopover(popover === 'datas' ? null : 'datas')}>
-                <CalendarDays size={16} />
-                Datas
-              </button>
+            {/* etiquetas */}
+            <div className="kanban-modal-campo">
+              <span className="kanban-modal-campo-rotulo">Etiquetas</span>
+              <div className="kanban-modal-etiquetas">
+                {cartao.etiquetas.map((ce) => (
+                  <button
+                    key={ce.etiqueta_id}
+                    type="button"
+                    className="kanban-etiqueta kanban-etiqueta-botao"
+                    style={{ background: CORES_ETIQUETA[ce.etiqueta.cor] }}
+                    onClick={() => setEtiquetaEditando(ce.etiqueta)}
+                    title="Editar etiqueta"
+                  >
+                    {ce.etiqueta.nome ?? ''}
+                    <Pencil size={12} className="kanban-etiqueta-lapis" />
+                  </button>
+                ))}
+                <div className="kanban-chip-anchor">
+                  <button
+                    type="button"
+                    className="kanban-etiqueta-mais"
+                    title="Adicionar etiqueta"
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      setPopover(popover === 'etiquetas' ? null : 'etiquetas')
+                    }}
+                  >
+                    <Plus size={16} />
+                  </button>
+                  {popover === 'etiquetas' && (
+                    <PopoverEtiquetas
+                      etiquetas={quadro.etiquetas}
+                      etiquetasCartao={cartao.etiquetas.map((ce) => ce.etiqueta_id)}
+                      onAlternar={alternarEtiqueta}
+                      onCriar={async (dados) => {
+                        const { etiqueta } = await quadrosApi.criarEtiqueta(quadroId, dados)
+                        setQuadro((q) => (q ? { ...q, etiquetas: [...q.etiquetas, etiqueta] } : q))
+                        await alternarEtiqueta(etiqueta.id)
+                      }}
+                      onAtualizar={(etiqueta) => {
+                        setQuadro((q) =>
+                          q
+                            ? { ...q, etiquetas: q.etiquetas.map((e) => (e.id === etiqueta.id ? etiqueta : e)) }
+                            : q,
+                        )
+                        setCartao((c) =>
+                          c
+                            ? {
+                                ...c,
+                                etiquetas: c.etiquetas.map((ce) =>
+                                  ce.etiqueta_id === etiqueta.id ? { ...ce, etiqueta } : ce,
+                                ),
+                              }
+                            : c,
+                        )
+                      }}
+                      onRemover={async (etiqueta) => {
+                        await quadrosApi.excluirEtiqueta(etiqueta.id)
+                        setQuadro((q) =>
+                          q ? { ...q, etiquetas: q.etiquetas.filter((e) => e.id !== etiqueta.id) } : q,
+                        )
+                        setCartao((c) =>
+                          c
+                            ? {
+                                ...c,
+                                etiquetas: c.etiquetas.filter((ce) => ce.etiqueta_id !== etiqueta.id),
+                              }
+                            : c,
+                        )
+                      }}
+                      onFechar={() => setPopover(null)}
+                    />
+                  )}
+                </div>
 
-              <div className="kanban-modal-sidebar-rotulo" style={{ marginTop: 16 }}>Ações</div>
-              <button type="button" className="kanban-modal-sidebar-btn" onClick={() => setPopover(popover === 'mover' ? null : 'mover')}>
-                <ArrowRight size={16} />
-                Mover
-              </button>
-              <button type="button" className="kanban-modal-sidebar-btn kanban-modal-sidebar-perigo" onClick={() => void excluirCartao()}>
-                <Trash2 size={16} />
-                Excluir
-              </button>
-
-              {/* popovers */}
-              {popover === 'membros' && (
-                <PopoverMembros
-                  membrosQuadro={quadro.membros}
-                  membrosCartao={cartao.membros.map((cm) => cm.usuario_id)}
-                  onAlternar={alternarMembro}
-                  onFechar={() => setPopover(null)}
-                />
-              )}
-              {popover === 'etiquetas' && (
-                <PopoverEtiquetas
-                  etiquetas={quadro.etiquetas}
-                  etiquetasCartao={cartao.etiquetas.map((ce) => ce.etiqueta_id)}
-                  onAlternar={alternarEtiqueta}
-                  onCriar={async (dados) => {
-                    const { etiqueta } = await quadrosApi.criarEtiqueta(quadroId, dados)
-                    setQuadro((q) => (q ? { ...q, etiquetas: [...q.etiquetas, etiqueta] } : q))
-                    await alternarEtiqueta(etiqueta.id)
-                  }}
-                  onAtualizar={(etiqueta) => {
-                    setQuadro((q) =>
-                      q ? { ...q, etiquetas: q.etiquetas.map((e) => (e.id === etiqueta.id ? etiqueta : e)) } : q,
-                    )
-                    setCartao((c) =>
-                      c
-                        ? {
-                            ...c,
-                            etiquetas: c.etiquetas.map((ce) =>
-                              ce.etiqueta_id === etiqueta.id ? { ...ce, etiqueta } : ce,
-                            ),
-                          }
-                        : c,
-                    )
-                  }}
-                  onRemover={async (etiqueta) => {
-                    await quadrosApi.excluirEtiqueta(etiqueta.id)
-                    setQuadro((q) =>
-                      q ? { ...q, etiquetas: q.etiquetas.filter((e) => e.id !== etiqueta.id) } : q,
-                    )
-                    setCartao((c) =>
-                      c
-                        ? {
-                            ...c,
-                            etiquetas: c.etiquetas.filter((ce) => ce.etiqueta_id !== etiqueta.id),
-                          }
-                        : c,
-                    )
-                  }}
-                  onFechar={() => setPopover(null)}
-                />
-              )}
-              {popover === 'datas' && (
-                <PopoverData
-                  dataEntrega={cartao.data_entrega}
-                  onSalvar={salvarData}
-                  onFechar={() => setPopover(null)}
-                />
-              )}
-              {popover === 'checklist' && (
-                <PopoverChecklistCriar
-                  cartaoId={cartaoId}
-                  onCriado={(checklist) => {
-                    atualizarCartaoLocal({ checklists: [...cartao.checklists, checklist] })
-                    setPopover(null)
-                  }}
-                  onFechar={() => setPopover(null)}
-                />
-              )}
-              {popover === 'mover' && (
-                <PopoverMover
-                  quadro={quadro}
-                  colunaAtualNome={colunaNome}
-                  cartaoId={cartaoId}
-                  onMover={(novaColunaNome) => {
-                    setColunaNome(novaColunaNome)
-                    setPopover(null)
-                    void carregar()
-                  }}
-                  onFechar={() => setPopover(null)}
-                />
-              )}
+                {etiquetaEditando && (
+                  <div className="kanban-modal-etiqueta-editor">
+                    <EditorEtiqueta
+                      etiqueta={etiquetaEditando}
+                      onSalvar={async (dados) => {
+                        const { etiqueta } = await quadrosApi.atualizarEtiqueta(etiquetaEditando.id, dados)
+                        setQuadro((q) =>
+                          q
+                            ? { ...q, etiquetas: q.etiquetas.map((e) => (e.id === etiqueta.id ? etiqueta : e)) }
+                            : q,
+                        )
+                        setCartao((c) =>
+                          c
+                            ? {
+                                ...c,
+                                etiquetas: c.etiquetas.map((ce) =>
+                                  ce.etiqueta_id === etiqueta.id ? { ...ce, etiqueta } : ce,
+                                ),
+                              }
+                            : c,
+                        )
+                        setEtiquetaEditando(null)
+                      }}
+                      onRemover={async () => {
+                        await quadrosApi.excluirEtiqueta(etiquetaEditando.id)
+                        setQuadro((q) =>
+                          q ? { ...q, etiquetas: q.etiquetas.filter((e) => e.id !== etiquetaEditando.id) } : q,
+                        )
+                        setCartao((c) =>
+                          c
+                            ? {
+                                ...c,
+                                etiquetas: c.etiquetas.filter((ce) => ce.etiqueta_id !== etiquetaEditando.id),
+                              }
+                            : c,
+                        )
+                        setEtiquetaEditando(null)
+                      }}
+                      onFechar={() => setEtiquetaEditando(null)}
+                    />
+                  </div>
+                )}
+              </div>
             </div>
+
+            {/* descrição */}
+            <div className="kanban-modal-secao">
+              <div className="kanban-modal-secao-titulo">
+                <AlignLeft size={18} />
+                Descrição
+                <button
+                  type="button"
+                  className="kanban-modal-secao-acao"
+                  onClick={() => setGatilhoDescricao((g) => g + 1)}
+                >
+                  Editar
+                </button>
+              </div>
+              <DescricaoCartao
+                descricao={cartao.descricao}
+                onSalvar={salvarDescricao}
+                gatilho={gatilhoDescricao}
+              />
+            </div>
+
+            {/* anexos */}
+            <AnexosCartao
+              cartao={cartao}
+              onAtualizar={atualizarCartaoLocal}
+              onRecarregar={carregar}
+              gatilho={gatilhoAnexo}
+            />
+
+            {/* checklists */}
+            <ChecklistCartao cartao={cartao} onAtualizar={atualizarCartaoLocal} onRecarregar={carregar} />
           </div>
+
+          {/* ------------------------------------------ lateral atividade */}
+          <ComentariosCartao cartao={cartao} onAtualizar={atualizarCartaoLocal} onRecarregar={carregar} />
         </div>
       </div>
     </div>
@@ -521,9 +724,11 @@ export function ModalCartao({ quadroId, cartaoId }: { quadroId: string; cartaoId
 function DescricaoCartao({
   descricao,
   onSalvar,
+  gatilho = 0,
 }: {
   descricao: string | null
   onSalvar: (d: string | null) => Promise<void>
+  gatilho?: number
 }) {
   const [editando, setEditando] = useState(false)
   const [texto, setTexto] = useState(descricao ?? '')
@@ -532,6 +737,14 @@ function DescricaoCartao({
   useEffect(() => {
     if (editando) ref.current?.focus()
   }, [editando])
+
+  // abre o editor quando o pai dispara (botão "Editar" do cabeçalho)
+  useEffect(() => {
+    if (gatilho > 0) {
+      setTexto(descricao ?? '')
+      setEditando(true)
+    }
+  }, [gatilho, descricao])
 
   // auto-grow do textarea
   useEffect(() => {

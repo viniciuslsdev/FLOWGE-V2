@@ -1,11 +1,21 @@
-/** Seção de atividade/comentários dentro do modal do cartão. */
+/** Painel lateral "Comentários e atividade" do modal do cartão (estilo Trello). */
 
 import { useState } from 'react'
-import { MessageSquare, Pencil, Trash2 } from 'lucide-react'
+import { MessageSquare, Pencil, Trash2, EyeOff } from 'lucide-react'
 import { quadrosApi } from '~/services/quadros'
 import { useAuth } from '~/contexts/auth'
 import { Avatar } from './Avatar'
 import type { Cartao, Comentario } from '~/types/quadros'
+
+function formatarDataHora(iso: string): string {
+  return new Date(iso).toLocaleString('pt-BR', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+}
 
 export function ComentariosCartao({
   cartao,
@@ -22,6 +32,7 @@ export function ComentariosCartao({
   const [editandoId, setEditandoId] = useState<string | null>(null)
   const [textoEdicao, setTextoEdicao] = useState('')
   const [erro, setErro] = useState('')
+  const [detalhes, setDetalhes] = useState(true)
 
   const enviar = async () => {
     const t = texto.trim()
@@ -65,121 +76,127 @@ export function ComentariosCartao({
   }
 
   return (
-    <div className="kanban-modal-secao">
-      <div className="kanban-modal-secao-titulo">
-        <MessageSquare size={18} />
-        Atividade
+    <aside className="kanban-modal-lateral">
+      <div className="kanban-modal-lateral-topo">
+        <span className="kanban-modal-lateral-titulo">
+          <MessageSquare size={16} />
+          Comentários e atividade
+        </span>
+        {cartao.comentarios.length > 0 && (
+          <button
+            type="button"
+            className="kanban-modal-lateral-toggle"
+            onClick={() => setDetalhes((v) => !v)}
+          >
+            {detalhes ? <EyeOff size={14} /> : null}
+            {detalhes ? 'Ocultar detalhes' : 'Mostrar detalhes'}
+          </button>
+        )}
       </div>
 
       {/* composer */}
-      <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
-        {usuario && <Avatar nome={usuario.nome} tamanho={32} />}
-        <div style={{ flex: 1 }}>
-          <textarea
-            value={texto}
-            onChange={(e) => setTexto(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && !e.shiftKey) {
-                e.preventDefault()
-                void enviar()
-              }
-            }}
-            placeholder="Escreva um comentário…"
-            className="kanban-modal-textarea"
-            style={{ minHeight: 56 }}
-          />
-          <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
-            <button
-              type="button"
-              className="kanban-btn kanban-btn-primario"
-              onClick={() => void enviar()}
-              disabled={enviando || !texto.trim()}
-            >
-              {enviando ? 'Enviando…' : 'Comentar'}
-            </button>
-          </div>
-          {erro && <div style={{ color: '#F87168', fontSize: 12, marginTop: 8 }}>{erro}</div>}
-        </div>
+      <div className="kanban-atividade-composer">
+        <textarea
+          value={texto}
+          onChange={(e) => setTexto(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+              e.preventDefault()
+              void enviar()
+            }
+          }}
+          placeholder="Escrever um comentário…"
+          className="kanban-atividade-area"
+        />
+        <button
+          type="button"
+          className="kanban-btn kanban-btn-primario"
+          onClick={() => void enviar()}
+          disabled={enviando || !texto.trim()}
+        >
+          {enviando ? 'Enviando…' : 'Comentar'}
+        </button>
+        {erro && <div className="kanban-modal-erro">{erro}</div>}
       </div>
 
-      {/* lista */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-        {cartao.comentarios.map((comentario) => {
-          const ehAutor = usuario?.id === comentario.autor_id
-          if (editandoId === comentario.id) {
-            return (
-              <div key={comentario.id} style={{ display: 'flex', gap: 8 }}>
-                <Avatar nome={comentario.autor.nome} tamanho={32} />
-                <div style={{ flex: 1 }}>
-                  <div style={{ fontSize: 12, color: '#9FADBC', marginBottom: 4 }}>{comentario.autor.nome}</div>
-                  <textarea
-                    value={textoEdicao}
-                    onChange={(e) => setTextoEdicao(e.target.value)}
-                    className="kanban-modal-textarea"
-                    style={{ minHeight: 56 }}
-                    autoFocus
-                  />
-                  <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
-                    <button
-                      type="button"
-                      className="kanban-btn kanban-btn-primario"
-                      onClick={() => void salvarEdicao(comentario)}
-                    >
-                      Salvar
-                    </button>
-                    <button type="button" className="kanban-btn" onClick={() => setEditandoId(null)}>
-                      Cancelar
-                    </button>
+      {/* atividade */}
+      {detalhes && (
+        <div className="kanban-atividade-lista">
+          {cartao.comentarios.length === 0 ? (
+            <p className="kanban-atividade-vazia">Nenhuma atividade ainda.</p>
+          ) : (
+            cartao.comentarios.map((comentario) => {
+              const ehAutor = usuario?.id === comentario.autor_id
+              if (editandoId === comentario.id) {
+                return (
+                  <div key={comentario.id} className="kanban-atividade-item">
+                    <Avatar nome={comentario.autor.nome} tamanho={32} />
+                    <div className="kanban-atividade-corpo">
+                      <span className="kanban-atividade-autor">{comentario.autor.nome}</span>
+                      <textarea
+                        value={textoEdicao}
+                        onChange={(e) => setTextoEdicao(e.target.value)}
+                        className="kanban-atividade-area"
+                        autoFocus
+                      />
+                      <div className="kanban-atividade-acoes">
+                        <button
+                          type="button"
+                          className="kanban-btn kanban-btn-primario"
+                          onClick={() => void salvarEdicao(comentario)}
+                        >
+                          Salvar
+                        </button>
+                        <button type="button" className="kanban-btn" onClick={() => setEditandoId(null)}>
+                          Cancelar
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                )
+              }
+              return (
+                <div key={comentario.id} className="kanban-atividade-item">
+                  <Avatar nome={comentario.autor.nome} tamanho={32} />
+                  <div className="kanban-atividade-corpo">
+                    <span className="kanban-atividade-autor">{comentario.autor.nome}</span>
+                    <span className="kanban-atividade-texto">{comentario.texto}</span>
+                    <div className="kanban-atividade-rodape">
+                      <span className="kanban-atividade-data">
+                        {formatarDataHora(comentario.criado_em)}
+                      </span>
+                      {ehAutor && (
+                        <span className="kanban-atividade-botoes">
+                          <button
+                            type="button"
+                            className="kanban-btn-icon"
+                            onClick={() => {
+                              setEditandoId(comentario.id)
+                              setTextoEdicao(comentario.texto)
+                            }}
+                            title="Editar"
+                          >
+                            <Pencil size={14} />
+                          </button>
+                          <button
+                            type="button"
+                            className="kanban-btn-icon"
+                            onClick={() => void excluir(comentario.id)}
+                            title="Excluir"
+                            style={{ color: '#F87168' }}
+                          >
+                            <Trash2 size={14} />
+                          </button>
+                        </span>
+                      )}
+                    </div>
                   </div>
                 </div>
-              </div>
-            )
-          }
-          return (
-            <div key={comentario.id} style={{ display: 'flex', gap: 8 }}>
-              <Avatar nome={comentario.autor.nome} tamanho={32} />
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
-                  <span style={{ fontSize: 12, fontWeight: 600, color: '#B6C2CF' }}>{comentario.autor.nome}</span>
-                  <span style={{ fontSize: 11, color: '#8C9BAB' }}>
-                    {new Date(comentario.criado_em).toLocaleString('pt-BR', {
-                      day: '2-digit',
-                      month: 'short',
-                      hour: '2-digit',
-                      minute: '2-digit',
-                    })}
-                  </span>
-                  {ehAutor && (
-                    <span style={{ display: 'flex', gap: 4, marginLeft: 'auto' }}>
-                      <button
-                        type="button"
-                        className="kanban-btn-icon"
-                        onClick={() => {
-                          setEditandoId(comentario.id)
-                          setTextoEdicao(comentario.texto)
-                        }}
-                        title="Editar"
-                      >
-                        <Pencil size={14} />
-                      </button>
-                      <button
-                        type="button"
-                        className="kanban-btn-icon"
-                        onClick={() => void excluir(comentario.id)}
-                        title="Excluir"
-                        style={{ color: '#F87168' }}
-                      >
-                        <Trash2 size={14} />
-                      </button>
-                    </span>
-                  )}
-                </div>
-                <div style={{ fontSize: 14, color: '#B6C2CF', whiteSpace: 'pre-wrap' }}>{comentario.texto}</div>
-              </div>
-            </div>
-          )
-        })}
-      </div>
-    </div>
+              )
+            })
+          )}
+        </div>
+      )}
+    </aside>
   )
 }
