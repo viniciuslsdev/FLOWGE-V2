@@ -49,7 +49,7 @@ interface Lancamento {
 interface Atividade {
   id: string
   descricao: string
-  data: string
+  criado_em: string
   usuario: { nome: string }
   obra: { nome: string }
 }
@@ -233,7 +233,7 @@ export function DashboardPage() {
                 <li key={ativ.id} className="py-2.5">
                   <div className="text-sm">{ativ.descricao}</div>
                   <div className="mt-0.5 text-xs text-[var(--cor-texto-fraco)]">
-                    {ativ.usuario.nome} · {ativ.obra.nome} · {tempoRelativo(ativ.data)}
+                    {ativ.usuario.nome} · {ativ.obra.nome} · {tempoRelativo(ativ.criado_em)}
                   </div>
                 </li>
               ))}
