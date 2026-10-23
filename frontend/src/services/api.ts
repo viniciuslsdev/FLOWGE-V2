@@ -26,28 +26,49 @@ export class ErroApi extends Error {
   }
 }
 
+/** Cache curto de GETs para navegação instantânea; mutações invalidam tudo. */
+const CACHE_TTL_MS = 30_000
+const cache = new Map<string, { valor: unknown; expira: number }>()
+
+export function invalidarCache(): void {
+  cache.clear()
+}
+
 export function obterToken(): string | null {
   if (typeof window === 'undefined') return null
   return window.localStorage.getItem(CHAVE_TOKEN)
 }
 
 export function definirToken(token: string): void {
+  cache.clear()
   window.localStorage.setItem(CHAVE_TOKEN, token)
 }
 
 export function limparToken(): void {
+  cache.clear()
   window.localStorage.removeItem(CHAVE_TOKEN)
 }
 
-type OpcoesRequisicao = Omit<RequestInit, 'body'> & {
+type OpcoesRequisicao = Omit<RequestInit, 'body' | 'cache'> & {
   body?: unknown
   /** Quando true, envia FormData sem o header Content-Type (deixa o navegador definir). */
   formData?: boolean
+  /** Quando false, ignora o cache e busca dados frescos (padrão: true). */
+  cache?: boolean
 }
 
 async function requisitar<T>(caminho: string, opcoes: OpcoesRequisicao = {}): Promise<T> {
-  const { body, formData, headers, ...resto } = opcoes
+  const { body, formData, headers, cache: usarCache = true, ...resto } = opcoes
+  const metodo = (opcoes.method ?? 'GET').toUpperCase()
+  const chaveCache = `${metodo} ${caminho}`
   const token = obterToken()
+
+  if (metodo === 'GET' && usarCache) {
+    const emCache = cache.get(chaveCache)
+    if (emCache && emCache.expira > Date.now()) {
+      return emCache.valor as T
+    }
+  }
 
   const cabecalhos = new Headers(headers)
   if (!formData && body !== undefined && !cabecalhos.has('Content-Type')) {
@@ -69,6 +90,7 @@ async function requisitar<T>(caminho: string, opcoes: OpcoesRequisicao = {}): Pr
   }
 
   if (resposta.status === 204) {
+    if (metodo !== 'GET') cache.clear()
     return undefined as T
   }
 
@@ -96,6 +118,12 @@ async function requisitar<T>(caminho: string, opcoes: OpcoesRequisicao = {}): Pr
     }
 
     throw erroApi
+  }
+
+  if (metodo !== 'GET') {
+    cache.clear()
+  } else if (usarCache) {
+    cache.set(chaveCache, { valor: dados, expira: Date.now() + CACHE_TTL_MS })
   }
 
   return dados as T
