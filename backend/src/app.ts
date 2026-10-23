@@ -1,7 +1,7 @@
 import express from 'express'
 import cors from 'cors'
 import helmet from 'helmet'
-import { corsOrigins } from './config/env'
+import { corsOrigins, env } from './config/env'
 import { apiRouter } from './routes'
 import { errorHandler, naoEncontrado } from './middlewares/error.middleware'
 
@@ -21,11 +21,7 @@ export function criarApp() {
   app.use(express.urlencoded({ extended: true, limit: '1mb' }))
 
   app.get('/', (_req, res) => {
-    res.json({
-      servico: 'FlowGE API',
-      versao: 'v1',
-      saude: '/api/v1/saude',
-    })
+    res.redirect(302, env.SITE_URL)
   })
 
   app.use('/api/v1', apiRouter)
