@@ -182,12 +182,16 @@ export function QuadrosPage() {
             const cor = obterCorQuadro(q.fundo)
             const listas = q.total_colunas ?? 0
             const cartoes = q.total_cartoes ?? 0
+            const pendente = q.id.startsWith('temp-')
             return (
               <a
                 key={q.id}
-                href={`/quadros/${q.id}`}
+                href={pendente ? undefined : `/quadros/${q.id}`}
                 className="kanban-card-quadro"
-                aria-label={`Abrir quadro ${q.nome}`}
+                aria-label={pendente ? `Criando quadro ${q.nome}` : `Abrir quadro ${q.nome}`}
+                aria-disabled={pendente}
+                onClick={pendente ? (e) => e.preventDefault() : undefined}
+                style={pendente ? { opacity: 0.7, pointerEvents: 'none' } : undefined}
               >
                 <span className="kanban-card-quadro-faixa" style={{ background: cor }} />
                 <div className="kanban-card-quadro-topo">
