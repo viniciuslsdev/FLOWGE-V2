@@ -79,6 +79,7 @@ model Usuario {
   profissao    String
   papel        Papel    @default(ENGENHEIRO)
   plano        Plano    @default(FREE)
+  ativo        Boolean  @default(true)
   preferencias Json?
   criado_em    DateTime @default(now())
   atualizado_em DateTime @updatedAt

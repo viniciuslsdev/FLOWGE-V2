@@ -124,7 +124,7 @@ export function DashboardPage() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <CardResumo
           icone={<Building2 className="h-5 w-5" />}
           rotulo="Obras ativas"
@@ -324,14 +324,14 @@ function CardResumo({
   cor: string
 }) {
   return (
-    <div className="rounded-[12px] border border-[var(--cor-borda)] bg-[var(--cor-superficie)] p-4">
-      <div className="flex items-center gap-3">
-        <div className={`flex h-10 w-10 items-center justify-center rounded-[8px] ${cor}`}>
+    <div className="rounded-[12px] border border-[var(--cor-borda)] bg-[var(--cor-superficie)] p-3 sm:p-4">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
+        <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] sm:h-10 sm:w-10 ${cor}`}>
           {icone}
         </div>
-        <div>
-          <div className="text-xs text-[var(--cor-texto-suave)]">{rotulo}</div>
-          <div className="text-xl font-semibold">{valor}</div>
+        <div className="min-w-0">
+          <div className="text-[11px] leading-tight text-[var(--cor-texto-suave)] sm:text-xs">{rotulo}</div>
+          <div className="text-lg font-semibold sm:text-xl">{valor}</div>
         </div>
       </div>
     </div>

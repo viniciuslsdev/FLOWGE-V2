@@ -143,12 +143,12 @@ export function ObraDetalhePage() {
         </div>
       </div>
 
-      <div className="flex gap-1 border-b border-[var(--cor-borda)]">
+      <div className="flex gap-1 overflow-x-auto border-b border-[var(--cor-borda)]">
         {(['etapas', 'membros'] as const).map((a) => (
           <button
             key={a}
             onClick={() => setAba(a)}
-            className={`px-4 py-2 text-sm font-medium capitalize transition-colors ${
+            className={`whitespace-nowrap px-4 py-2 text-sm font-medium capitalize transition-colors ${
               aba === a
                 ? 'border-b-2 border-[var(--cor-primaria)] text-[var(--cor-primaria)]'
                 : 'text-[var(--cor-texto-suave)] hover:text-[var(--cor-texto)]'

@@ -46,6 +46,10 @@ export class AuthService {
     const confere = await bcrypt.compare(dados.senha, usuario.senha_hash)
     if (!confere) throw new UnauthorizedError('E-mail ou senha incorretos.')
 
+    if (!usuario.ativo) {
+      throw new UnauthorizedError('Esta conta está desativada. Fale com o administrador.')
+    }
+
     return { usuario: paraPublico(usuario), token: gerarToken(usuario) }
   }
 
@@ -53,6 +57,7 @@ export class AuthService {
   async obterSessao(usuarioId: string): Promise<UsuarioPublico> {
     const usuario = await usuarioRepository.buscarPorId(usuarioId)
     if (!usuario) throw new UnauthorizedError('Sessão inválida. Faça login novamente.')
+    if (!usuario.ativo) throw new UnauthorizedError('Esta conta está desativada. Fale com o administrador.')
     return paraPublico(usuario)
   }
 

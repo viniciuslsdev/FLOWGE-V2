@@ -43,6 +43,7 @@ function momento(offsetDias: number, hora = 10): Date {
 }
 
 const SENHA_PADRAO = 'Flowge@2024'
+const SENHA_ADMIN = 'FlowGE@Admin2026'
 
 interface UsuarioSeed {
   nome: string
@@ -58,6 +59,13 @@ const USUARIOS: UsuarioSeed[] = [
     nome: 'Equipe FlowGE',
     email: 'dev@flowge.com.br',
     profissao: 'Engenharia de Software',
+    papel: 'SUPERADMIN',
+    plano: 'PRO',
+  },
+  {
+    nome: 'Administrador FlowGE',
+    email: 'admin@flowge.com.br',
+    profissao: 'Administração do Sistema',
     papel: 'SUPERADMIN',
     plano: 'PRO',
   },
@@ -458,6 +466,11 @@ async function main(): Promise<void> {
     console.log(`  - ${criado.nome} <${criado.email}>`)
   }
 
+  await prisma.usuario.update({
+    where: { email: 'admin@flowge.com.br' },
+    data: { senha_hash: await bcrypt.hash(SENHA_ADMIN, 10) },
+  })
+
   const tiberio = usuarioPorEmail.get('tiberio@flowge.com.br')!
   const eduardo = usuarioPorEmail.get('eduardo@outra-construtora.com.br')!
 
@@ -666,6 +679,7 @@ async function main(): Promise<void> {
   )
   console.log(`  atividades: ${atividades}`)
   console.log(`\n  Login de exemplo: tiberio@flowge.com.br / ${SENHA_PADRAO}`)
+  console.log(`  Administrador: admin@flowge.com.br / ${SENHA_ADMIN}`)
 }
 
 /** Cria um quadro de demonstração completo para o usuário de exemplo. */

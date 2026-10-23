@@ -91,7 +91,7 @@ export function MateriaisPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Materiais & Fornecedores</h1>
           <p className="text-sm text-[var(--cor-texto-suave)]">Controle de estoque e fornecedores por obra</p>
@@ -147,7 +147,8 @@ export function MateriaisPage() {
               )}
               <div className="rounded-[12px] border border-[var(--cor-borda)] bg-[var(--cor-superficie)]">
                 {materiais.length === 0 ? <p className="p-4 text-sm text-[var(--cor-texto-fraco)]">Nenhum material cadastrado.</p> : (
-                  <table className="w-full text-sm">
+                  <div className="overflow-x-auto">
+              <table className="w-full min-w-[680px] text-sm">
                     <thead><tr className="border-b border-[var(--cor-borda)] text-left text-xs text-[var(--cor-texto-suave)]"><th className="px-4 py-2 font-medium">Nome</th><th className="px-4 py-2 font-medium">Unidade</th><th className="px-4 py-2 text-right font-medium">Qtd</th><th className="px-4 py-2 text-right font-medium">Mín.</th><th className="px-4 py-2 font-medium">Fornecedor</th><th className="px-4 py-2" /></tr></thead>
                     <tbody className="divide-y divide-[var(--cor-borda)]">
                       {materiais.map((m) => (
@@ -162,6 +163,7 @@ export function MateriaisPage() {
                       ))}
                     </tbody>
                   </table>
+            </div>
                 )}
               </div>
             </>
