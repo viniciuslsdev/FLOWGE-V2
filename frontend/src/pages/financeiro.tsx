@@ -84,7 +84,7 @@ export function FinanceiroPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Financeiro</h1>
           <p className="text-sm text-[var(--cor-texto-suave)]">Controle de receitas e despesas por obra</p>
@@ -159,7 +159,8 @@ export function FinanceiroPage() {
         <div className="py-10 text-center text-sm text-[var(--cor-texto-suave)]">Nenhum lançamento registrado.</div>
       ) : (
         <div className="rounded-[12px] border border-[var(--cor-borda)] bg-[var(--cor-superficie)]">
-          <table className="w-full text-sm">
+          <div className="overflow-x-auto">
+              <table className="w-full min-w-[640px] text-sm">
             <thead>
               <tr className="border-b border-[var(--cor-borda)] text-left text-xs text-[var(--cor-texto-suave)]">
                 <th className="px-4 py-2 font-medium">Data</th>
@@ -187,6 +188,7 @@ export function FinanceiroPage() {
               ))}
             </tbody>
           </table>
+            </div>
         </div>
       )}
     </div>

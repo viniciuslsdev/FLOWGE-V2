@@ -114,7 +114,8 @@ export function RelatoriosPage() {
               <h2 className="text-sm font-semibold">Detalhamento por obra</h2>
               <p className="text-xs text-[var(--cor-texto-suave)]">Progresso médio: {progressoMedio}%</p>
             </div>
-            <table className="w-full text-sm">
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[720px] text-sm">
               <thead>
                 <tr className="border-b border-[var(--cor-borda)] text-left text-xs text-[var(--cor-texto-suave)]">
                   <th className="px-4 py-2 font-medium">Obra</th>
@@ -155,6 +156,7 @@ export function RelatoriosPage() {
                 })}
               </tbody>
             </table>
+            </div>
           </div>
         </>
       )}

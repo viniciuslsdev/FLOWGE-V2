@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback } from 'react'
 import { api } from '../../services/api'
-import { Search, Bell, Building2, ListTodo } from 'lucide-react'
+import { Search, Bell, Building2, ListTodo, Menu } from 'lucide-react'
 
 interface Obra { id: string; nome: string; cidade: string; uf: string }
 interface Tarefa { id: string; titulo: string; status: string; obra: { nome: string } }
@@ -11,7 +11,7 @@ interface Dashboard {
   contagens: { tarefasAtrasadas: number; tarefasVencendoHoje: number; ocorrenciasAbertas: number }
 }
 
-export function Header() {
+export function Header({ onAbrirMenu }: { onAbrirMenu?: () => void }) {
   const [busca, setBusca] = useState('')
   const [obras, setObras] = useState<Obra[]>([])
   const [tarefas, setTarefas] = useState<Tarefa[]>([])
@@ -44,9 +44,17 @@ export function Header() {
   const totalNotif = (dashboard?.contagens.tarefasAtrasadas ?? 0) + (dashboard?.contagens.tarefasVencendoHoje ?? 0)
 
   return (
-    <header className="sticky top-0 z-10 border-b border-[var(--cor-borda)] bg-[var(--cor-superficie)]/95 px-6 py-3 backdrop-blur">
-      <div className="flex items-center gap-4">
-        <div className="relative flex-1">
+    <header className="sticky top-0 z-10 border-b border-[var(--cor-borda)] bg-[var(--cor-superficie)]/95 px-4 py-3 backdrop-blur sm:px-6">
+      <div className="flex items-center gap-2 sm:gap-4">
+        <button
+          type="button"
+          onClick={onAbrirMenu}
+          className="-ml-1 rounded-[8px] p-2 text-[var(--cor-texto-suave)] transition-colors hover:bg-[var(--cor-hover)] hover:text-[var(--cor-texto)] lg:hidden"
+          aria-label="Abrir menu"
+        >
+          <Menu className="h-5 w-5" />
+        </button>
+        <div className="relative min-w-0 flex-1">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--cor-texto-fraco)]" />
           <input
             value={busca}
@@ -86,7 +94,7 @@ export function Header() {
             )}
           </button>
           {notifAberta && (
-            <div className="absolute right-0 top-11 z-20 w-72 rounded-[8px] border border-[var(--cor-borda)] bg-[var(--cor-superficie)] p-3 shadow-lg">
+            <div className="absolute right-0 top-11 z-20 w-72 max-w-[calc(100vw-2rem)] rounded-[8px] border border-[var(--cor-borda)] bg-[var(--cor-superficie)] p-3 shadow-lg">
               <div className="mb-2 text-sm font-semibold">Notificações</div>
               <ul className="space-y-1 text-xs">
                 <li className="rounded p-2 hover:bg-[var(--cor-hover)]">

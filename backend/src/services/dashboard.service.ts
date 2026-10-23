@@ -36,7 +36,7 @@ export class DashboardService {
     const amanha = new Date(hoje)
     amanha.setDate(amanha.getDate() + 1)
 
-    const [obrasAtivas, obrasPlanejamento, tarefasPendentes, tarefasHoje, tarefasAtrasadas, tarefasCriticas, ocorrenciasAbertas, obras, proximasTarefas, atividades] =
+    const [obrasAtivas, obrasPlanejamento, tarefasPendentes, tarefasHoje, tarefasAtrasadas, tarefasCriticas, ocorrenciasAbertas, obrasBrutas, proximasTarefas, atividades] =
       await Promise.all([
         prisma.obra.count({ where: { ...filtroObra, status: { in: ['EM_ANDAMENTO', 'PAUSADA'] } } }),
         prisma.obra.count({ where: { ...filtroObra, status: 'PLANEJAMENTO' } }),
@@ -45,7 +45,12 @@ export class DashboardService {
         prisma.tarefa.count({ where: { ...filtroTarefa, prazo: { lt: hoje }, status: { not: 'CONCLUIDA' } } }),
         prisma.tarefa.count({ where: { ...filtroTarefa, prioridade: 'ALTA', status: { not: 'CONCLUIDA' } } }),
         prisma.ocorrencia.count({ where: { ...(usuario.papel === 'ADMIN' || usuario.papel === 'SUPERADMIN' ? {} : { obra: filtroObra }), status: { not: 'RESOLVIDA' } } }),
-        prisma.obra.findMany({ where: filtroObra, orderBy: { criado_em: 'desc' }, take: limiteObras }),
+        prisma.obra.findMany({
+          where: filtroObra,
+          orderBy: { criado_em: 'desc' },
+          take: limiteObras,
+          include: { etapas: { select: { status: true } } },
+        }),
         prisma.tarefa.findMany({
           where: { ...filtroTarefa, prazo: { not: null }, status: { not: 'CONCLUIDA' } },
           include: { obra: { select: { id: true, nome: true } }, responsavel: { select: { id: true, nome: true } } },
@@ -61,6 +66,14 @@ export class DashboardService {
           take: limiteAtividades,
         }),
       ])
+
+    const obras = obrasBrutas.map(({ etapas, ...obra }) => ({
+      ...obra,
+      progresso:
+        etapas.length > 0
+          ? Math.round((etapas.filter((e) => e.status === 'CONCLUIDA').length / etapas.length) * 100)
+          : 0,
+    }))
 
     return {
       contagens: {

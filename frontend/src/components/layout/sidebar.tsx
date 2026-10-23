@@ -18,6 +18,7 @@ import {
   Package,
   Sun,
   Moon,
+  X,
 } from 'lucide-react'
 import { useAuth } from '../../contexts/auth'
 import { obterTema, alternarTema, type Tema } from '../../lib/tema'
@@ -39,24 +40,40 @@ const ITENS = [
   { to: '/admin', label: 'Administração', icone: Shield },
 ]
 
-export function Sidebar() {
+export function Sidebar({ aberta = false, onFechar }: { aberta?: boolean; onFechar?: () => void }) {
   const { usuario, logout } = useAuth()
   const location = useLocation()
   const [temaAtual, setTemaAtual] = useState<Tema>(obterTema())
 
   const alternar = () => setTemaAtual(alternarTema())
+  const itens = ITENS.filter(
+    (item) => item.to !== '/admin' || usuario?.papel === 'SUPERADMIN',
+  )
 
   return (
-    <aside className="flex h-screen w-60 flex-col border-r border-[var(--cor-borda)] bg-[var(--cor-superficie)]">
+    <aside
+      className={`fixed inset-y-0 left-0 z-40 flex h-dvh w-64 shrink-0 flex-col border-r border-[var(--cor-borda)] bg-[var(--cor-superficie)] transition-transform duration-200 ease-out lg:static lg:z-auto lg:w-60 lg:translate-x-0 ${
+        aberta ? 'translate-x-0 shadow-2xl' : '-translate-x-full'
+      }`}
+      aria-label="Navegação principal"
+    >
       <div className="flex items-center gap-2 border-b border-[var(--cor-borda)] px-4 py-4">
         <div className="flex h-8 w-8 items-center justify-center rounded-[6px] bg-[var(--cor-primaria)] text-sm font-bold text-white">
           F
         </div>
         <span className="text-lg font-semibold tracking-tight">FlowGE</span>
+        <button
+          type="button"
+          onClick={onFechar}
+          className="ml-auto rounded-[6px] p-1.5 text-[var(--cor-texto-suave)] hover:bg-[var(--cor-hover)] lg:hidden"
+          aria-label="Fechar menu"
+        >
+          <X className="h-5 w-5" />
+        </button>
       </div>
 
       <nav className="flex-1 overflow-y-auto px-2 py-3">
-        {ITENS.map((item) => {
+        {itens.map((item) => {
           const ativo = location.pathname === item.to || location.pathname.startsWith(item.to + '/')
           return (
             <Link

@@ -77,7 +77,7 @@ export function CalendarioPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Calendário</h1>
           <p className="text-sm text-[var(--cor-texto-suave)]">Prazos de tarefas e ocorrências</p>
@@ -86,7 +86,7 @@ export function CalendarioPage() {
           <button onClick={() => setMes(new Date(ano, mesNum - 1, 1))} className="rounded-[8px] border border-[var(--cor-borda)] p-2 hover:bg-[var(--cor-hover)]">
             <ChevronLeft className="h-4 w-4" />
           </button>
-          <span className="min-w-40 text-center text-sm font-medium capitalize">{nomeMes}</span>
+          <span className="min-w-28 text-center text-sm font-medium capitalize sm:min-w-40">{nomeMes}</span>
           <button onClick={() => setMes(new Date(ano, mesNum + 1, 1))} className="rounded-[8px] border border-[var(--cor-borda)] p-2 hover:bg-[var(--cor-hover)]">
             <ChevronRight className="h-4 w-4" />
           </button>
@@ -98,7 +98,8 @@ export function CalendarioPage() {
       {carregando ? (
         <div className="py-10 text-center text-sm text-[var(--cor-texto-suave)]">Carregando…</div>
       ) : (
-        <div className="rounded-[12px] border border-[var(--cor-borda)] bg-[var(--cor-superficie)] p-4">
+        <div className="overflow-x-auto rounded-[12px] border border-[var(--cor-borda)] bg-[var(--cor-superficie)] p-4">
+          <div className="min-w-[620px]">
           <div className="mb-2 grid grid-cols-7 gap-1 text-center text-xs font-medium text-[var(--cor-texto-suave)]">
             {['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'].map((d) => <div key={d} className="py-1">{d}</div>)}
           </div>
@@ -133,10 +134,11 @@ export function CalendarioPage() {
               )
             })}
           </div>
+          </div>
         </div>
       )}
 
-      <div className="flex gap-4 text-xs text-[var(--cor-texto-suave)]">
+      <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs text-[var(--cor-texto-suave)]">
         <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-blue-500" /> Tarefa (prazo)</span>
         <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-amber-500" /> Ocorrência</span>
         <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-emerald-500" /> Compromisso</span>

@@ -104,3 +104,29 @@ h4 {
   scrollbar-width: thin;
   scrollbar-color: var(--cor-borda-forte) transparent;
 }
+
+/* --------------------------------------------------------- responsivo */
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  min-height: 100dvh;
+}
+
+img,
+video {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Evita o zoom automático do iOS ao focar campos no celular. */
+@media (max-width: 639px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
