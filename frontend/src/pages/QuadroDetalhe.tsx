@@ -56,22 +56,41 @@ export function QuadroDetalhePage() {
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   )
 
-  const carregar = useCallback(async () => {
-    try {
+  const carregar = useCallback(async (silencioso = false) => {
+    if (!silencioso) {
       setCarregando(true)
       setErro('')
-      const { quadro } = await quadrosApi.buscar(quadroId)
+    }
+    try {
+      const { quadro } = await quadrosApi.buscar(quadroId, { cache: !silencioso })
       setQuadro(quadro)
     } catch (err) {
-      setErro((err as { mensagem?: string }).mensagem ?? 'Erro ao carregar o quadro.')
+      if (!silencioso) {
+        setErro((err as { mensagem?: string }).mensagem ?? 'Erro ao carregar o quadro.')
+      }
     } finally {
-      setCarregando(false)
+      if (!silencioso) setCarregando(false)
     }
   }, [quadroId])
 
   useEffect(() => {
     void carregar()
   }, [carregar])
+
+  useEffect(() => {
+    const revalidar = () => {
+      if (document.visibilityState !== 'visible' || idArrastando) return
+      void carregar(true)
+    }
+    const intervalo = window.setInterval(revalidar, 20000)
+    window.addEventListener('focus', revalidar)
+    document.addEventListener('visibilitychange', revalidar)
+    return () => {
+      window.clearInterval(intervalo)
+      window.removeEventListener('focus', revalidar)
+      document.removeEventListener('visibilitychange', revalidar)
+    }
+  }, [carregar, idArrastando])
 
   const tratarErro = (err: unknown, fallback: string) => {
     setErroAcao((err as { mensagem?: string }).mensagem ?? fallback)

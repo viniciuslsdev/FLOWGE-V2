@@ -33,16 +33,18 @@ export function QuadrosPage() {
   const [criando, setCriando] = useState(false)
   const [nomeNovo, setNomeNovo] = useState('')
 
-  const carregar = useCallback(async () => {
+  const carregar = useCallback(async (silencioso = false) => {
+    if (!silencioso) setCarregando(true)
     try {
-      setCarregando(true)
-      const { quadros } = await quadrosApi.listar()
+      const { quadros } = await quadrosApi.listar({ cache: !silencioso })
       setQuadros(quadros)
       setErro('')
     } catch (err) {
-      setErro((err as { mensagem?: string }).mensagem ?? 'Erro ao carregar quadros.')
+      if (!silencioso) {
+        setErro((err as { mensagem?: string }).mensagem ?? 'Erro ao carregar quadros.')
+      }
     } finally {
-      setCarregando(false)
+      if (!silencioso) setCarregando(false)
     }
   }, [])
 
@@ -50,18 +52,53 @@ export function QuadrosPage() {
     void carregar()
   }, [carregar])
 
+  useEffect(() => {
+    const revalidar = () => {
+      if (document.visibilityState === 'visible') void carregar(true)
+    }
+    const intervalo = window.setInterval(revalidar, 15000)
+    window.addEventListener('focus', revalidar)
+    document.addEventListener('visibilitychange', revalidar)
+    return () => {
+      window.clearInterval(intervalo)
+      window.removeEventListener('focus', revalidar)
+      document.removeEventListener('visibilitychange', revalidar)
+    }
+  }, [carregar])
+
   const criar = async () => {
     const nome = nomeNovo.trim()
     if (!nome) return
+
+    const otimista: QuadroListagem = {
+      id: `temp-${Date.now()}`,
+      nome,
+      fundo: 'azul-1',
+      favorito: false,
+      dono_id: '',
+      criado_em: new Date().toISOString(),
+      atualizado_em: new Date().toISOString(),
+      membros: [],
+      total_colunas: 0,
+      total_cartoes: 0,
+    }
+
+    setQuadros((qs) => [otimista, ...qs])
+    setNomeNovo('')
+    setCriando(false)
+    setErro('')
+
     try {
       const { quadro } = await quadrosApi.criar({ nome })
-      setQuadros((qs) => [
-        { ...quadro, membros: [{ usuario_id: quadro.dono_id }], total_colunas: 0, total_cartoes: 0 },
-        ...qs,
-      ])
-      setNomeNovo('')
-      setCriando(false)
+      setQuadros((qs) =>
+        qs.map((q) =>
+          q.id === otimista.id
+            ? { ...quadro, membros: [{ usuario_id: quadro.dono_id }], total_colunas: 0, total_cartoes: 0 }
+            : q,
+        ),
+      )
     } catch (err) {
+      setQuadros((qs) => qs.filter((q) => q.id !== otimista.id))
       setErro((err as { mensagem?: string }).mensagem ?? 'Erro ao criar quadro.')
     }
   }

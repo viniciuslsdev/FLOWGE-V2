@@ -18,9 +18,11 @@ import type {
 
 export const quadrosApi = {
   // quadros
-  listar: () => api.get<{ quadros: QuadroListagem[] }>('/quadros'),
+  listar: (opcoes?: { cache?: boolean }) =>
+    api.get<{ quadros: QuadroListagem[] }>('/quadros', opcoes),
   criar: (dados: { nome: string; fundo?: string }) => api.post<{ quadro: Quadro }>('/quadros', dados),
-  buscar: (id: string) => api.get<{ quadro: QuadroCompleto }>(`/quadros/${id}`),
+  buscar: (id: string, opcoes?: { cache?: boolean }) =>
+    api.get<{ quadro: QuadroCompleto }>(`/quadros/${id}`, opcoes),
   atualizar: (id: string, dados: { nome?: string; fundo?: string; favorito?: boolean }) =>
     api.put<{ quadro: Quadro }>(`/quadros/${id}`, dados),
   excluir: (id: string) => api.delete<void>(`/quadros/${id}`),
