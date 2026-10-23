@@ -424,19 +424,19 @@ export function AdminPage() {
         </div>
       </section>
 
-      <nav className="flex gap-1 overflow-x-auto rounded-[12px] border border-[var(--cor-borda)] bg-[var(--cor-superficie)] p-1">
+      <nav className="grid grid-cols-2 gap-1 rounded-[12px] border border-[var(--cor-borda)] bg-[var(--cor-superficie)] p-1 sm:flex">
         {ABAS.map((item) => (
           <button
             key={item.id}
             type="button"
             onClick={() => setAba(item.id)}
-            className={`inline-flex shrink-0 items-center gap-2 rounded-[8px] px-3 py-2 text-sm font-medium transition-colors ${
+            className={`inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-[8px] px-2 py-2 text-xs font-medium transition-colors sm:flex-none sm:gap-2 sm:px-3 sm:text-sm ${
               aba === item.id
                 ? 'bg-[var(--cor-primaria-suave)] text-[var(--cor-primaria)]'
                 : 'text-[var(--cor-texto-suave)] hover:bg-[var(--cor-hover)] hover:text-[var(--cor-texto)]'
             }`}
           >
-            {item.icone}
+            <span className="hidden sm:block">{item.icone}</span>
             {item.rotulo}
           </button>
         ))}
