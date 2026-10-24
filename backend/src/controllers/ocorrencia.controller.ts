@@ -3,6 +3,7 @@
 import type { Request, Response } from 'express'
 import { ocorrenciaService } from '../services/ocorrencia.service'
 import { param } from '../utils/param'
+import { abrirArquivo } from '../services/armazenamento.service'
 import { atualizarOcorrenciaSchema, criarOcorrenciaSchema } from '../dtos/ocorrencia.dto'
 
 function usuario(req: Request) {
@@ -51,6 +52,22 @@ export class OcorrenciaController {
     const arquivos = (req.files as Express.Multer.File[]) ?? []
     const anexos = await ocorrenciaService.adicionarAnexos(usuario(req), param(req, 'id'), arquivos)
     res.status(201).json({ anexos })
+  }
+
+  async downloadAnexo(req: Request, res: Response): Promise<void> {
+    const anexo = await ocorrenciaService.buscarAnexo(usuario(req), param(req, 'id'))
+    const arquivo = await abrirArquivo(anexo.caminho_arquivo)
+    if (!arquivo) {
+      res.status(404).json({ erro: { codigo: 'NAO_ENCONTRADO', mensagem: 'Arquivo não encontrado no armazenamento.' } })
+      return
+    }
+    res.setHeader('Content-Type', anexo.mime_type)
+    res.setHeader(
+      'Content-Disposition',
+      `attachment; filename*=UTF-8''${encodeURIComponent(anexo.nome_original)}`,
+    )
+    res.setHeader('Content-Length', String(arquivo.tamanho))
+    arquivo.stream.pipe(res)
   }
 
   async excluirAnexo(req: Request, res: Response): Promise<void> {

@@ -24,6 +24,7 @@ const ambiente = z.object({
     .min(1)
     .default('http://localhost:5173,http://127.0.0.1:5173,http://0.0.0.0:5173'),
   UPLOAD_DIR: z.string().min(1).default('uploads'),
+  BLOB_READ_WRITE_TOKEN: z.string().min(1).optional(),
   SITE_URL: z.string().url().default('https://flowge-frontend.vercel.app'),
   LIMITE_OBRAS_PLANO: z.coerce.number().int().positive().default(4),
   DEMO_MODE: z

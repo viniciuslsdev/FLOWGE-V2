@@ -44,6 +44,7 @@ export class OcorrenciaRepository {
         include: {
           obra: { select: { id: true, nome: true } },
           responsavel: { select: { id: true, nome: true } },
+          anexos: true,
           _count: { select: { anexos: true } },
         },
         orderBy: { criado_em: 'desc' },

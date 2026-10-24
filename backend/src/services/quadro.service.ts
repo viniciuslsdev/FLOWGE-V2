@@ -408,12 +408,8 @@ export const quadroService = {
     if (!anexo) throw new NotFoundError('Anexo')
     await exigirMembro(usuario, anexo.cartao.coluna.quadro_id)
 
-    const { default: path } = await import('path')
-    const { default: fs } = await import('fs')
-    const { env } = await import('../config/env')
-
-    const caminho = path.resolve(env.UPLOAD_DIR, anexo.caminho_arquivo)
-    if (fs.existsSync(caminho)) fs.unlinkSync(caminho)
+    const { excluirArquivo } = await import('./armazenamento.service')
+    await excluirArquivo(anexo.caminho_arquivo)
     await quadroRepository.excluirAnexo(id)
   },
 

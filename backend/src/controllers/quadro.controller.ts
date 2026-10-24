@@ -3,6 +3,7 @@
 import type { Request, Response } from 'express'
 import { quadroService } from '../services/quadro.service'
 import { param } from '../utils/param'
+import { abrirArquivo } from '../services/armazenamento.service'
 import {
   criarQuadroSchema,
   atualizarQuadroSchema,
@@ -234,18 +235,16 @@ export class QuadroController {
   }
 
   async buscarAnexoDownload(req: Request, res: Response): Promise<void> {
-    const { default: path } = await import('path')
-    const { default: fs } = await import('fs')
-    const { env } = await import('../config/env')
     const anexo = await quadroService.buscarAnexo(usuario(req), param(req, 'id'))
-    const caminho = path.resolve(env.UPLOAD_DIR, anexo.caminho_arquivo)
-    if (!fs.existsSync(caminho)) {
-      res.status(404).json({ erro: { codigo: 'NAO_ENCONTRADO', mensagem: 'Arquivo não encontrado no servidor.' } })
+    const arquivo = await abrirArquivo(anexo.caminho_arquivo)
+    if (!arquivo) {
+      res.status(404).json({ erro: { codigo: 'NAO_ENCONTRADO', mensagem: 'Arquivo não encontrado no armazenamento.' } })
       return
     }
     res.setHeader('Content-Type', anexo.mime_type)
-    res.setHeader('Content-Disposition', `inline; filename="${encodeURIComponent(anexo.nome_original)}"`)
-    fs.createReadStream(caminho).pipe(res)
+    res.setHeader('Content-Disposition', `attachment; filename*=UTF-8''${encodeURIComponent(anexo.nome_original)}`)
+    res.setHeader('Content-Length', String(arquivo.tamanho))
+    arquivo.stream.pipe(res)
   }
 
   async excluirAnexo(req: Request, res: Response): Promise<void> {
