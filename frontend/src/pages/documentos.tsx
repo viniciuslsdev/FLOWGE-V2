@@ -52,7 +52,12 @@ export function DocumentosPage() {
   const [baixando, setBaixando] = useState('')
 
   useEffect(() => {
-    api.get<{ obras: Obra[] }>('/obras').then((r) => setObras(r.obras)).catch(() => {})
+    api.get<{ obras: Obra[] }>('/obras')
+      .then((r) => {
+        setObras(r.obras)
+        setObraSel((atual) => atual || r.obras[0]?.id || '')
+      })
+      .catch(() => {})
     obterCapacidadesArquivos().then(setCapacidades).catch(() => {})
   }, [])
 
@@ -187,6 +192,89 @@ export function DocumentosPage() {
 
       {erro && <div className="rounded-[8px] border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{erro}</div>}
 
+      <div className="rounded-[12px] border border-[var(--cor-borda)] bg-[var(--cor-superficie)] p-4">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-sm font-semibold">Arquivos da obra</h2>
+            <p className="mt-0.5 text-xs text-[var(--cor-texto-fraco)]">
+              PDF, imagens, Word e Excel · até {formatarTamanho(capacidades?.limite_bytes ?? 4 * 1024 * 1024)}
+            </p>
+          </div>
+          <label
+            className={`flex items-center gap-2 rounded-[8px] bg-[var(--cor-primaria)] px-3 py-2 text-xs font-medium text-white hover:bg-[var(--cor-primaria-forte)] ${
+              !obraSel ? 'cursor-not-allowed opacity-50' : uploading ? 'cursor-wait opacity-70' : 'cursor-pointer'
+            }`}
+          >
+            <input
+              type="file"
+              className="hidden"
+              accept={EXTENSOES_ACEITAS}
+              onChange={async (e) => {
+                const arquivo = e.target.files?.[0]
+                if (arquivo) await enviar(arquivo)
+                e.target.value = ''
+              }}
+              disabled={uploading || !obraSel}
+            />
+            {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <UploadCloud className="h-4 w-4" />}
+            {uploading ? `Enviando… ${progresso}%` : 'Enviar arquivo'}
+          </label>
+        </div>
+
+        {uploading && (
+          <div className="mb-3 h-1.5 overflow-hidden rounded-full bg-[var(--cor-hover)]">
+            <div
+              className="h-full rounded-full bg-[var(--cor-primaria)] transition-all"
+              style={{ width: `${progresso}%` }}
+            />
+          </div>
+        )}
+
+        {!obraSel ? (
+          <p className="py-4 text-sm text-[var(--cor-texto-fraco)]">Selecione uma obra para enviar e ver os arquivos.</p>
+        ) : documentos.length === 0 ? (
+          <p className="py-4 text-sm text-[var(--cor-texto-fraco)]">Nenhum arquivo enviado para esta obra.</p>
+        ) : (
+          <ul className="divide-y divide-[var(--cor-borda)]">
+            {documentos.map((d) => (
+              <li key={d.id} className="flex flex-wrap items-center justify-between gap-3 px-1 py-3">
+                <div className="flex min-w-0 items-center gap-3">
+                  <FileText className="h-5 w-5 shrink-0 text-[var(--cor-texto-fraco)]" />
+                  <div className="min-w-0">
+                    <div className="truncate text-sm font-medium">{d.nome_original}</div>
+                    <div className="text-xs text-[var(--cor-texto-fraco)]">
+                      {d.categoria ? `${d.categoria} · ` : ''}
+                      {new Date(d.criado_em).toLocaleDateString('pt-BR', { timeZone: 'UTC' })} · {formatarTamanho(d.tamanho_bytes)}
+                    </div>
+                  </div>
+                </div>
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => baixar(`/documentos/${d.id}/download`, d.nome_original)}
+                    disabled={baixando === `/documentos/${d.id}/download`}
+                    title="Baixar"
+                    className="rounded p-2 text-[var(--cor-primaria)] hover:bg-[var(--cor-hover)] disabled:opacity-50"
+                  >
+                    {baixando === `/documentos/${d.id}/download`
+                      ? <Loader2 className="h-4 w-4 animate-spin" />
+                      : <Download className="h-4 w-4" />}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => excluir(d.id)}
+                    title="Excluir"
+                    className="rounded p-2 text-[var(--cor-texto-fraco)] hover:bg-red-50 hover:text-red-600"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
       {!obraSel ? (
         <div className="flex flex-col items-center justify-center rounded-[12px] border border-dashed border-[var(--cor-borda)] py-16">
           <FolderOpen className="mb-3 h-10 w-10 text-[var(--cor-texto-fraco)]" />
@@ -227,88 +315,7 @@ export function DocumentosPage() {
         </div>
       )}
 
-      {obraSel && (
-        <div className="rounded-[12px] border border-[var(--cor-borda)] bg-[var(--cor-superficie)] p-4">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 className="text-sm font-semibold">Arquivos da obra</h2>
-              <p className="mt-0.5 text-xs text-[var(--cor-texto-fraco)]">
-                PDF, imagens, Word e Excel · até {formatarTamanho(capacidades?.limite_bytes ?? 4 * 1024 * 1024)}
-              </p>
-            </div>
-            <label
-              className={`flex cursor-pointer items-center gap-2 rounded-[8px] bg-[var(--cor-primaria)] px-3 py-2 text-xs font-medium text-white hover:bg-[var(--cor-primaria-forte)] ${
-                uploading ? 'cursor-wait opacity-70' : ''
-              }`}
-            >
-              <input
-                type="file"
-                className="hidden"
-                accept={EXTENSOES_ACEITAS}
-                onChange={async (e) => {
-                  const arquivo = e.target.files?.[0]
-                  if (arquivo) await enviar(arquivo)
-                  e.target.value = ''
-                }}
-                disabled={uploading}
-              />
-              {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <UploadCloud className="h-4 w-4" />}
-              {uploading ? `Enviando… ${progresso}%` : 'Enviar arquivo'}
-            </label>
-          </div>
 
-          {uploading && (
-            <div className="mb-3 h-1.5 overflow-hidden rounded-full bg-[var(--cor-hover)]">
-              <div
-                className="h-full rounded-full bg-[var(--cor-primaria)] transition-all"
-                style={{ width: `${progresso}%` }}
-              />
-            </div>
-          )}
-
-          {documentos.length === 0 ? (
-            <p className="py-4 text-sm text-[var(--cor-texto-fraco)]">Nenhum arquivo enviado para esta obra.</p>
-          ) : (
-            <ul className="divide-y divide-[var(--cor-borda)]">
-              {documentos.map((d) => (
-                <li key={d.id} className="flex flex-wrap items-center justify-between gap-3 px-1 py-3">
-                  <div className="flex min-w-0 items-center gap-3">
-                    <FileText className="h-5 w-5 shrink-0 text-[var(--cor-texto-fraco)]" />
-                    <div className="min-w-0">
-                      <div className="truncate text-sm font-medium">{d.nome_original}</div>
-                      <div className="text-xs text-[var(--cor-texto-fraco)]">
-                        {d.categoria ? `${d.categoria} · ` : ''}
-                        {new Date(d.criado_em).toLocaleDateString('pt-BR', { timeZone: 'UTC' })} · {formatarTamanho(d.tamanho_bytes)}
-                      </div>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <button
-                      type="button"
-                      onClick={() => baixar(`/documentos/${d.id}/download`, d.nome_original)}
-                      disabled={baixando === `/documentos/${d.id}/download`}
-                      title="Baixar"
-                      className="rounded p-2 text-[var(--cor-primaria)] hover:bg-[var(--cor-hover)] disabled:opacity-50"
-                    >
-                      {baixando === `/documentos/${d.id}/download`
-                        ? <Loader2 className="h-4 w-4 animate-spin" />
-                        : <Download className="h-4 w-4" />}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => excluir(d.id)}
-                      title="Excluir"
-                      className="rounded p-2 text-[var(--cor-texto-fraco)] hover:bg-red-50 hover:text-red-600"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      )}
     </div>
   )
 }
