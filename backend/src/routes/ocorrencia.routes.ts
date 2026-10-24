@@ -11,6 +11,7 @@ const upload = multer({
 export const ocorrenciaRouter = Router()
 ocorrenciaRouter.use(autenticar)
 
+ocorrenciaRouter.get('/anexos/:id/download', (req, res) => ocorrenciaController.downloadAnexo(req, res))
 ocorrenciaRouter.post('/', (req, res) => ocorrenciaController.criar(req, res))
 ocorrenciaRouter.get('/', (req, res) => ocorrenciaController.listar(req, res))
 ocorrenciaRouter.get('/:id', (req, res) => ocorrenciaController.buscarPorId(req, res))

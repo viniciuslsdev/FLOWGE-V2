@@ -10,6 +10,7 @@ import { obraMembroRepository } from '../repositories/obra-membro.repository'
 import { etapaRepository } from '../repositories/etapa.repository'
 import { atividadeRepository } from '../repositories/atividade.repository'
 import { env } from '../config/env'
+import { excluirArquivo } from './armazenamento.service'
 import { BusinessRuleError, ForbiddenError, NotFoundError } from '../errors'
 import type { CriarOcorrenciaInput, AtualizarOcorrenciaInput } from '../dtos/ocorrencia.dto'
 import type { FiltroOcorrencia } from '../repositories/ocorrencia.repository'
@@ -112,8 +113,7 @@ export class OcorrenciaService {
     await this.verificarAcesso(usuario, obra.dono_id, ocorrencia.obra_id)
 
     for (const anexo of (ocorrencia as Record<string, unknown>).anexos as Array<{ caminho_arquivo: string }> ?? []) {
-      const caminho = path.resolve(env.UPLOAD_DIR, anexo.caminho_arquivo)
-      if (fs.existsSync(caminho)) fs.unlinkSync(caminho)
+      await excluirArquivo(anexo.caminho_arquivo)
     }
 
     await ocorrenciaRepository.excluir(id)
@@ -161,7 +161,7 @@ export class OcorrenciaService {
     return criados
   }
 
-  async excluirAnexo(usuario: UsuarioPublico, anexoId: string) {
+  async buscarAnexo(usuario: UsuarioPublico, anexoId: string) {
     const anexo = await anexoRepository.buscarPorId(anexoId)
     if (!anexo) throw new NotFoundError('Anexo')
 
@@ -171,9 +171,12 @@ export class OcorrenciaService {
     if (!obra) throw new NotFoundError('Obra')
     await this.verificarAcesso(usuario, obra.dono_id, ocorrencia.obra_id)
 
-    const caminho = path.resolve(env.UPLOAD_DIR, anexo.caminho_arquivo)
-    if (fs.existsSync(caminho)) fs.unlinkSync(caminho)
+    return anexo
+  }
 
+  async excluirAnexo(usuario: UsuarioPublico, anexoId: string) {
+    const anexo = await this.buscarAnexo(usuario, anexoId)
+    await excluirArquivo(anexo.caminho_arquivo)
     await anexoRepository.excluir(anexoId)
   }
 
