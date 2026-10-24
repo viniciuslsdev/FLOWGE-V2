@@ -5,6 +5,7 @@ import { ocorrenciaService } from '../services/ocorrencia.service'
 import { param } from '../utils/param'
 import { abrirArquivo } from '../services/armazenamento.service'
 import { atualizarOcorrenciaSchema, criarOcorrenciaSchema } from '../dtos/ocorrencia.dto'
+import { metadadosArquivoSchema } from '../dtos/arquivo.dto'
 
 function usuario(req: Request) {
   const u = req.usuario
@@ -68,6 +69,12 @@ export class OcorrenciaController {
     )
     res.setHeader('Content-Length', String(arquivo.tamanho))
     arquivo.stream.pipe(res)
+  }
+
+  async adicionarAnexoBlob(req: Request, res: Response): Promise<void> {
+    const dados = metadadosArquivoSchema.parse(req.body)
+    const anexo = await ocorrenciaService.adicionarAnexoBlob(usuario(req), param(req, 'id'), dados)
+    res.status(201).json({ anexo })
   }
 
   async excluirAnexo(req: Request, res: Response): Promise<void> {

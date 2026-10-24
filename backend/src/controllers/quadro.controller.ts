@@ -4,6 +4,7 @@ import type { Request, Response } from 'express'
 import { quadroService } from '../services/quadro.service'
 import { param } from '../utils/param'
 import { abrirArquivo } from '../services/armazenamento.service'
+import { metadadosArquivoSchema } from '../dtos/arquivo.dto'
 import {
   criarQuadroSchema,
   atualizarQuadroSchema,
@@ -231,6 +232,12 @@ export class QuadroController {
   async criarAnexo(req: Request, res: Response): Promise<void> {
     const arquivo = (req.file as Express.Multer.File) || undefined
     const anexo = await quadroService.criarAnexo(usuario(req), param(req, 'id'), arquivo!)
+    res.status(201).json({ anexo })
+  }
+
+  async criarAnexoBlob(req: Request, res: Response): Promise<void> {
+    const dados = metadadosArquivoSchema.parse(req.body)
+    const anexo = await quadroService.criarAnexoBlob(usuario(req), param(req, 'id'), dados)
     res.status(201).json({ anexo })
   }
 

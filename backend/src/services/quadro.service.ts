@@ -4,6 +4,7 @@ import { quadroRepository } from '../repositories/quadro.repository'
 import { prisma } from '../repositories/prisma'
 import { NotFoundError, ForbiddenError, BusinessRuleError, ConflictError } from '../errors'
 import { calcularPosicao, posicoesRenumeradas } from '../utils/posicao'
+import { verificarBlob } from './armazenamento.service'
 import type { UsuarioPublico } from '../dtos/usuario.dto'
 import type {
   CriarQuadroInput,
@@ -22,6 +23,7 @@ import type {
   AtualizarItemChecklistInput,
   AdicionarMembroQuadroInput,
 } from '../dtos/quadro.dto'
+import type { MetadadosArquivoInput } from '../dtos/arquivo.dto'
 
 /**
  * Verifica se o usuário é membro do quadro (dono ou QuadroMembro).
@@ -394,6 +396,24 @@ export const quadroService = {
       if (fs.existsSync(caminho)) fs.unlinkSync(caminho)
       throw e
     }
+  },
+
+  async criarAnexoBlob(usuario: UsuarioPublico, cartaoId: string, dados: MetadadosArquivoInput) {
+    const { cartao } = await exigirMembroCartao(usuario, cartaoId)
+    const info = await verificarBlob(
+      dados.caminho_arquivo,
+      `cartoes/${cartao.id}/`,
+      dados.mime_type,
+      dados.tamanho_bytes,
+      false,
+    )
+
+    return quadroRepository.criarAnexo({
+      cartao: { connect: { id: cartao.id } },
+      caminho_arquivo: info.url,
+      nome_original: dados.nome_original,
+      mime_type: dados.mime_type,
+    })
   },
 
   async buscarAnexo(usuario: UsuarioPublico, id: string) {

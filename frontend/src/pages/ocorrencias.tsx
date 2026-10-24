@@ -4,6 +4,7 @@ import { useEffect, useState, useCallback, type FormEvent } from 'react'
 import { api } from '../services/api'
 import { ROTULOS_STATUS_OCORRENCIA, ROTULOS_PRIORIDADE, COR_STATUS_OCORRENCIA, COR_PRIORIDADE } from '../lib/constantes'
 import { formatarData } from '../lib/format'
+import { obterCapacidadesArquivos, enviarArquivoBlob, validarArquivo, type CapacidadesArquivos } from '../services/arquivos'
 import { Plus, AlertTriangle } from 'lucide-react'
 
 interface Obra { id: string; nome: string }
@@ -37,6 +38,7 @@ export function OcorrenciasPage() {
   const [salvando, setSalvando] = useState(false)
   const [erroForm, setErroForm] = useState('')
   const [form, setForm] = useState({ titulo: '', descricao: '', obraId: '', local: '', data: '', prioridade: 'MEDIA' })
+  const [capacidades, setCapacidades] = useState<CapacidadesArquivos | null>(null)
 
   const carregar = useCallback(async () => {
     setCarregando(true)
@@ -57,6 +59,7 @@ export function OcorrenciasPage() {
 
   useEffect(() => { carregar() }, [carregar])
   useEffect(() => { api.get<{ obras: Obra[] }>('/obras').then((r) => setObras(r.obras)).catch(() => {}) }, [])
+  useEffect(() => { obterCapacidadesArquivos().then(setCapacidades).catch(() => {}) }, [])
 
   async function handleCriar(e: FormEvent) {
     e.preventDefault()
@@ -85,11 +88,34 @@ export function OcorrenciasPage() {
 
   async function enviarAnexos(id: string, files: FileList | null) {
     if (!files || files.length === 0) return
+    const arquivos = Array.from(files)
+    if (arquivos.length > 5) {
+      alert('Máximo de 5 arquivos por vez.')
+      return
+    }
+
     setEnviandoAnexo(id)
     try {
-      const form = new FormData()
-      Array.from(files).forEach((f) => form.append('arquivos', f))
-      await api.post(`/ocorrencias/${id}/anexos`, form, { formData: true, body: form } as never)
+      if (capacidades?.modo === 'blob') {
+        for (const arquivo of arquivos) {
+          const erroValidacao = validarArquivo(arquivo, capacidades)
+          if (erroValidacao) {
+            alert(erroValidacao)
+            return
+          }
+          const { url, mime, tamanho, nome } = await enviarArquivoBlob(arquivo, 'ocorrencia', id)
+          await api.post(`/ocorrencias/${id}/anexos/blob`, {
+            nome_original: nome,
+            mime_type: mime,
+            tamanho_bytes: tamanho,
+            caminho_arquivo: url,
+          })
+        }
+      } else {
+        const form = new FormData()
+        arquivos.forEach((f) => form.append('arquivos', f))
+        await api.post(`/ocorrencias/${id}/anexos`, form, { formData: true, body: form } as never)
+      }
       carregar()
     } catch (err) {
       alert((err as { mensagem?: string }).mensagem ?? 'Erro ao enviar anexo.')

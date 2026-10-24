@@ -10,10 +10,11 @@ import { obraMembroRepository } from '../repositories/obra-membro.repository'
 import { etapaRepository } from '../repositories/etapa.repository'
 import { atividadeRepository } from '../repositories/atividade.repository'
 import { env } from '../config/env'
-import { excluirArquivo } from './armazenamento.service'
-import { BusinessRuleError, ForbiddenError, NotFoundError } from '../errors'
+import { excluirArquivo, verificarBlob } from './armazenamento.service'
+import { BusinessRuleError, NotFoundError } from '../errors'
 import type { CriarOcorrenciaInput, AtualizarOcorrenciaInput } from '../dtos/ocorrencia.dto'
 import type { FiltroOcorrencia } from '../repositories/ocorrencia.repository'
+import type { MetadadosArquivoInput } from '../dtos/arquivo.dto'
 import type { UsuarioPublico } from '../dtos/usuario.dto'
 
 const EXTENSOES: Record<string, string> = {
@@ -159,6 +160,23 @@ export class OcorrenciaService {
     }
 
     return criados
+  }
+
+  async adicionarAnexoBlob(usuario: UsuarioPublico, ocorrenciaId: string, dados: MetadadosArquivoInput) {
+    const ocorrencia = await this.buscarPorId(usuario, ocorrenciaId)
+    const info = await verificarBlob(
+      dados.caminho_arquivo,
+      `ocorrencias/${ocorrencia.id}/`,
+      dados.mime_type,
+      dados.tamanho_bytes,
+    )
+
+    return anexoRepository.criar({
+      ocorrencia: { connect: { id: ocorrencia.id } },
+      caminho_arquivo: info.url,
+      nome_original: dados.nome_original,
+      mime_type: dados.mime_type,
+    })
   }
 
   async buscarAnexo(usuario: UsuarioPublico, anexoId: string) {

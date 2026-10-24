@@ -17,6 +17,7 @@ ocorrenciaRouter.get('/', (req, res) => ocorrenciaController.listar(req, res))
 ocorrenciaRouter.get('/:id', (req, res) => ocorrenciaController.buscarPorId(req, res))
 ocorrenciaRouter.put('/:id', (req, res) => ocorrenciaController.atualizar(req, res))
 ocorrenciaRouter.delete('/:id', (req, res) => ocorrenciaController.excluir(req, res))
+ocorrenciaRouter.post('/:id/anexos/blob', (req, res) => ocorrenciaController.adicionarAnexoBlob(req, res))
 ocorrenciaRouter.post('/:id/anexos', upload.array('arquivos', 5), (req, res) =>
   ocorrenciaController.adicionarAnexos(req, res),
 )
