@@ -4,6 +4,12 @@ import { useRef, useState, useEffect } from 'react'
 import { Paperclip, Trash2, Download, FileText, Image as ImageIcon, Plus } from 'lucide-react'
 import { quadrosApi } from '~/services/quadros'
 import { obterToken } from '~/services/api'
+import {
+  obterCapacidadesArquivos,
+  enviarArquivoBlob,
+  validarArquivo,
+  type CapacidadesArquivos,
+} from '~/services/arquivos'
 import type { Cartao, AnexoCartao } from '~/types/quadros'
 
 function iconeParaMime(mime: string) {
@@ -29,6 +35,11 @@ export function AnexosCartao({
   const inputRef = useRef<HTMLInputElement>(null)
   const [enviando, setEnviando] = useState(false)
   const [erro, setErro] = useState('')
+  const [capacidades, setCapacidades] = useState<CapacidadesArquivos | null>(null)
+
+  useEffect(() => {
+    obterCapacidadesArquivos().then(setCapacidades).catch(() => {})
+  }, [])
 
   // abre o seletor de arquivos quando o pai dispara (chip "Anexo")
   useEffect(() => {
@@ -38,8 +49,24 @@ export function AnexosCartao({
     setEnviando(true)
     setErro('')
     try {
-      const { anexo } = await quadrosApi.criarAnexo(cartao.id, arquivo)
-      onAtualizar({ anexos: [anexo, ...cartao.anexos] })
+      if (capacidades?.modo === 'blob') {
+        const erroValidacao = validarArquivo(arquivo, capacidades, true)
+        if (erroValidacao) {
+          setErro(erroValidacao)
+          return
+        }
+        const { url, mime, tamanho, nome } = await enviarArquivoBlob(arquivo, 'cartao', cartao.id)
+        const { anexo } = await quadrosApi.criarAnexoBlob(cartao.id, {
+          nome_original: nome,
+          mime_type: mime,
+          tamanho_bytes: tamanho,
+          caminho_arquivo: url,
+        })
+        onAtualizar({ anexos: [anexo, ...cartao.anexos] })
+      } else {
+        const { anexo } = await quadrosApi.criarAnexo(cartao.id, arquivo)
+        onAtualizar({ anexos: [anexo, ...cartao.anexos] })
+      }
     } catch (err) {
       setErro((err as { mensagem?: string }).mensagem ?? 'Erro ao enviar o anexo.')
     } finally {

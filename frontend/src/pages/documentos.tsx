@@ -1,8 +1,15 @@
 /** Página de documentos: anexos das ocorrências e arquivos enviados por obra. */
 
 import { useEffect, useState, useCallback } from 'react'
-import { put } from '@vercel/blob/client'
 import { api, API_URL_BASE, obterToken } from '../services/api'
+import {
+  EXTENSOES_ACEITAS,
+  formatarTamanho,
+  obterCapacidadesArquivos,
+  enviarArquivoBlob,
+  validarArquivo,
+  type CapacidadesArquivos,
+} from '../services/arquivos'
 import { formatarData } from '../lib/format'
 import { FolderOpen, FileText, Download, Trash2, UploadCloud, Loader2 } from 'lucide-react'
 
@@ -32,44 +39,12 @@ interface OcorrenciaComAnexos {
   }>
 }
 
-interface Capacidades {
-  modo: 'blob' | 'servidor'
-  limite_bytes: number
-  tipos: string[]
-}
-
-const EXT_PARA_MIME: Record<string, string> = {
-  pdf: 'application/pdf',
-  jpg: 'image/jpeg',
-  jpeg: 'image/jpeg',
-  png: 'image/png',
-  webp: 'image/webp',
-  heic: 'image/heic',
-  doc: 'application/msword',
-  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-  xls: 'application/vnd.ms-excel',
-  xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-}
-
-const EXTENSOES_ACEITAS = Object.keys(EXT_PARA_MIME).map((ext) => `.${ext}`).join(',')
-
-function formatarTamanho(bytes: number): string {
-  if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1).replace('.', ',')} MB`
-  return `${(bytes / 1024).toFixed(1).replace('.', ',')} KB`
-}
-
-function tipoDoArquivo(arquivo: File): string {
-  if (arquivo.type) return arquivo.type
-  const extensao = arquivo.name.split('.').pop()?.toLowerCase() ?? ''
-  return EXT_PARA_MIME[extensao] ?? ''
-}
-
 export function DocumentosPage() {
   const [obras, setObras] = useState<Obra[]>([])
   const [obraSel, setObraSel] = useState('')
   const [ocorrencias, setOcorrencias] = useState<OcorrenciaComAnexos[]>([])
   const [documentos, setDocumentos] = useState<Documento[]>([])
-  const [capacidades, setCapacidades] = useState<Capacidades | null>(null)
+  const [capacidades, setCapacidades] = useState<CapacidadesArquivos | null>(null)
   const [carregando, setCarregando] = useState(false)
   const [uploading, setUploading] = useState(false)
   const [progresso, setProgresso] = useState(0)
@@ -78,7 +53,7 @@ export function DocumentosPage() {
 
   useEffect(() => {
     api.get<{ obras: Obra[] }>('/obras').then((r) => setObras(r.obras)).catch(() => {})
-    api.get<Capacidades>('/documentos/capacidades').then(setCapacidades).catch(() => {})
+    obterCapacidadesArquivos().then(setCapacidades).catch(() => {})
   }, [])
 
   const carregar = useCallback(async () => {
@@ -139,15 +114,9 @@ export function DocumentosPage() {
       return
     }
 
-    const mime = tipoDoArquivo(arquivo)
-    const limite = capacidades?.limite_bytes ?? 4 * 1024 * 1024
-
-    if (!mime || (capacidades && !capacidades.tipos.includes(mime))) {
-      setErro('Tipo de arquivo não suportado. Use PDF, imagem, Word ou Excel.')
-      return
-    }
-    if (arquivo.size > limite) {
-      setErro(`Arquivo maior que o limite de ${formatarTamanho(limite)}.`)
+    const erroValidacao = validarArquivo(arquivo, capacidades)
+    if (erroValidacao) {
+      setErro(erroValidacao)
       return
     }
 
@@ -156,25 +125,20 @@ export function DocumentosPage() {
     setErro('')
     try {
       if (capacidades?.modo === 'blob') {
-        const { clientToken, pathname } = await api.post<{ clientToken: string; pathname: string }>(
-          '/documentos/token',
-          { obra_id: obraSel, mime_type: mime, tamanho_bytes: arquivo.size },
+        const { url, mime, tamanho, nome } = await enviarArquivoBlob(
+          arquivo,
+          'documento',
+          obraSel,
+          setProgresso,
         )
-
-        const blob = await put(pathname, arquivo, {
-          access: 'private',
-          token: clientToken,
-          contentType: mime,
-          onUploadProgress: ({ percentage }) => setProgresso(Math.round(percentage)),
-        })
 
         await api.post('/documentos/blob', {
           obra_id: obraSel,
           nome: arquivo.name.replace(/\.[^.]+$/, ''),
-          nome_original: arquivo.name,
+          nome_original: nome,
           mime_type: mime,
-          tamanho_bytes: arquivo.size,
-          caminho_arquivo: blob.url,
+          tamanho_bytes: tamanho,
+          caminho_arquivo: url,
         })
       } else {
         setProgresso(60)

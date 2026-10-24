@@ -47,6 +47,7 @@ cartaoRouter.delete('/:id/etiquetas/:etiquetaId', (req, res) => quadroController
 
 cartaoRouter.post('/:id/checklists', (req, res) => quadroController.criarChecklist(req, res))
 
+cartaoRouter.post('/:id/anexos/blob', (req, res) => quadroController.criarAnexoBlob(req, res))
 cartaoRouter.post('/:id/anexos', upload.single('arquivo'), (req, res) => quadroController.criarAnexo(req, res))
 cartaoRouter.get('/:id/comentarios', (req, res) => quadroController.listarComentarios(req, res))
 cartaoRouter.post('/:id/comentarios', (req, res) => quadroController.criarComentario(req, res))

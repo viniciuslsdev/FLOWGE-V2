@@ -9,6 +9,7 @@ import { lancamentoRouter } from './lancamento.routes'
 import { adminRouter } from './admin.routes'
 import { materialRouter, fornecedorRouter } from './material.routes'
 import { documentoRouter } from './documento.routes'
+import { arquivoRouter } from './arquivo.routes'
 import { compromissoRouter } from './compromisso.routes'
 import {
   quadroRouter,
@@ -36,6 +37,7 @@ apiRouter.use('/admin', adminRouter)
 apiRouter.use('/materiais', materialRouter)
 apiRouter.use('/fornecedores', fornecedorRouter)
 apiRouter.use('/documentos', documentoRouter)
+apiRouter.use('/arquivos', arquivoRouter)
 apiRouter.use('/compromissos', compromissoRouter)
 apiRouter.use('/quadros', quadroRouter)
 apiRouter.use('/colunas', colunaRouter)

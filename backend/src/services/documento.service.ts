@@ -1,11 +1,10 @@
-import { generateClientTokenFromReadWriteToken } from '@vercel/blob/client'
 import { documentoRepository } from '../repositories/documento.repository'
 import { obraRepository } from '../repositories/obra.repository'
 import { obraMembroRepository } from '../repositories/obra-membro.repository'
 import fs from 'node:fs'
 import { randomUUID } from 'node:crypto'
 import { env } from '../config/env'
-import { NotFoundError, ForbiddenError, BusinessRuleError } from '../errors'
+import { NotFoundError, BusinessRuleError } from '../errors'
 import type { UsuarioPublico } from '../dtos/usuario.dto'
 import type { RegistrarBlobInput, TokenUploadInput } from '../dtos/documento.dto'
 import {
@@ -15,10 +14,11 @@ import {
   TIPOS_ARQUIVO,
   blobConfigurado,
   caminhoLocal,
-  ehUrlExterna,
   excluirArquivo,
   extensaoDoMime,
-  infoBlob,
+  gerarPathname,
+  gerarTokenUploadBlob,
+  verificarBlob,
 } from './armazenamento.service'
 
 async function verificarAcesso(usuario: UsuarioPublico, obraId: string, donoId: string) {
@@ -55,54 +55,26 @@ export const documentoService = {
 
     await validarObra(usuario, dados.obra_id)
 
-    const extensao = extensaoDoMime(dados.mime_type)
-    if (!extensao) throw new BusinessRuleError(`Tipo não suportado: ${dados.mime_type}`)
     if (dados.tamanho_bytes > LIMITE_BLOB_BYTES) throw new BusinessRuleError('Arquivo maior que 25 MB.')
 
-    const pathname = `documentos/${dados.obra_id}/${randomUUID()}.${extensao}`
-    const clientToken = await generateClientTokenFromReadWriteToken({
-      token: env.BLOB_READ_WRITE_TOKEN,
-      pathname,
-      allowedContentTypes: [dados.mime_type],
-      maximumSizeInBytes: LIMITE_BLOB_BYTES,
-      validUntil: Date.now() + 10 * 60 * 1000,
-    })
+    const pathname = gerarPathname(`documentos/${dados.obra_id}/`, dados.mime_type)
+    const clientToken = await gerarTokenUploadBlob(pathname, dados.mime_type)
 
     return { clientToken, pathname }
   },
 
   async registrarBlob(usuario: UsuarioPublico, dados: RegistrarBlobInput) {
-    if (!blobConfigurado()) {
-      throw new BusinessRuleError('Armazenamento externo de arquivos não configurado neste ambiente.')
-    }
-    if (!ehUrlExterna(dados.caminho_arquivo)) throw new BusinessRuleError('URL do arquivo inválida.')
-
     await validarObra(usuario, dados.obra_id)
 
     const jaRegistrado = await documentoRepository.buscarPorCaminho(dados.caminho_arquivo)
     if (jaRegistrado) return jaRegistrado
 
-    let info
-    try {
-      info = await infoBlob(dados.caminho_arquivo)
-    } catch {
-      throw new BusinessRuleError('Arquivo enviado não encontrado no armazenamento.')
-    }
-
-    if (!info.pathname.startsWith(`documentos/${dados.obra_id}/`)) {
-      throw new ForbiddenError('O arquivo enviado não pertence a esta obra.')
-    }
-    if (info.size !== dados.tamanho_bytes) {
-      throw new BusinessRuleError('O tamanho do arquivo enviado não confere.')
-    }
-
-    const extensao = extensaoDoMime(dados.mime_type)
-    if (!extensao || !info.pathname.toLowerCase().endsWith(`.${extensao}`)) {
-      throw new BusinessRuleError(`Tipo não suportado: ${dados.mime_type}`)
-    }
-    if (info.contentType && info.contentType.split(';')[0] !== dados.mime_type) {
-      throw new BusinessRuleError('O tipo do arquivo enviado não confere.')
-    }
+    const info = await verificarBlob(
+      dados.caminho_arquivo,
+      `documentos/${dados.obra_id}/`,
+      dados.mime_type,
+      dados.tamanho_bytes,
+    )
 
     return documentoRepository.criar({
       obra: { connect: { id: dados.obra_id } },

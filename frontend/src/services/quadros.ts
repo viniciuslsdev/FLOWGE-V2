@@ -94,6 +94,10 @@ export const quadrosApi = {
     fd.append('arquivo', arquivo)
     return api.post<{ anexo: AnexoCartao }>(`/cartoes/${cartaoId}/anexos`, fd, { formData: true })
   },
+  criarAnexoBlob: (
+    cartaoId: string,
+    dados: { nome_original: string; mime_type: string; tamanho_bytes: number; caminho_arquivo: string },
+  ) => api.post<{ anexo: AnexoCartao }>(`/cartoes/${cartaoId}/anexos/blob`, dados),
   urlAnexo: (anexoId: string) => `${API_URL_BASE}/anexos/${anexoId}/download`,
   excluirAnexo: (anexoId: string) => api.delete<void>(`/anexos/${anexoId}`),
 

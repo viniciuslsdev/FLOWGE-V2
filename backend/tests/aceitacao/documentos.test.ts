@@ -163,6 +163,57 @@ describe('Aceitação: documentos e anexos de ocorrência', () => {
     expect(blob.body.erro.mensagem).toContain('não configurado')
   })
 
+  it('expõe capacidades e token pelo módulo genérico de arquivos', async () => {
+    const caps = await request(app)
+      .get('/api/v1/arquivos/capacidades')
+      .set('Authorization', `Bearer ${tokenDono}`)
+
+    expect(caps.status).toBe(200)
+    expect(caps.body.modo).toBe('servidor')
+
+    const token = await request(app)
+      .post('/api/v1/arquivos/token')
+      .set('Authorization', `Bearer ${tokenDono}`)
+      .send({
+        escopo: 'documento',
+        referencia_id: obraId,
+        mime_type: 'application/pdf',
+        tamanho_bytes: 1024,
+      })
+
+    expect(token.status).toBe(422)
+    expect(token.body.erro.mensagem).toContain('não configurado')
+  })
+
+  it('explica que o Blob não está configurado ao registrar anexo de ocorrência', async () => {
+    const ocorrencia = await request(app)
+      .post('/api/v1/ocorrencias')
+      .set('Authorization', `Bearer ${tokenDono}`)
+      .send({
+        obra_id: obraId,
+        titulo: 'Fissura no pilar',
+        descricao: 'Fissura vertical no pilar do térreo.',
+        local: 'Térreo',
+        responsavel_id: usuarioDono.id,
+        data: '2026-10-21',
+      })
+
+    expect(ocorrencia.status).toBe(201)
+
+    const r = await request(app)
+      .post(`/api/v1/ocorrencias/${ocorrencia.body.ocorrencia.id}/anexos/blob`)
+      .set('Authorization', `Bearer ${tokenDono}`)
+      .send({
+        nome_original: 'foto.pdf',
+        mime_type: 'application/pdf',
+        tamanho_bytes: 1024,
+        caminho_arquivo: 'https://exemplo.com/foto.pdf',
+      })
+
+    expect(r.status).toBe(422)
+    expect(r.body.erro.mensagem).toContain('não configurado')
+  })
+
   it('baixa anexo de ocorrência pela rota dedicada', async () => {
     const ocorrencia = await request(app)
       .post('/api/v1/ocorrencias')
