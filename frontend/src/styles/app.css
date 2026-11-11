@@ -520,12 +520,6 @@ html {
   text-size-adjust: 100%;
 }
 
-img,
-video {
-  max-width: 100%;
-  height: auto;
-}
-
 @media (max-width: 639px) {
   input,
   select,

@@ -7,7 +7,6 @@ import {
   Settings,
   Shield,
   X,
-  PencilRuler,
   ChevronRight,
 } from 'lucide-react'
 import { useAuth } from '../../contexts/auth'
@@ -59,18 +58,11 @@ export function Sidebar({ aberta = false, onFechar }: { aberta?: boolean; onFech
           aria-hidden
         />
         <div className="relative flex items-center gap-3">
-          <span className="relative flex h-10 w-10 items-center justify-center rounded-[11px] bg-[var(--cor-primaria)] text-white shadow-[0_12px_24px_-14px_rgba(23,71,199,0.9)]">
-            <PencilRuler className="h-[19px] w-[19px]" strokeWidth={1.9} />
-            <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-[var(--cor-acento)]" />
-          </span>
-          <div className="min-w-0">
-            <div className="font-[var(--fonte-titulo)] text-[17px] font-semibold leading-none tracking-[-0.03em] text-white">
-              FlowGE
-            </div>
-            <div className="mt-1 whitespace-nowrap font-[var(--fonte-mono)] text-[8.5px] uppercase tracking-[0.14em] text-[var(--cor-sidebar-texto)]">
-              Prancheta de obras
-            </div>
-          </div>
+          <img
+            src="/logo-flowge.png"
+            alt="FlowGE Engenharia Civil"
+            className="h-16 w-auto max-w-[184px] object-contain"
+          />
           <button
             type="button"
             onClick={onFechar}

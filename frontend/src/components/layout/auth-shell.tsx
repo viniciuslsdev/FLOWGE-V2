@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
-import { PencilRuler, ArrowUpRight } from 'lucide-react'
+import { ArrowUpRight } from 'lucide-react'
 
 const DESTAQUES = [
   { numero: '01', titulo: 'Carteira de obras', texto: 'Prazos, etapas e execução em uma única leitura.' },
@@ -42,17 +42,12 @@ export function AuthShell({
           aria-hidden
         />
 
-        <div className="relative flex items-center gap-3">
-          <span className="relative flex h-10 w-10 items-center justify-center rounded-[10px] bg-[var(--cor-primaria)] text-white shadow-[0_8px_24px_rgba(23,71,199,0.35)]">
-            <PencilRuler className="h-5 w-5" />
-            <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full border-2 border-[var(--cor-sidebar)] bg-[var(--cor-acento)]" />
-          </span>
-          <div>
-            <div className="font-[var(--fonte-titulo)] text-[17px] font-semibold tracking-[-0.03em]">FlowGE</div>
-            <div className="font-[var(--fonte-mono)] text-[8.5px] uppercase tracking-[0.18em] text-white/45">
-              Gestão de obras
-            </div>
-          </div>
+        <div className="relative">
+          <img
+            src="/logo-flowge.png"
+            alt="FlowGE Engenharia Civil"
+            className="h-28 w-auto max-w-[280px] object-contain"
+          />
         </div>
 
         <div className="relative max-w-lg">
@@ -93,19 +88,14 @@ export function AuthShell({
 
       <main className="relative flex min-h-dvh items-center justify-center px-4 py-10 sm:px-8">
         <div className="w-full max-w-[390px]">
-          <div className="mb-7 flex items-center gap-2.5 lg:hidden">
-            <span className="relative flex h-9 w-9 items-center justify-center rounded-[9px] bg-[var(--cor-primaria)] text-white">
-              <PencilRuler className="h-4 w-4" />
-              <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full border-2 border-[var(--cor-fundo)] bg-[var(--cor-acento)]" />
+          <div className="mb-7 flex items-center lg:hidden">
+            <span className="flex h-12 items-center justify-center overflow-hidden rounded-[10px] bg-[#070604] px-2.5">
+              <img
+                src="/logo-flowge.png"
+                alt="FlowGE Engenharia Civil"
+                className="h-10 w-auto max-w-[86px] object-contain"
+              />
             </span>
-            <div>
-              <div className="font-[var(--fonte-titulo)] text-[15px] font-semibold tracking-[-0.03em] text-[var(--cor-texto)]">
-                FlowGE
-              </div>
-              <div className="font-[var(--fonte-mono)] text-[8px] uppercase tracking-[0.16em] text-[var(--cor-texto-fraco)]">
-                Gestão de obras
-              </div>
-            </div>
           </div>
 
           <div className="mb-6">
