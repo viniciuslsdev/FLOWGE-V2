@@ -344,6 +344,11 @@ h1 {
     background 140ms ease;
 }
 
+.campo-compacto {
+  width: auto;
+  min-width: 180px;
+}
+
 .campo-icone {
   padding-left: 36px;
 }

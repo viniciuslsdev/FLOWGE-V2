@@ -76,44 +76,45 @@ export function EquipesPage({ obraId }: { obraId?: string }) {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Equipes</h1>
-          <p className="text-sm text-[var(--cor-texto-suave)]">Membros por obra</p>
+          <div className="rotulo-tecnico">Operação · Equipes</div>
+          <h1 className="titulo-pagina mt-1">Equipes</h1>
+          <p className="subtitulo-pagina">Membros por obra</p>
         </div>
         {obraSel && (
-          <button onClick={() => setMostrarForm(!mostrarForm)} className="flex items-center gap-2 rounded-[8px] bg-[var(--cor-primaria)] px-4 py-2 text-sm font-medium text-white hover:bg-[var(--cor-primaria-forte)]">
+          <button onClick={() => setMostrarForm(!mostrarForm)} className="flex items-center gap-2 botao-primario">
             <Plus className="h-4 w-4" /> Adicionar membro
           </button>
         )}
       </div>
 
       {!obraId && (
-        <select value={obraSel} onChange={(e) => setObraSel(e.target.value)} className="rounded-[8px] border border-[var(--cor-borda)] bg-[var(--cor-superficie)] px-3 py-2 text-sm outline-none focus:border-[var(--cor-primaria)]">
+        <select value={obraSel} onChange={(e) => setObraSel(e.target.value)} className="campo">
           <option value="">Selecione uma obra</option>
           {obras.map((o) => <option key={o.id} value={o.id}>{o.nome}</option>)}
         </select>
       )}
 
       {mostrarForm && obraSel && (
-        <form onSubmit={handleAdicionar} className="rounded-[12px] border border-[var(--cor-borda)] bg-[var(--cor-superficie)] p-4">
-          {erroForm && <div className="mb-3 rounded-[8px] border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{erroForm}</div>}
+        <form onSubmit={handleAdicionar} className="painel p-4">
+          {erroForm && <div className="mb-3 aviso aviso-erro">{erroForm}</div>}
           <div className="flex flex-wrap gap-3">
-            <input required type="email" placeholder="E-mail do membro *" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="flex-1 min-w-52 rounded-[8px] border border-[var(--cor-borda)] bg-[var(--cor-fundo)] px-3 py-2 text-sm outline-none focus:border-[var(--cor-primaria)]" />
-            <select value={form.funcao} onChange={(e) => setForm({ ...form, funcao: e.target.value })} className="rounded-[8px] border border-[var(--cor-borda)] bg-[var(--cor-fundo)] px-3 py-2 text-sm outline-none focus:border-[var(--cor-primaria)]">
+            <input required type="email" placeholder="E-mail do membro *" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="flex-1 min-w-52 campo" />
+            <select value={form.funcao} onChange={(e) => setForm({ ...form, funcao: e.target.value })} className="campo">
               <option value="Colaborador">Colaborador</option>
               <option value="Responsável">Responsável</option>
               <option value="Visualizador">Visualizador</option>
             </select>
-            <button type="submit" disabled={salvando} className="rounded-[8px] bg-[var(--cor-primaria)] px-4 py-2 text-sm font-medium text-white hover:bg-[var(--cor-primaria-forte)] disabled:opacity-50">
+            <button type="submit" disabled={salvando} className="botao-primario">
               {salvando ? 'Adicionando…' : 'Adicionar'}
             </button>
           </div>
         </form>
       )}
 
-      {erro && <div className="rounded-[8px] border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{erro}</div>}
+      {erro && <div className="aviso aviso-erro">{erro}</div>}
 
       {!obraSel ? (
-        <div className="flex flex-col items-center justify-center rounded-[12px] border border-dashed border-[var(--cor-borda)] py-16">
+        <div className="flex flex-col items-center justify-center painel-plano border-dashed py-16">
           <Users className="mb-3 h-10 w-10 text-[var(--cor-texto-fraco)]" />
           <p className="text-sm text-[var(--cor-texto-suave)]">Selecione uma obra para ver a equipe.</p>
         </div>
@@ -122,7 +123,7 @@ export function EquipesPage({ obraId }: { obraId?: string }) {
       ) : membros.length === 0 ? (
         <div className="py-10 text-center text-sm text-[var(--cor-texto-suave)]">Nenhum membro na equipe.</div>
       ) : (
-        <div className="rounded-[12px] border border-[var(--cor-borda)] bg-[var(--cor-superficie)]">
+        <div className="painel">
           <ul className="divide-y divide-[var(--cor-borda)]">
             {membros.map((m) => (
               <li key={m.usuario_id} className="flex items-center justify-between px-4 py-3">

@@ -6,10 +6,11 @@ function EmConstrucao({ titulo, descricao, icone }: { titulo: string; descricao:
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">{titulo}</h1>
-        <p className="text-sm text-[var(--cor-texto-suave)]">{descricao}</p>
+        <div className="rotulo-tecnico">FlowGE · Módulo</div>
+        <h1 className="titulo-pagina mt-1">{titulo}</h1>
+        <p className="subtitulo-pagina">{descricao}</p>
       </div>
-      <div className="flex flex-col items-center justify-center rounded-[12px] border border-dashed border-[var(--cor-borda)] py-20">
+      <div className="flex flex-col items-center justify-center painel-plano border-dashed py-20">
         <div className="mb-3 text-[var(--cor-texto-fraco)]">{icone}</div>
         <p className="text-sm font-medium text-[var(--cor-texto-suave)]">Em construção</p>
         <p className="mt-1 text-xs text-[var(--cor-texto-fraco)]">Esta funcionalidade estará disponível em breve.</p>
