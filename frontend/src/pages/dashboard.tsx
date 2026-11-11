@@ -25,7 +25,7 @@ import { ROTULOS_STATUS_OBRA, COR_STATUS_OBRA } from '../lib/constantes'
 import { obterCorQuadro } from './Quadros'
 import { CalendarioPage } from './calendario'
 import { RelatoriosPage } from './relatorios'
-import { PainelAvisos } from '../components/dashboard/painel-avisos'
+import { PainelUrgencias } from '../components/dashboard/painel-urgencias'
 import type { QuadroListagem } from '../types/quadros'
 
 interface ObraResumo {
@@ -90,7 +90,7 @@ export function DashboardPage() {
   const carregar = useCallback(async () => {
     try {
       const [data, quadrosResposta] = await Promise.all([
-        api.get<DashboardData>('/dashboard'),
+        api.get<DashboardData>('/dashboard?tarefas=20'),
         quadrosApi.listar().catch(() => ({ quadros: [] as QuadroListagem[] })),
       ])
       setDados(data)
@@ -150,7 +150,7 @@ export function DashboardPage() {
             className="pointer-events-none absolute -right-10 -top-16 h-52 w-52 rounded-full border border-dashed border-white/10"
             aria-hidden
           />
-          <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+          <div className="relative grid grid-cols-1 gap-7 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
             <div className="max-w-2xl">
               <div className="flex items-center gap-2 font-[var(--fonte-mono)] text-[9px] uppercase tracking-[0.2em] text-white/55">
                 <span className="h-1.5 w-1.5 rounded-full bg-[var(--cor-acento)]" />
@@ -165,29 +165,31 @@ export function DashboardPage() {
                 Olá, {usuario?.nome?.split(' ')[0]}. Este é o retrato da sua carteira agora — prazos,
                 frentes de trabalho e pendências que pedem decisão.
               </p>
-            </div>
-            <div className="flex flex-col items-start gap-3 lg:items-end">
-              <div className="flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.05] px-3 py-1.5 font-[var(--fonte-mono)] text-[9.5px] uppercase tracking-[0.12em] text-white/65">
-                <CalendarDays className="h-3.5 w-3.5 text-[var(--cor-acento)]" />
-                {dataAtual}
+              <div className="mt-5 flex flex-col items-start gap-3">
+                <div className="flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.05] px-3 py-1.5 font-[var(--fonte-mono)] text-[9.5px] uppercase tracking-[0.12em] text-white/65">
+                  <CalendarDays className="h-3.5 w-3.5 text-[var(--cor-acento)]" />
+                  {dataAtual}
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <Link
+                    to="/obras"
+                    className="inline-flex h-[38px] items-center justify-center gap-2 rounded-[9px] bg-white px-3.5 text-[13px] font-semibold text-[#10141a] no-underline transition-colors hover:bg-white/90"
+                  >
+                    <Building2 className="h-4 w-4" />
+                    Abrir obras
+                  </Link>
+                  <Link
+                    to="/obras"
+                    className="inline-flex h-[38px] items-center justify-center gap-2 rounded-[9px] border border-white/15 bg-white/[0.06] px-3.5 text-[13px] font-semibold text-white no-underline transition-colors hover:border-white/30 hover:bg-white/[0.1]"
+                  >
+                    <Plus className="h-4 w-4" />
+                    Nova obra
+                  </Link>
+                </div>
               </div>
-              <div className="flex flex-wrap gap-2">
-                <Link
-                  to="/obras"
-                  className="inline-flex h-[38px] items-center justify-center gap-2 rounded-[9px] bg-white px-3.5 text-[13px] font-semibold text-[#10141a] no-underline transition-colors hover:bg-white/90"
-                >
-                  <Building2 className="h-4 w-4" />
-                  Abrir obras
-                </Link>
-                <Link
-                  to="/obras"
-                  className="inline-flex h-[38px] items-center justify-center gap-2 rounded-[9px] border border-white/15 bg-white/[0.06] px-3.5 text-[13px] font-semibold text-white no-underline transition-colors hover:border-white/30 hover:bg-white/[0.1]"
-                >
-                  <Plus className="h-4 w-4" />
-                  Nova obra
-                </Link>
-              </div>
             </div>
+
+            <PainelUrgencias pendencias={dados?.proximasTarefas ?? []} />
           </div>
         </section>
 
@@ -214,43 +216,39 @@ export function DashboardPage() {
           <RelatoriosPage embutido />
         ) : (
           <>
-            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-              <div className="grid grid-cols-2 gap-3">
-                <CardResumo
-                  indice="01"
-                  icone={<Building2 className="h-[18px] w-[18px]" />}
-                  rotulo="Obras ativas"
-                  valor={c?.obrasAtivas ?? 0}
-                  detalhe={`${c?.obrasPlanejamento ?? 0} em planejamento`}
-                  cor="var(--cor-primaria)"
-                />
-                <CardResumo
-                  indice="02"
-                  icone={<ListTodo className="h-[18px] w-[18px]" />}
-                  rotulo="Tarefas pendentes"
-                  valor={c?.tarefasPendentes ?? 0}
-                  detalhe={`${c?.tarefasVencendoHoje ?? 0} vencem hoje`}
-                  cor="var(--cor-acento)"
-                />
-                <CardResumo
-                  indice="03"
-                  icone={<AlertTriangle className="h-[18px] w-[18px]" />}
-                  rotulo="Ocorrências abertas"
-                  valor={c?.ocorrenciasAbertas ?? 0}
-                  detalhe="Aguardando tratativa"
-                  cor="var(--cor-perigo)"
-                />
-                <CardResumo
-                  indice="04"
-                  icone={<Clock3 className="h-[18px] w-[18px]" />}
-                  rotulo="Tarefas atrasadas"
-                  valor={c?.tarefasAtrasadas ?? 0}
-                  detalhe={`${c?.tarefasCriticas ?? 0} de alta prioridade`}
-                  cor="var(--cor-atencao)"
-                />
-              </div>
-
-              <PainelAvisos tarefas={dados?.proximasTarefas ?? []} />
+            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+              <CardResumo
+                indice="01"
+                icone={<Building2 className="h-[18px] w-[18px]" />}
+                rotulo="Obras ativas"
+                valor={c?.obrasAtivas ?? 0}
+                detalhe={`${c?.obrasPlanejamento ?? 0} em planejamento`}
+                cor="var(--cor-primaria)"
+              />
+              <CardResumo
+                indice="02"
+                icone={<ListTodo className="h-[18px] w-[18px]" />}
+                rotulo="Tarefas pendentes"
+                valor={c?.tarefasPendentes ?? 0}
+                detalhe={`${c?.tarefasVencendoHoje ?? 0} vencem hoje`}
+                cor="var(--cor-acento)"
+              />
+              <CardResumo
+                indice="03"
+                icone={<AlertTriangle className="h-[18px] w-[18px]" />}
+                rotulo="Ocorrências abertas"
+                valor={c?.ocorrenciasAbertas ?? 0}
+                detalhe="Aguardando tratativa"
+                cor="var(--cor-perigo)"
+              />
+              <CardResumo
+                indice="04"
+                icone={<Clock3 className="h-[18px] w-[18px]" />}
+                rotulo="Tarefas atrasadas"
+                valor={c?.tarefasAtrasadas ?? 0}
+                detalhe={`${c?.tarefasCriticas ?? 0} de alta prioridade`}
+                cor="var(--cor-atencao)"
+              />
             </div>
 
             {quadros.length > 0 && (
@@ -609,13 +607,10 @@ function DashboardEsqueleto() {
   return (
     <div className="space-y-6">
       <div className="esqueleto h-[230px] rounded-[18px]" />
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <div className="grid grid-cols-2 gap-3">
-          {[0, 1, 2, 3].map((i) => (
-            <div key={i} className="esqueleto h-[132px]" />
-          ))}
-        </div>
-        <div className="esqueleto h-[276px]" />
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} className="esqueleto h-[132px]" />
+        ))}
       </div>
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1.35fr_1fr]">
         <div className="esqueleto h-[320px]" />

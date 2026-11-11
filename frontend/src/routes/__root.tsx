@@ -8,7 +8,7 @@ import '~/styles/app.css'
 import '~/styles/quadro.css'
 import { AuthProvider } from '~/contexts/auth'
 import { inicializarTema } from '~/lib/tema'
-import { LogoMarca } from '~/components/layout/logo-marca'
+import { LogoSimbolo } from '~/components/layout/logo-marca'
 
 if (typeof window !== 'undefined') {
   inicializarTema()
@@ -51,7 +51,7 @@ function RootErrorComponent({ error }: ErrorComponentProps) {
             aria-hidden
           />
           <div className="relative flex items-center gap-3">
-            <LogoMarca className="h-11 w-auto max-w-[150px] object-contain" />
+            <LogoSimbolo className="h-9 w-auto shrink-0" />
             <div>
               <div className="font-[var(--fonte-mono)] text-[8.5px] uppercase tracking-[0.18em] text-white/50">
                 FlowGE · Falha de execução
@@ -94,7 +94,7 @@ function RootComponent() {
 
 function RootDocument({ children }: { children: ReactNode }) {
   return (
-    <html lang="pt-BR">
+    <html lang="pt-BR" suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>
