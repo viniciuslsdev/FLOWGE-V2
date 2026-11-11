@@ -513,17 +513,42 @@ textarea.campo {
   animation: prancheta-surgir 300ms ease both;
 }
 
+/* --------------------------------------------------- avisos em rolagem */
+
+.avisos-rolagem-area {
+  mask-image: linear-gradient(to bottom, transparent 0, #000 26px, #000 calc(100% - 26px), transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 26px, #000 calc(100% - 26px), transparent 100%);
+}
+
+.avisos-rolagem {
+  animation: prancheta-rolar 26s linear infinite;
+  will-change: transform;
+}
+
+.avisos-rolagem:hover {
+  animation-play-state: paused;
+}
+
+@keyframes prancheta-rolar {
+  from {
+    transform: translateY(-50%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .avisos-rolagem {
+    animation: none;
+  }
+}
+
 /* --------------------------------------------------------- responsivo */
 
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-}
-
-img,
-video {
-  max-width: 100%;
-  height: auto;
 }
 
 @media (max-width: 639px) {

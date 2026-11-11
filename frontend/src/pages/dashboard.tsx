@@ -25,6 +25,7 @@ import { ROTULOS_STATUS_OBRA, COR_STATUS_OBRA } from '../lib/constantes'
 import { obterCorQuadro } from './Quadros'
 import { CalendarioPage } from './calendario'
 import { RelatoriosPage } from './relatorios'
+import { PainelAvisos } from '../components/dashboard/painel-avisos'
 import type { QuadroListagem } from '../types/quadros'
 
 interface ObraResumo {
@@ -104,6 +105,10 @@ export function DashboardPage() {
 
   useEffect(() => {
     void carregar()
+    const intervalo = window.setInterval(() => {
+      void carregar()
+    }, 60000)
+    return () => window.clearInterval(intervalo)
   }, [carregar])
 
   if (carregando) return <DashboardEsqueleto />
@@ -209,39 +214,43 @@ export function DashboardPage() {
           <RelatoriosPage embutido />
         ) : (
           <>
-            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-              <CardResumo
-                indice="01"
-                icone={<Building2 className="h-[18px] w-[18px]" />}
-                rotulo="Obras ativas"
-                valor={c?.obrasAtivas ?? 0}
-                detalhe={`${c?.obrasPlanejamento ?? 0} em planejamento`}
-                cor="var(--cor-primaria)"
-              />
-              <CardResumo
-                indice="02"
-                icone={<ListTodo className="h-[18px] w-[18px]" />}
-                rotulo="Tarefas pendentes"
-                valor={c?.tarefasPendentes ?? 0}
-                detalhe={`${c?.tarefasVencendoHoje ?? 0} vencem hoje`}
-                cor="var(--cor-acento)"
-              />
-              <CardResumo
-                indice="03"
-                icone={<AlertTriangle className="h-[18px] w-[18px]" />}
-                rotulo="Ocorrências abertas"
-                valor={c?.ocorrenciasAbertas ?? 0}
-                detalhe="Aguardando tratativa"
-                cor="var(--cor-perigo)"
-              />
-              <CardResumo
-                indice="04"
-                icone={<Clock3 className="h-[18px] w-[18px]" />}
-                rotulo="Tarefas atrasadas"
-                valor={c?.tarefasAtrasadas ?? 0}
-                detalhe={`${c?.tarefasCriticas ?? 0} de alta prioridade`}
-                cor="var(--cor-atencao)"
-              />
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+              <div className="grid grid-cols-2 gap-3">
+                <CardResumo
+                  indice="01"
+                  icone={<Building2 className="h-[18px] w-[18px]" />}
+                  rotulo="Obras ativas"
+                  valor={c?.obrasAtivas ?? 0}
+                  detalhe={`${c?.obrasPlanejamento ?? 0} em planejamento`}
+                  cor="var(--cor-primaria)"
+                />
+                <CardResumo
+                  indice="02"
+                  icone={<ListTodo className="h-[18px] w-[18px]" />}
+                  rotulo="Tarefas pendentes"
+                  valor={c?.tarefasPendentes ?? 0}
+                  detalhe={`${c?.tarefasVencendoHoje ?? 0} vencem hoje`}
+                  cor="var(--cor-acento)"
+                />
+                <CardResumo
+                  indice="03"
+                  icone={<AlertTriangle className="h-[18px] w-[18px]" />}
+                  rotulo="Ocorrências abertas"
+                  valor={c?.ocorrenciasAbertas ?? 0}
+                  detalhe="Aguardando tratativa"
+                  cor="var(--cor-perigo)"
+                />
+                <CardResumo
+                  indice="04"
+                  icone={<Clock3 className="h-[18px] w-[18px]" />}
+                  rotulo="Tarefas atrasadas"
+                  valor={c?.tarefasAtrasadas ?? 0}
+                  detalhe={`${c?.tarefasCriticas ?? 0} de alta prioridade`}
+                  cor="var(--cor-atencao)"
+                />
+              </div>
+
+              <PainelAvisos tarefas={dados?.proximasTarefas ?? []} />
             </div>
 
             {quadros.length > 0 && (
@@ -600,10 +609,13 @@ function DashboardEsqueleto() {
   return (
     <div className="space-y-6">
       <div className="esqueleto h-[230px] rounded-[18px]" />
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="esqueleto h-[132px]" />
-        ))}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <div className="grid grid-cols-2 gap-3">
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="esqueleto h-[132px]" />
+          ))}
+        </div>
+        <div className="esqueleto h-[276px]" />
       </div>
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1.35fr_1fr]">
         <div className="esqueleto h-[320px]" />
