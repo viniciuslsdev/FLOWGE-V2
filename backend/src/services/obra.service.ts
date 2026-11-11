@@ -57,10 +57,33 @@ export class ObraService {
   }
 
   async listar(usuario: UsuarioPublico, filtro: { busca?: string; status?: string }) {
-    if (usuario.papel === 'ADMIN' || usuario.papel === 'SUPERADMIN') {
-      return obraRepository.listarTodas(filtro)
+    const obras =
+      usuario.papel === 'ADMIN' || usuario.papel === 'SUPERADMIN'
+        ? await obraRepository.listarTodas(filtro)
+        : await obraRepository.listarPorUsuario(usuario.id, filtro)
+
+    if (obras.length === 0) return obras
+
+    const etapas = await prisma.etapa.findMany({
+      where: { obra_id: { in: obras.map((obra) => obra.id) } },
+      select: { obra_id: true, status: true },
+    })
+
+    const contagem = new Map<string, { total: number; concluidas: number }>()
+    for (const etapa of etapas) {
+      const atual = contagem.get(etapa.obra_id) ?? { total: 0, concluidas: 0 }
+      atual.total += 1
+      if (etapa.status === 'CONCLUIDA') atual.concluidas += 1
+      contagem.set(etapa.obra_id, atual)
     }
-    return obraRepository.listarPorUsuario(usuario.id, filtro)
+
+    return obras.map((obra) => {
+      const c = contagem.get(obra.id)
+      return {
+        ...obra,
+        progresso: c && c.total > 0 ? Math.round((c.concluidas / c.total) * 100) : 0,
+      }
+    })
   }
 
   async buscarPorId(usuario: UsuarioPublico, id: string) {

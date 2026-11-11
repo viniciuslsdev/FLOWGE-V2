@@ -20,6 +20,7 @@ import {
   gerarTokenUploadBlob,
   verificarBlob,
 } from './armazenamento.service'
+import { nomeArquivoSeguro, validarAssinaturaArquivo } from '../utils/arquivo'
 
 async function verificarAcesso(usuario: UsuarioPublico, obraId: string, donoId: string) {
   if (usuario.papel === 'ADMIN' || usuario.papel === 'SUPERADMIN') return
@@ -76,12 +77,13 @@ export const documentoService = {
       dados.tamanho_bytes,
     )
 
+    const nomeOriginal = nomeArquivoSeguro(dados.nome_original)
     return documentoRepository.criar({
       obra: { connect: { id: dados.obra_id } },
-      nome: dados.nome || dados.nome_original,
+      nome: nomeArquivoSeguro(dados.nome || nomeOriginal),
       categoria: null,
       caminho_arquivo: info.url,
-      nome_original: dados.nome_original,
+      nome_original: nomeOriginal,
       mime_type: dados.mime_type,
       tamanho_bytes: info.size,
     })
@@ -101,17 +103,21 @@ export const documentoService = {
     const extensao = extensaoDoMime(arquivo.mimetype)
     if (!extensao) throw new BusinessRuleError(`Tipo não suportado: ${arquivo.mimetype}`)
     if (arquivo.size > LIMITE_SERVIDOR_BYTES) throw new BusinessRuleError('Arquivo maior que 10 MB.')
+    if (!validarAssinaturaArquivo(arquivo.buffer, arquivo.mimetype)) {
+      throw new BusinessRuleError('O conteúdo do arquivo não corresponde ao tipo informado.')
+    }
 
+    const nomeOriginal = nomeArquivoSeguro(arquivo.originalname)
     const nomeArquivo = `${randomUUID()}.${extensao}`
     const caminho = caminhoLocal(nomeArquivo)
     fs.writeFileSync(caminho, arquivo.buffer)
     try {
       return await documentoRepository.criar({
         obra: { connect: { id: obraId } },
-        nome: nome || arquivo.originalname,
+        nome: nomeArquivoSeguro(nome || nomeOriginal),
         categoria,
         caminho_arquivo: nomeArquivo,
-        nome_original: arquivo.originalname,
+        nome_original: nomeOriginal,
         mime_type: arquivo.mimetype,
         tamanho_bytes: arquivo.size,
       })

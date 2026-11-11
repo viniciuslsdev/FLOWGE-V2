@@ -45,33 +45,33 @@ export const ROTULOS_PLANO: Record<string, string> = {
 }
 
 export const COR_STATUS_OBRA: Record<string, string> = {
-  PLANEJAMENTO: 'bg-blue-100 text-blue-800',
-  EM_ANDAMENTO: 'bg-amber-100 text-amber-800',
-  CONCLUIDA: 'bg-emerald-100 text-emerald-800',
-  PAUSADA: 'bg-gray-100 text-gray-700',
+  PLANEJAMENTO: 'bg-[var(--cor-primaria-suave)] text-[var(--cor-primaria)]',
+  EM_ANDAMENTO: 'bg-[var(--cor-atencao-suave)] text-[var(--cor-atencao)]',
+  CONCLUIDA: 'bg-[var(--cor-sucesso-suave)] text-[var(--cor-sucesso)]',
+  PAUSADA: 'bg-[var(--cor-superficie-3)] text-[var(--cor-texto-suave)]',
 }
 
 export const COR_STATUS_ETAPA: Record<string, string> = {
-  PENDENTE: 'bg-gray-100 text-gray-700',
-  EM_ANDAMENTO: 'bg-blue-100 text-blue-800',
-  CONCLUIDA: 'bg-emerald-100 text-emerald-800',
+  PENDENTE: 'bg-[var(--cor-superficie-3)] text-[var(--cor-texto-suave)]',
+  EM_ANDAMENTO: 'bg-[var(--cor-primaria-suave)] text-[var(--cor-primaria)]',
+  CONCLUIDA: 'bg-[var(--cor-sucesso-suave)] text-[var(--cor-sucesso)]',
 }
 
 export const COR_STATUS_TAREFA: Record<string, string> = {
-  A_FAZER: 'bg-gray-100 text-gray-700',
-  EM_ANDAMENTO: 'bg-blue-100 text-blue-800',
-  CONCLUIDA: 'bg-emerald-100 text-emerald-800',
+  A_FAZER: 'bg-[var(--cor-superficie-3)] text-[var(--cor-texto-suave)]',
+  EM_ANDAMENTO: 'bg-[var(--cor-primaria-suave)] text-[var(--cor-primaria)]',
+  CONCLUIDA: 'bg-[var(--cor-sucesso-suave)] text-[var(--cor-sucesso)]',
 }
 
 export const COR_STATUS_OCORRENCIA: Record<string, string> = {
-  ABERTA: 'bg-red-100 text-red-800',
-  EM_ANALISE: 'bg-amber-100 text-amber-800',
-  RESOLVIDA: 'bg-emerald-100 text-emerald-800',
+  ABERTA: 'bg-[var(--cor-perigo-suave)] text-[var(--cor-perigo)]',
+  EM_ANALISE: 'bg-[var(--cor-atencao-suave)] text-[var(--cor-atencao)]',
+  RESOLVIDA: 'bg-[var(--cor-sucesso-suave)] text-[var(--cor-sucesso)]',
 }
 
 export const COR_PRIORIDADE: Record<string, string> = {
-  BAIXA: 'bg-gray-100 text-gray-600',
-  MEDIA: 'bg-blue-100 text-blue-700',
-  ALTA: 'bg-amber-100 text-amber-800',
-  URGENTE: 'bg-red-100 text-red-800',
+  BAIXA: 'bg-[var(--cor-superficie-3)] text-[var(--cor-texto-suave)]',
+  MEDIA: 'bg-[var(--cor-primaria-suave)] text-[var(--cor-primaria)]',
+  ALTA: 'bg-[var(--cor-atencao-suave)] text-[var(--cor-atencao)]',
+  URGENTE: 'bg-[var(--cor-perigo-suave)] text-[var(--cor-perigo)]',
 }

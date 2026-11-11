@@ -12,17 +12,20 @@ const ambiente = z.object({
   TEST_DATABASE_URL: z.string().optional(),
   JWT_SECRET: z
     .string()
-    .min(16, 'JWT_SECRET deve ter pelo menos 16 caracteres')
+    .min(32, 'JWT_SECRET deve ter pelo menos 32 caracteres')
     .refine(
       (v) => !v.toLowerCase().startsWith('troque-este-segredo'),
       'JWT_SECRET ainda é o valor padrão de exemplo — gere um segredo forte',
     ),
-  JWT_EXPIRES_IN: z.string().min(1).default('7d'),
+  JWT_EXPIRES_IN: z.string().min(1).default('1d'),
+  JWT_ISSUER: z.string().min(1).default('flowge-api'),
+  JWT_AUDIENCE: z.string().min(1).default('flowge-web'),
   PORT: z.coerce.number().int().positive().max(65535).default(3000),
   CORS_ORIGIN: z
     .string()
     .min(1)
-    .default('http://localhost:5173,http://127.0.0.1:5173,http://0.0.0.0:5173'),
+    .default('http://localhost:5173,http://127.0.0.1:5173,http://0.0.0.0:5173')
+    .refine((v) => !v.split(',').some((origem) => origem.trim() === '*'), 'CORS_ORIGIN não pode usar curinga com credenciais'),
   UPLOAD_DIR: z.string().min(1).default('uploads'),
   BLOB_READ_WRITE_TOKEN: z.string().min(1).optional(),
   SITE_URL: z.string().url().default('https://flowge-frontend.vercel.app'),
@@ -56,7 +59,7 @@ export const env: Ambiente = carregar()
 
 /** Origens permitidas no CORS (lista separada por vírgula). */
 export const corsOrigins: string[] = env.CORS_ORIGIN.split(',')
-  .map((origem) => origem.trim())
+  .map((origem) => origem.trim().replace(/\/$/, ''))
   .filter(Boolean)
 
 /** Diretório de uploads resolvido de forma absoluta. */

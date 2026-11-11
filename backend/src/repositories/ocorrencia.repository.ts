@@ -10,6 +10,8 @@ export interface FiltroOcorrencia {
   prioridade?: string
   pagina?: number
   limite?: number
+  /** Restringe a ocorrências de obras das quais o usuário participa. */
+  acessoUsuarioId?: string
 }
 
 export class OcorrenciaRepository {
@@ -37,6 +39,14 @@ export class OcorrenciaRepository {
     if (filtro.responsavelId) where.responsavel_id = filtro.responsavelId
     if (filtro.status) where.status = filtro.status as never
     if (filtro.prioridade) where.prioridade = filtro.prioridade as never
+    if (filtro.acessoUsuarioId) {
+      where.obra = {
+        OR: [
+          { dono_id: filtro.acessoUsuarioId },
+          { membros: { some: { usuario_id: filtro.acessoUsuarioId } } },
+        ],
+      }
+    }
 
     const [ocorrencias, total] = await Promise.all([
       prisma.ocorrencia.findMany({

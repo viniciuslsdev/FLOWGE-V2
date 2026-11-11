@@ -1,7 +1,6 @@
 /** Regras de negócio do dashboard. */
 
 import { prisma } from '../repositories/prisma'
-import { obraRepository } from '../repositories/obra.repository'
 import type { UsuarioPublico } from '../dtos/usuario.dto'
 
 export class DashboardService {

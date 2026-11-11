@@ -19,7 +19,7 @@ export function LayoutApp({ children }: { children: ReactNode }) {
   }, [pathname])
 
   return (
-    <div className="flex h-dvh w-full overflow-hidden bg-[var(--cor-fundo)]">
+    <div className="flex h-dvh w-full overflow-hidden bg-transparent">
       <Sidebar aberta={menuAberto} onFechar={() => setMenuAberto(false)} />
 
       {menuAberto && (
@@ -36,7 +36,7 @@ export function LayoutApp({ children }: { children: ReactNode }) {
           <main className="min-h-0 flex-1 overflow-hidden">{children}</main>
         ) : (
           <main className="min-h-0 flex-1 overflow-y-auto">
-            <div className="mx-auto w-full max-w-7xl p-4 sm:p-6">{children}</div>
+            <div className="mx-auto w-full max-w-[var(--largura-conteudo)] px-4 pb-10 pt-5 sm:px-6 sm:pt-6 lg:px-8">{children}</div>
           </main>
         )}
       </div>

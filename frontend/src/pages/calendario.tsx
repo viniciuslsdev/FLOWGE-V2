@@ -2,8 +2,7 @@
 
 import { useEffect, useState, useCallback } from 'react'
 import { api } from '../services/api'
-import { formatarData } from '../lib/format'
-import { Calendar as CalendarIcon, ChevronLeft, ChevronRight } from 'lucide-react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 
 interface Evento {
   id: string

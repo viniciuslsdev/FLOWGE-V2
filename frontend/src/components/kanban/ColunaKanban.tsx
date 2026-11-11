@@ -1,7 +1,7 @@
-/** Coluna do quadro — reordenável horizontalmente; cartões reordenáveis verticalmente. */
+/** Etapa do fluxo — reordenável horizontalmente; cartões reordenáveis verticalmente. */
 
-import { useState, useRef, useEffect } from 'react'
-import { MoreHorizontal, Plus, X, Tag, SquareKanban } from 'lucide-react'
+import { useState, useRef, useEffect, type CSSProperties } from 'react'
+import { MoreHorizontal, Plus, X, Tag } from 'lucide-react'
 import { useSortable } from '@dnd-kit/sortable'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
@@ -10,6 +10,7 @@ import { CartaoKanban } from './CartaoKanban'
 import { ComposerCartao } from './ComposerCartao'
 
 const CHAVE_COMPACTA = 'flowge.quadros.etiquetasCompactas'
+const CORES_ETAPA = ['#5B82FF', '#2DD4BF', '#F59E0B', '#A78BFA', '#F472B6']
 
 function lerCompacta(): boolean {
   if (typeof window === 'undefined') return false
@@ -18,6 +19,7 @@ function lerCompacta(): boolean {
 
 export function ColunaKanban({
   coluna,
+  indice,
   onRenomear,
   onExcluir,
   onCriarCartao,
@@ -25,6 +27,7 @@ export function ColunaKanban({
   onAlternarConcluido,
 }: {
   coluna: Coluna
+  indice: number
   onRenomear: (titulo: string) => Promise<void>
   onExcluir: () => Promise<void>
   onCriarCartao: (titulo: string) => Promise<void>
@@ -44,7 +47,8 @@ export function ColunaKanban({
   const estilo = {
     transform: CSS.Translate.toString(transform),
     transition,
-  }
+    '--etapa-cor': CORES_ETAPA[indice % CORES_ETAPA.length],
+  } as CSSProperties
 
   useEffect(() => {
     if (editando) {
@@ -73,6 +77,9 @@ export function ColunaKanban({
   }
 
   const idsCartoes = coluna.cartoes.map((c) => `cartao-${c.id}`)
+  const totalCartoes = coluna.cartoes.length
+  const concluidos = coluna.cartoes.filter((cartao) => cartao.concluido).length
+  const progresso = totalCartoes > 0 ? Math.round((concluidos / totalCartoes) * 100) : 0
 
   return (
     <div
@@ -82,6 +89,9 @@ export function ColunaKanban({
       onClick={() => menuAberto && setMenuAberto(false)}
     >
       <div className="kanban-coluna-titulo">
+        <span className="kanban-coluna-indice" aria-hidden>
+          {String(indice + 1).padStart(2, '0')}
+        </span>
         {editando ? (
           <input
             ref={inputRef}
@@ -121,7 +131,7 @@ export function ColunaKanban({
         <button
           type="button"
           className="kanban-coluna-menu"
-          title="Menu da lista"
+          title="Menu da etapa"
           onPointerDown={(e) => e.stopPropagation()}
           onClick={(e) => {
             e.stopPropagation()
@@ -134,7 +144,7 @@ export function ColunaKanban({
         {menuAberto && (
           <div className="kanban-popover" style={{ top: 40, right: 8 }} onClick={(e) => e.stopPropagation()}>
             <div className="kanban-popover-titulo">
-              Lista
+              Etapa
               <button type="button" className="kanban-btn-icon" onClick={() => setMenuAberto(false)}>
                 <X size={16} />
               </button>
@@ -148,7 +158,7 @@ export function ColunaKanban({
               }}
             >
               <Plus size={16} />
-              Adicionar cartão
+              Novo cartão
             </button>
             <button
               type="button"
@@ -167,10 +177,19 @@ export function ColunaKanban({
               }}
               style={{ color: '#F87168' }}
             >
-              Excluir lista
+              Excluir etapa
             </button>
           </div>
         )}
+      </div>
+
+      <div className="kanban-coluna-progresso" title={`${concluidos} de ${totalCartoes} cartões concluídos`}>
+        <span>
+          {concluidos}/{totalCartoes}
+        </span>
+        <span className="kanban-coluna-progresso-barra">
+          <span style={{ width: `${progresso}%` }} />
+        </span>
       </div>
 
       <SortableContext items={idsCartoes} strategy={verticalListSortingStrategy}>
@@ -197,8 +216,8 @@ export function ColunaKanban({
           />
         ) : (
           <button type="button" className="kanban-adicionar-cartao" onClick={() => setComposerAberto(true)}>
-            <span>Adicionar um cartão</span>
-            <SquareKanban size={16} className="kanban-adicionar-cartao-icone" />
+            <Plus size={16} className="kanban-adicionar-cartao-icone" />
+            <span>Novo cartão</span>
           </button>
         )}
       </div>

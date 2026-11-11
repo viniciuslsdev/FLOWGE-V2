@@ -1,6 +1,6 @@
-/** Cartão do quadro — arrastável via @dnd-kit (Trello-style: arrasta de qualquer ponto). */
+/** Cartão do fluxo — arrastável via @dnd-kit a partir de qualquer ponto. */
 
-import { AlignLeft, MessageSquare, Paperclip, CheckSquare, Clock, Pencil, Check } from 'lucide-react'
+import { AlignLeft, MessageSquare, Paperclip, CheckSquare, Clock, ArrowUpRight, Check } from 'lucide-react'
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import type { Cartao } from '~/types/quadros'
@@ -61,7 +61,7 @@ export function CartaoKanban({
     <div
       ref={setNodeRef}
       style={estilo}
-      className={`kanban-cartao${isDragging ? ' arrastando' : ''}${cartao.concluido ? ' concluido' : ''}`}
+      className={`kanban-cartao${isDragging ? ' arrastando' : ''}${statusData !== 'normal' ? ` ${statusData}` : ''}`}
       onClick={() => {
         if (!isDragging) onAbrir?.()
       }}
@@ -152,14 +152,14 @@ export function CartaoKanban({
       <button
         type="button"
         className="kanban-cartao-lapis"
-        title="Editar cartão"
+        title="Abrir cartão"
         onPointerDown={(e) => e.stopPropagation()}
         onClick={(e) => {
           e.stopPropagation()
           onAbrir?.()
         }}
       >
-        <Pencil size={14} />
+        <ArrowUpRight size={14} />
       </button>
     </div>
   )

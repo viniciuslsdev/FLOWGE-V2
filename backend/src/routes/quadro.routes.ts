@@ -2,10 +2,14 @@ import { Router } from 'express'
 import multer from 'multer'
 import { quadroController } from '../controllers/quadro.controller'
 import { autenticar } from '../middlewares/autenticacao.middleware'
+import { limitadorUpload } from '../middlewares/seguranca.middleware'
 
 // Roteadores autenticados; os caminhos seguem o spec em /api/v1.
 
-const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 10 * 1024 * 1024 } })
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 10 * 1024 * 1024, files: 1, fields: 10, parts: 20, fieldSize: 64 * 1024 },
+})
 
 export const quadroRouter = Router()
 quadroRouter.use(autenticar)
@@ -48,7 +52,9 @@ cartaoRouter.delete('/:id/etiquetas/:etiquetaId', (req, res) => quadroController
 cartaoRouter.post('/:id/checklists', (req, res) => quadroController.criarChecklist(req, res))
 
 cartaoRouter.post('/:id/anexos/blob', (req, res) => quadroController.criarAnexoBlob(req, res))
-cartaoRouter.post('/:id/anexos', upload.single('arquivo'), (req, res) => quadroController.criarAnexo(req, res))
+cartaoRouter.post('/:id/anexos', limitadorUpload, upload.single('arquivo'), (req, res) =>
+  quadroController.criarAnexo(req, res),
+)
 cartaoRouter.get('/:id/comentarios', (req, res) => quadroController.listarComentarios(req, res))
 cartaoRouter.post('/:id/comentarios', (req, res) => quadroController.criarComentario(req, res))
 

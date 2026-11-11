@@ -40,8 +40,22 @@ export class UsuarioRepository {
     return prisma.usuario.findUnique({ where: { id } })
   }
 
-  async atualizarPerfil(id: string, dados: { nome?: string; profissao?: string; preferencias?: any }): Promise<Usuario> {
+  async atualizarPerfil(id: string, dados: { nome?: string; profissao?: string; preferencias?: any; senha_hash?: string }): Promise<Usuario> {
     return prisma.usuario.update({ where: { id }, data: dados })
+  }
+
+  async registrarFalhaLogin(id: string, tentativas: number, bloqueadoAte: Date | null): Promise<void> {
+    await prisma.usuario.update({
+      where: { id },
+      data: { tentativas_login: tentativas, bloqueado_ate: bloqueadoAte },
+    })
+  }
+
+  async limparFalhasLogin(id: string): Promise<void> {
+    await prisma.usuario.update({
+      where: { id },
+      data: { tentativas_login: 0, bloqueado_ate: null },
+    })
   }
 }
 

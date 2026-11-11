@@ -81,6 +81,9 @@ model Usuario {
   plano        Plano    @default(FREE)
   ativo        Boolean  @default(true)
   preferencias Json?
+  tentativas_login Int       @default(0)
+  bloqueado_ate    DateTime?
+  token_version    Int       @default(0)
   criado_em    DateTime @default(now())
   atualizado_em DateTime @updatedAt
 

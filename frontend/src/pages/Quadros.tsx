@@ -1,7 +1,7 @@
 /** Página de lista de quadros: grade de cards + criação. */
 
 import { useEffect, useState, useCallback } from 'react'
-import { Plus, X, Star, SquareKanban } from 'lucide-react'
+import { Plus, X, Star, Workflow } from 'lucide-react'
 import { quadrosApi } from '../services/quadros'
 import type { QuadroListagem } from '../types/quadros'
 
@@ -118,9 +118,9 @@ export function QuadrosPage({ obraId }: { obraId?: string }) {
           <h1 className="kanban-lista-titulo">Quadros</h1>
           <p className="kanban-lista-subtitulo">
             {quadros.length === 0
-              ? 'Organize o trabalho em listas e cartões.'
+              ? 'Organize as etapas e os cartões de cada frente de trabalho.'
               : `${quadros.length} ${quadros.length === 1 ? 'quadro' : 'quadros'} · ${totalListas} ${
-                  totalListas === 1 ? 'lista' : 'listas'
+                  totalListas === 1 ? 'etapa' : 'etapas'
                 } · ${totalCartoes} ${totalCartoes === 1 ? 'cartão' : 'cartões'}`}
           </p>
         </div>
@@ -174,7 +174,7 @@ export function QuadrosPage({ obraId }: { obraId?: string }) {
         </div>
       ) : quadros.length === 0 ? (
         <div className="kanban-lista-vazio">
-          <SquareKanban size={32} />
+          <Workflow size={32} />
           <p>Nenhum quadro ainda. Crie o primeiro para começar a organizar o trabalho.</p>
           <button type="button" className="kanban-btn" onClick={() => setCriando(true)}>
             <Plus size={16} />
@@ -193,7 +193,7 @@ export function QuadrosPage({ obraId }: { obraId?: string }) {
                 key={q.id}
                 href={pendente ? undefined : `/quadros/${q.id}`}
                 className="kanban-card-quadro"
-                aria-label={pendente ? `Criando quadro ${q.nome}` : `Abrir quadro ${q.nome}`}
+                aria-label={pendente ? `Criando quadro ${q.nome}` : `Abrir fluxo ${q.nome}`}
                 aria-disabled={pendente}
                 onClick={pendente ? (e) => e.preventDefault() : undefined}
                 style={pendente ? { opacity: 0.7, pointerEvents: 'none' } : undefined}
@@ -201,7 +201,7 @@ export function QuadrosPage({ obraId }: { obraId?: string }) {
                 <span className="kanban-card-quadro-faixa" style={{ background: cor }} />
                 <div className="kanban-card-quadro-topo">
                   <span className="kanban-card-quadro-icone" style={{ background: cor }}>
-                    <SquareKanban size={19} />
+                    <Workflow size={19} />
                   </span>
                   {q.favorito && (
                     <span className="kanban-card-quadro-favorito" title="Favorito">
@@ -212,7 +212,7 @@ export function QuadrosPage({ obraId }: { obraId?: string }) {
                 <h2 className="kanban-card-quadro-nome">{q.nome}</h2>
                 <div className="kanban-card-quadro-meta">
                   <span>
-                    {listas} {listas === 1 ? 'lista' : 'listas'}
+                    {listas} {listas === 1 ? 'etapa' : 'etapas'}
                   </span>
                   <span aria-hidden>·</span>
                   <span>

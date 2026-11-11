@@ -1,4 +1,4 @@
-/** Página do quadro (estilo Trello): cabeçalho + colunas + cartões com drag-and-drop. */
+/** Página do fluxo: cabeçalho, etapas e cartões com drag-and-drop. */
 
 import { useEffect, useState, useCallback, useRef } from 'react'
 import { Link, useNavigate, useParams, Outlet } from '@tanstack/react-router'
@@ -140,7 +140,7 @@ export function QuadroDetalhePage() {
       setQuadro((q) => (q ? { ...q, colunas: [...q.colunas, { ...coluna, cartoes: [] }] } : q))
       setErroAcao('')
     } catch (err) {
-      tratarErro(err, 'Erro ao criar a lista.')
+      tratarErro(err, 'Erro ao criar a etapa.')
     }
   }
 
@@ -151,17 +151,17 @@ export function QuadroDetalhePage() {
         q ? { ...q, colunas: q.colunas.map((c) => (c.id === colunaId ? { ...c, titulo: coluna.titulo } : c)) } : q,
       )
     } catch (err) {
-      tratarErro(err, 'Erro ao renomear a lista.')
+      tratarErro(err, 'Erro ao renomear a etapa.')
     }
   }
 
   const excluirColuna = async (colunaId: string) => {
-    if (!window.confirm('Tem certeza que deseja excluir esta lista?')) return
+    if (!window.confirm('Tem certeza que deseja excluir esta etapa?')) return
     try {
       await quadrosApi.excluirColuna(colunaId)
       setQuadro((q) => (q ? { ...q, colunas: q.colunas.filter((c) => c.id !== colunaId) } : q))
     } catch (err) {
-      tratarErro(err, 'Erro ao excluir a lista.')
+      tratarErro(err, 'Erro ao excluir a etapa.')
     }
   }
 
@@ -257,7 +257,7 @@ export function QuadroDetalhePage() {
 
       quadrosApi.moverColuna(colunaId, { colunaAnteriorId: anterior, colunaSeguinteId: seguinte }).catch(() => {
         setQuadro(snapshot)
-        setErroAcao('Erro ao mover a lista.')
+        setErroAcao('Erro ao mover a etapa.')
       })
       return
     }
@@ -412,8 +412,7 @@ export function QuadroDetalhePage() {
           <Link
             to="/obras/$obraId/quadros"
             params={{ obraId: quadro.obra_id }}
-            className="flex items-center gap-1 text-xs no-underline"
-            style={{ color: '#9FADBC' }}
+            className="kanban-voltar flex items-center gap-1 text-xs no-underline"
           >
             <ArrowLeft size={14} /> Voltar aos quadros da obra
           </Link>
@@ -468,10 +467,11 @@ export function QuadroDetalhePage() {
           strategy={horizontalListSortingStrategy}
         >
           <div className="kanban-area-colunas">
-            {(comFiltro ? colunasFiltradas : quadro.colunas).map((coluna) => (
+            {(comFiltro ? colunasFiltradas : quadro.colunas).map((coluna, indice) => (
               <ColunaKanban
                 key={coluna.id}
                 coluna={coluna}
+                indice={indice}
                 onRenomear={(titulo) => renomearColuna(coluna.id, titulo)}
                 onExcluir={() => excluirColuna(coluna.id)}
                 onCriarCartao={(titulo) => criarCartao(coluna.id, titulo)}
@@ -485,7 +485,7 @@ export function QuadroDetalhePage() {
 
         <DragOverlay dropAnimation={null}>
           {colunaArrastada ? (
-            <div className="kanban-coluna kanban-drag-overlay" style={{ width: 272 }}>
+            <div className="kanban-coluna kanban-drag-overlay" style={{ width: 300 }}>
               <div className="kanban-coluna-titulo">
                 <span className="kanban-coluna-titulo-texto">{colunaArrastada.titulo}</span>
               </div>
@@ -510,7 +510,7 @@ export function QuadroDetalhePage() {
               </div>
             </div>
           ) : cartaoArrastado ? (
-            <div className="kanban-cartao kanban-drag-overlay" style={{ width: 248 }}>
+            <div className="kanban-cartao kanban-drag-overlay" style={{ width: 268 }}>
               {cartaoArrastado.etiquetas.length > 0 && (
                 <div className="kanban-cartao-etiquetas">
                   {cartaoArrastado.etiquetas.map((ce) => (

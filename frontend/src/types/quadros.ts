@@ -1,4 +1,4 @@
-/** Tipos do módulo de quadros (estilo Trello). */
+/** Tipos do módulo de fluxos de trabalho. */
 
 export type CorEtiqueta =
   | 'VERDE'
