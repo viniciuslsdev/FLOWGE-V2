@@ -18,9 +18,9 @@ interface Material {
   fornecedor: { id: string; nome: string } | null
 }
 
-export function MateriaisPage() {
+export function MateriaisPage({ obraId }: { obraId?: string }) {
   const [obras, setObras] = useState<Obra[]>([])
-  const [obraSel, setObraSel] = useState('')
+  const [obraSel, setObraSel] = useState(obraId ?? '')
   const [aba, setAba] = useState<'materiais' | 'fornecedores'>('materiais')
   const [materiais, setMateriais] = useState<Material[]>([])
   const [fornecedores, setFornecedores] = useState<Fornecedor[]>([])
@@ -31,7 +31,10 @@ export function MateriaisPage() {
   const [formMat, setFormMat] = useState({ nome: '', unidade: 'un', quantidade_estoque: '', quantidade_minima: '', preco_unitario: '', fornecedor_id: '' })
   const [formFor, setFormFor] = useState({ nome: '', tipo: '', contato: '', email: '', telefone: '', cnpj: '' })
 
-  useEffect(() => { api.get<{ obras: Obra[] }>('/obras').then((r) => setObras(r.obras)).catch(() => {}) }, [])
+  useEffect(() => {
+    if (obraId) return
+    api.get<{ obras: Obra[] }>('/obras').then((r) => setObras(r.obras)).catch(() => {})
+  }, [obraId])
 
   const carregar = useCallback(async () => {
     if (!obraSel) { setMateriais([]); setFornecedores([]); return }
@@ -103,10 +106,12 @@ export function MateriaisPage() {
         )}
       </div>
 
-      <select value={obraSel} onChange={(e) => setObraSel(e.target.value)} className="rounded-[8px] border border-[var(--cor-borda)] bg-[var(--cor-superficie)] px-3 py-2 text-sm outline-none focus:border-[var(--cor-primaria)]">
-        <option value="">Selecione uma obra</option>
-        {obras.map((o) => <option key={o.id} value={o.id}>{o.nome}</option>)}
-      </select>
+      {!obraId && (
+        <select value={obraSel} onChange={(e) => setObraSel(e.target.value)} className="rounded-[8px] border border-[var(--cor-borda)] bg-[var(--cor-superficie)] px-3 py-2 text-sm outline-none focus:border-[var(--cor-primaria)]">
+          <option value="">Selecione uma obra</option>
+          {obras.map((o) => <option key={o.id} value={o.id}>{o.nome}</option>)}
+        </select>
+      )}
 
       <div className="flex gap-2">
         <button onClick={() => setAba('materiais')} className={`rounded-[8px] border px-3 py-1.5 text-xs font-medium ${aba === 'materiais' ? 'border-[var(--cor-primaria)] bg-[var(--cor-primaria-suave)] text-[var(--cor-primaria)]' : 'border-[var(--cor-borda)] bg-[var(--cor-superficie)] text-[var(--cor-texto-suave)]'}`}>Materiais</button>

@@ -126,6 +126,7 @@ model Obra {
   fornecedores Fornecedor[]
   documentos Documento[]
   compromissos Compromisso[]
+  quadros     Quadro[]
 
   @@index([dono_id])
   @@map("obras")
@@ -368,15 +369,18 @@ model Quadro {
   fundo         String   @default("azul-1")
   favorito      Boolean  @default(false)
   dono_id       String   @db.Uuid
+  obra_id       String?  @db.Uuid
   criado_em     DateTime @default(now())
   atualizado_em DateTime @updatedAt
 
   dono    Usuario        @relation(fields: [dono_id], references: [id], onDelete: Cascade)
+  obra    Obra?          @relation(fields: [obra_id], references: [id], onDelete: Cascade)
   membros QuadroMembro[]
   colunas Coluna[]
   etiquetas Etiqueta[]
 
   @@index([dono_id])
+  @@index([obra_id])
   @@map("quadros")
 }
 

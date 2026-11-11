@@ -1,6 +1,7 @@
-import { createFileRoute } from '@tanstack/react-router'
-import { TarefasPage } from '~/pages/tarefas'
+import { createFileRoute, redirect } from '@tanstack/react-router'
 
 export const Route = createFileRoute('/_app/tarefas')({
-  component: TarefasPage,
+  beforeLoad: () => {
+    throw redirect({ to: '/obras' })
+  },
 })

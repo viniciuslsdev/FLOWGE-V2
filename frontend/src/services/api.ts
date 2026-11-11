@@ -115,6 +115,7 @@ async function requisitar<T>(caminho: string, opcoes: OpcoesRequisicao = {}): Pr
 
     if (resposta.status === 401 && typeof window !== 'undefined') {
       limparToken()
+      window.dispatchEvent(new Event('flowge:sessao-expirada'))
     }
 
     throw erroApi

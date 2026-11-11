@@ -1,6 +1,7 @@
 /** Página de Dashboard com indicadores e feed de atividades. */
 
 import { useEffect, useState, useCallback } from 'react'
+import { useNavigate, useSearch } from '@tanstack/react-router'
 
 import { api } from '../services/api'
 import { quadrosApi } from '../services/quadros'
@@ -8,6 +9,8 @@ import { useAuth } from '../contexts/auth'
 import { tempoRelativo } from '../lib/format'
 import { Building2, ListTodo, AlertTriangle, Wallet, ArrowRight, SquareKanban, Star } from 'lucide-react'
 import { obterCorQuadro } from './Quadros'
+import { CalendarioPage } from './calendario'
+import { RelatoriosPage } from './relatorios'
 import type { QuadroListagem } from '../types/quadros'
 
 interface ObraResumo {
@@ -69,7 +72,15 @@ interface DashboardData {
   atividades: Atividade[]
 }
 
+const ABAS_DASHBOARD = [
+  { id: 'geral', rotulo: 'Visão geral' },
+  { id: 'calendario', rotulo: 'Calendário' },
+  { id: 'relatorios', rotulo: 'Relatórios' },
+] as const
+
 export function DashboardPage() {
+  const { aba = 'geral' } = useSearch({ from: '/_app/dashboard' })
+  const navigate = useNavigate()
   const [mostrarOnboarding, setMostrarOnboarding] = useState(() => (typeof window !== 'undefined' && localStorage.getItem('flowge.onboarding') !== 'concluido'))
   const { usuario } = useAuth()
   const [dados, setDados] = useState<DashboardData | null>(null)
@@ -124,6 +135,29 @@ export function DashboardPage() {
         </p>
       </div>
 
+      <div className="flex w-fit gap-1 rounded-[10px] border border-[var(--cor-borda)] bg-[var(--cor-superficie)] p-1">
+        {ABAS_DASHBOARD.map((item) => (
+          <button
+            key={item.id}
+            onClick={() => navigate({ to: '/dashboard', search: { aba: item.id } })}
+            className={`rounded-[7px] px-3 py-1.5 text-sm font-medium transition-colors ${
+              aba === item.id
+                ? 'bg-[var(--cor-primaria)] text-white'
+                : 'text-[var(--cor-texto-suave)] hover:bg-[var(--cor-fundo)]'
+            }`}
+          >
+            {item.rotulo}
+          </button>
+        ))}
+      </div>
+
+      {aba === 'calendario' ? (
+        <CalendarioPage embutido />
+      ) : aba === 'relatorios' ? (
+        <RelatoriosPage embutido />
+      ) : (
+        <>
+
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <CardResumo
           icone={<Building2 className="h-5 w-5" />}
@@ -159,7 +193,7 @@ export function DashboardPage() {
               Seus quadros
             </h2>
             <a
-              href="/quadros"
+              href="/obras"
               className="flex items-center gap-1 text-xs font-medium text-[var(--cor-primaria)] no-underline hover:underline"
             >
               Ver todos
@@ -245,7 +279,7 @@ export function DashboardPage() {
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <Secao titulo="Tarefas próximas" link="/tarefas" linkTexto="Ver todas">
+        <Secao titulo="Tarefas próximas" link="/obras" linkTexto="Ver todas">
           {dados?.proximasTarefas?.length ? (
             <ul className="divide-y divide-[var(--cor-borda)]">
               {dados.proximasTarefas.map((tarefa) => (
@@ -290,6 +324,8 @@ export function DashboardPage() {
           </div>
         </Secao>
       </div>
+        </>
+      )}
     </div>
 
       {mostrarOnboarding && (

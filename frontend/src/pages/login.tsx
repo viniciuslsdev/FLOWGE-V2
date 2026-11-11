@@ -2,13 +2,15 @@
 
 import { useEffect, useState, type FormEvent } from 'react'
 import { useNavigate } from '@tanstack/react-router'
-import { useAuth } from '../contexts/auth'
+import { estaAutenticado, useAuth } from '../contexts/auth'
 
 export function LoginPage() {
   const { login, usuario } = useAuth()
   const navigate = useNavigate()
 
-  useEffect(() => { if (usuario) navigate({ to: '/dashboard' }) }, [usuario, navigate])
+  useEffect(() => {
+    if (usuario && estaAutenticado()) navigate({ to: '/dashboard' })
+  }, [usuario, navigate])
   const [email, setEmail] = useState('')
   const [senha, setSenha] = useState('')
   const [erro, setErro] = useState('')

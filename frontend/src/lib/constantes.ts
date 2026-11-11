@@ -7,6 +7,12 @@ export const ROTULOS_STATUS_OBRA: Record<string, string> = {
   PAUSADA: 'Pausada',
 }
 
+export const ROTULOS_STATUS_ETAPA: Record<string, string> = {
+  PENDENTE: 'Pendente',
+  EM_ANDAMENTO: 'Em andamento',
+  CONCLUIDA: 'Concluída',
+}
+
 export const ROTULOS_STATUS_TAREFA: Record<string, string> = {
   A_FAZER: 'A fazer',
   EM_ANDAMENTO: 'Em andamento',
@@ -43,6 +49,12 @@ export const COR_STATUS_OBRA: Record<string, string> = {
   EM_ANDAMENTO: 'bg-amber-100 text-amber-800',
   CONCLUIDA: 'bg-emerald-100 text-emerald-800',
   PAUSADA: 'bg-gray-100 text-gray-700',
+}
+
+export const COR_STATUS_ETAPA: Record<string, string> = {
+  PENDENTE: 'bg-gray-100 text-gray-700',
+  EM_ANDAMENTO: 'bg-blue-100 text-blue-800',
+  CONCLUIDA: 'bg-emerald-100 text-emerald-800',
 }
 
 export const COR_STATUS_TAREFA: Record<string, string> = {

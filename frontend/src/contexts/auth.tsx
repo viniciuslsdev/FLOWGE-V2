@@ -1,6 +1,6 @@
 /** Contexto de autenticação: sessão, token e ações de login/logout. */
 
-import { createContext, useContext, useState, useCallback, type ReactNode } from 'react'
+import { createContext, useContext, useState, useCallback, useEffect, type ReactNode } from 'react'
 import { api, definirToken, limparToken, obterToken } from '../services/api'
 
 export interface Usuario {
@@ -26,8 +26,29 @@ const AuthContext = createContext<AuthContextValue | null>(null)
 
 const CHAVE_USUARIO = 'flowge_usuario'
 
+function tokenExpirado(token: string): boolean {
+  try {
+    const payload = token.split('.')[1]
+    if (!payload) return true
+    const json = JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/'))) as { exp?: number }
+    return typeof json.exp === 'number' && json.exp * 1000 <= Date.now()
+  } catch {
+    return true
+  }
+}
+
+function limparSessaoLocal(): void {
+  limparToken()
+  if (typeof window !== 'undefined') window.localStorage.removeItem(CHAVE_USUARIO)
+}
+
 function lerUsuarioSalvo(): Usuario | null {
   if (typeof window === 'undefined') return null
+  const token = obterToken()
+  if (!token || tokenExpirado(token)) {
+    limparSessaoLocal()
+    return null
+  }
   const salvo = window.localStorage.getItem(CHAVE_USUARIO)
   if (!salvo) return null
   try {
@@ -40,6 +61,15 @@ function lerUsuarioSalvo(): Usuario | null {
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [usuario, setUsuario] = useState<Usuario | null>(() => lerUsuarioSalvo())
   const [carregando] = useState(false)
+
+  useEffect(() => {
+    const aoExpirar = () => {
+      setUsuario(null)
+      window.localStorage.removeItem(CHAVE_USUARIO)
+    }
+    window.addEventListener('flowge:sessao-expirada', aoExpirar)
+    return () => window.removeEventListener('flowge:sessao-expirada', aoExpirar)
+  }, [])
 
   const salvarSessao = useCallback((u: Usuario, t: string) => {
     setUsuario(u)
@@ -95,5 +125,12 @@ export function useAuth(): AuthContextValue {
 }
 
 export function estaAutenticado(): boolean {
-  return obterToken() !== null
+  if (typeof window === 'undefined') return false
+  const token = obterToken()
+  if (!token) return false
+  if (tokenExpirado(token)) {
+    limparSessaoLocal()
+    return false
+  }
+  return true
 }

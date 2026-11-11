@@ -39,9 +39,9 @@ interface OcorrenciaComAnexos {
   }>
 }
 
-export function DocumentosPage() {
+export function DocumentosPage({ obraId }: { obraId?: string }) {
   const [obras, setObras] = useState<Obra[]>([])
-  const [obraSel, setObraSel] = useState('')
+  const [obraSel, setObraSel] = useState(obraId ?? '')
   const [ocorrencias, setOcorrencias] = useState<OcorrenciaComAnexos[]>([])
   const [documentos, setDocumentos] = useState<Documento[]>([])
   const [capacidades, setCapacidades] = useState<CapacidadesArquivos | null>(null)
@@ -52,14 +52,16 @@ export function DocumentosPage() {
   const [baixando, setBaixando] = useState('')
 
   useEffect(() => {
-    api.get<{ obras: Obra[] }>('/obras')
-      .then((r) => {
-        setObras(r.obras)
-        setObraSel((atual) => atual || r.obras[0]?.id || '')
-      })
-      .catch(() => {})
+    if (!obraId) {
+      api.get<{ obras: Obra[] }>('/obras')
+        .then((r) => {
+          setObras(r.obras)
+          setObraSel((atual) => atual || r.obras[0]?.id || '')
+        })
+        .catch(() => {})
+    }
     obterCapacidadesArquivos().then(setCapacidades).catch(() => {})
-  }, [])
+  }, [obraId])
 
   const carregar = useCallback(async () => {
     if (!obraSel) {
@@ -181,14 +183,16 @@ export function DocumentosPage() {
         <p className="text-sm text-[var(--cor-texto-suave)]">Arquivos das obras e anexos de ocorrências</p>
       </div>
 
-      <select
-        value={obraSel}
-        onChange={(e) => setObraSel(e.target.value)}
-        className="w-full rounded-[8px] border border-[var(--cor-borda)] bg-[var(--cor-superficie)] px-3 py-2 text-sm outline-none focus:border-[var(--cor-primaria)] sm:w-auto sm:min-w-[260px]"
-      >
-        <option value="">Selecione uma obra</option>
-        {obras.map((o) => <option key={o.id} value={o.id}>{o.nome}</option>)}
-      </select>
+      {!obraId && (
+        <select
+          value={obraSel}
+          onChange={(e) => setObraSel(e.target.value)}
+          className="w-full rounded-[8px] border border-[var(--cor-borda)] bg-[var(--cor-superficie)] px-3 py-2 text-sm outline-none focus:border-[var(--cor-primaria)] sm:w-auto sm:min-w-[260px]"
+        >
+          <option value="">Selecione uma obra</option>
+          {obras.map((o) => <option key={o.id} value={o.id}>{o.nome}</option>)}
+        </select>
+      )}
 
       {erro && <div className="rounded-[8px] border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{erro}</div>}
 

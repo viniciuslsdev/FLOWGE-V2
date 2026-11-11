@@ -24,6 +24,7 @@ export interface Quadro {
   fundo: string
   favorito: boolean
   dono_id: string
+  obra_id: string | null
   criado_em: string
   atualizado_em: string
 }

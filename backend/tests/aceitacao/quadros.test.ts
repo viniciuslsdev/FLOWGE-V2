@@ -30,7 +30,25 @@ async function limpar() {
   await prisma.coluna.deleteMany()
   await prisma.quadroMembro.deleteMany()
   await prisma.quadro.deleteMany()
+  await prisma.obraMembro.deleteMany()
+  await prisma.obra.deleteMany()
   await prisma.usuario.deleteMany()
+}
+
+async function criarObra(donoId: string, nome: string) {
+  return prisma.obra.create({
+    data: {
+      nome,
+      cliente: 'Cliente Teste',
+      endereco: 'Rua Teste, 123',
+      cidade: 'São Paulo',
+      uf: 'SP',
+      data_inicio: new Date('2026-01-01'),
+      prazo_final: new Date('2026-12-31'),
+      orcamento: 100000,
+      dono_id: donoId,
+    },
+  })
 }
 
 async function login(email: string): Promise<string> {
@@ -46,6 +64,8 @@ describe('Aceitação: quadros estilo Trello', () => {
   let emailOutro: string
   let emailAdmin: string
   let quadroId: string
+  let obraId: string
+  let outraObraId: string
   let colunaAId: string
   let colunaBId: string
 
@@ -55,9 +75,11 @@ describe('Aceitação: quadros estilo Trello', () => {
     emailDono = `dono.${sufixo}@exemplo.com.br`
     emailOutro = `outro.${sufixo}@exemplo.com.br`
     emailAdmin = `admin.${sufixo}@exemplo.com.br`
-    await criarUsuario(emailDono)
-    await criarUsuario(emailOutro)
+    const dono = await criarUsuario(emailDono)
+    const outro = await criarUsuario(emailOutro)
     await criarUsuario(emailAdmin, 'ADMIN')
+    obraId = (await criarObra(dono.id, 'Obra Aceitação')).id
+    outraObraId = (await criarObra(outro.id, 'Obra do Outro')).id
     tokenDono = await login(emailDono)
     tokenOutro = await login(emailOutro)
     tokenAdmin = await login(emailAdmin)
@@ -72,10 +94,11 @@ describe('Aceitação: quadros estilo Trello', () => {
     const r = await request(app)
       .post('/api/v1/quadros')
       .set('Authorization', `Bearer ${tokenDono}`)
-      .send({ nome: 'Quadro Aceitação' })
+      .send({ nome: 'Quadro Aceitação', obra_id: obraId })
     expect(r.status).toBe(201)
     quadroId = r.body.quadro.id
     expect(r.body.quadro.nome).toBe('Quadro Aceitação')
+    expect(r.body.quadro.obra_id).toBe(obraId)
   })
 
   it('GET /quadros/:id devolve colunas padrão A fazer, Em andamento, Concluído', async () => {
@@ -91,6 +114,28 @@ describe('Aceitação: quadros estilo Trello', () => {
     const r = await request(app).get('/api/v1/quadros').set('Authorization', `Bearer ${tokenDono}`)
     expect(r.status).toBe(200)
     expect(r.body.quadros.some((q: { id: string }) => q.id === quadroId)).toBe(true)
+  })
+
+  it('filtra a listagem pela obra', async () => {
+    const daObra = await request(app)
+      .get(`/api/v1/quadros?obraId=${obraId}`)
+      .set('Authorization', `Bearer ${tokenDono}`)
+    expect(daObra.status).toBe(200)
+    expect(daObra.body.quadros.map((q: { id: string }) => q.id)).toEqual([quadroId])
+
+    const deOutra = await request(app)
+      .get(`/api/v1/quadros?obraId=${outraObraId}`)
+      .set('Authorization', `Bearer ${tokenDono}`)
+    expect(deOutra.status).toBe(200)
+    expect(deOutra.body.quadros).toHaveLength(0)
+  })
+
+  it('não cria quadro em obra sem acesso (404)', async () => {
+    const r = await request(app)
+      .post('/api/v1/quadros')
+      .set('Authorization', `Bearer ${tokenOutro}`)
+      .send({ nome: 'Quadro Indevido', obra_id: obraId })
+    expect(r.status).toBe(404)
   })
 
   it('renomeia o quadro (PUT)', async () => {

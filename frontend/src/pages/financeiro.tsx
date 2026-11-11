@@ -16,9 +16,9 @@ interface Lancamento {
   data: string
 }
 
-export function FinanceiroPage() {
+export function FinanceiroPage({ obraId }: { obraId?: string }) {
   const [obras, setObras] = useState<Obra[]>([])
-  const [obraSel, setObraSel] = useState('')
+  const [obraSel, setObraSel] = useState(obraId ?? '')
   const [lancamentos, setLancamentos] = useState<Lancamento[]>([])
   const [carregando, setCarregando] = useState(false)
   const [erro, setErro] = useState('')
@@ -27,7 +27,10 @@ export function FinanceiroPage() {
   const [erroForm, setErroForm] = useState('')
   const [form, setForm] = useState({ tipo: 'DESPESA', categoria: 'MATERIAL', descricao: '', valor: '', data: '' })
 
-  useEffect(() => { api.get<{ obras: Obra[] }>('/obras').then((r) => setObras(r.obras)).catch(() => {}) }, [])
+  useEffect(() => {
+    if (obraId) return
+    api.get<{ obras: Obra[] }>('/obras').then((r) => setObras(r.obras)).catch(() => {})
+  }, [obraId])
 
   const carregar = useCallback(async () => {
     if (!obraSel) { setLancamentos([]); return }
@@ -96,10 +99,12 @@ export function FinanceiroPage() {
         )}
       </div>
 
-      <select value={obraSel} onChange={(e) => setObraSel(e.target.value)} className="rounded-[8px] border border-[var(--cor-borda)] bg-[var(--cor-superficie)] px-3 py-2 text-sm outline-none focus:border-[var(--cor-primaria)]">
-        <option value="">Selecione uma obra</option>
-        {obras.map((o) => <option key={o.id} value={o.id}>{o.nome}</option>)}
-      </select>
+      {!obraId && (
+        <select value={obraSel} onChange={(e) => setObraSel(e.target.value)} className="rounded-[8px] border border-[var(--cor-borda)] bg-[var(--cor-superficie)] px-3 py-2 text-sm outline-none focus:border-[var(--cor-primaria)]">
+          <option value="">Selecione uma obra</option>
+          {obras.map((o) => <option key={o.id} value={o.id}>{o.nome}</option>)}
+        </select>
+      )}
 
       {obraSel && (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
