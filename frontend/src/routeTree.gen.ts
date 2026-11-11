@@ -25,9 +25,18 @@ import { Route as AppObrasRouteImport } from './routes/_app/obras'
 import { Route as AppOcorrenciasRouteImport } from './routes/_app/ocorrencias'
 import { Route as AppRelatoriosRouteImport } from './routes/_app/relatorios'
 import { Route as AppTarefasRouteImport } from './routes/_app/tarefas'
+import { Route as AppObrasIndexRouteImport } from './routes/_app/obras/index'
 import { Route as AppObrasObraIdRouteImport } from './routes/_app/obras/$obraId'
 import { Route as AppQuadrosIndexRouteImport } from './routes/_app/quadros/index'
 import { Route as AppQuadrosQuadroIdRouteImport } from './routes/_app/quadros/$quadroId'
+import { Route as AppObrasObraIdIndexRouteImport } from './routes/_app/obras/$obraId/index'
+import { Route as AppObrasObraIdDocumentosRouteImport } from './routes/_app/obras/$obraId/documentos'
+import { Route as AppObrasObraIdEquipeRouteImport } from './routes/_app/obras/$obraId/equipe'
+import { Route as AppObrasObraIdFinanceiroRouteImport } from './routes/_app/obras/$obraId/financeiro'
+import { Route as AppObrasObraIdMateriaisRouteImport } from './routes/_app/obras/$obraId/materiais'
+import { Route as AppObrasObraIdOcorrenciasRouteImport } from './routes/_app/obras/$obraId/ocorrencias'
+import { Route as AppObrasObraIdQuadrosRouteImport } from './routes/_app/obras/$obraId/quadros'
+import { Route as AppObrasObraIdTarefasRouteImport } from './routes/_app/obras/$obraId/tarefas'
 import { Route as AppQuadrosQuadroIdIndexRouteImport } from './routes/_app/quadros/$quadroId/index'
 import { Route as AppQuadrosQuadroIdCartoesCartaoIdRouteImport } from './routes/_app/quadros/$quadroId/cartoes/$cartaoId'
 
@@ -110,6 +119,11 @@ const AppTarefasRoute = AppTarefasRouteImport.update({
   path: '/tarefas',
   getParentRoute: () => AppRoute,
 } as any)
+const AppObrasIndexRoute = AppObrasIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppObrasRoute,
+} as any)
 const AppObrasObraIdRoute = AppObrasObraIdRouteImport.update({
   id: '/$obraId',
   path: '/$obraId',
@@ -124,6 +138,49 @@ const AppQuadrosQuadroIdRoute = AppQuadrosQuadroIdRouteImport.update({
   id: '/quadros/$quadroId',
   path: '/quadros/$quadroId',
   getParentRoute: () => AppRoute,
+} as any)
+const AppObrasObraIdIndexRoute = AppObrasObraIdIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppObrasObraIdRoute,
+} as any)
+const AppObrasObraIdDocumentosRoute =
+  AppObrasObraIdDocumentosRouteImport.update({
+    id: '/documentos',
+    path: '/documentos',
+    getParentRoute: () => AppObrasObraIdRoute,
+  } as any)
+const AppObrasObraIdEquipeRoute = AppObrasObraIdEquipeRouteImport.update({
+  id: '/equipe',
+  path: '/equipe',
+  getParentRoute: () => AppObrasObraIdRoute,
+} as any)
+const AppObrasObraIdFinanceiroRoute =
+  AppObrasObraIdFinanceiroRouteImport.update({
+    id: '/financeiro',
+    path: '/financeiro',
+    getParentRoute: () => AppObrasObraIdRoute,
+  } as any)
+const AppObrasObraIdMateriaisRoute = AppObrasObraIdMateriaisRouteImport.update({
+  id: '/materiais',
+  path: '/materiais',
+  getParentRoute: () => AppObrasObraIdRoute,
+} as any)
+const AppObrasObraIdOcorrenciasRoute =
+  AppObrasObraIdOcorrenciasRouteImport.update({
+    id: '/ocorrencias',
+    path: '/ocorrencias',
+    getParentRoute: () => AppObrasObraIdRoute,
+  } as any)
+const AppObrasObraIdQuadrosRoute = AppObrasObraIdQuadrosRouteImport.update({
+  id: '/quadros',
+  path: '/quadros',
+  getParentRoute: () => AppObrasObraIdRoute,
+} as any)
+const AppObrasObraIdTarefasRoute = AppObrasObraIdTarefasRouteImport.update({
+  id: '/tarefas',
+  path: '/tarefas',
+  getParentRoute: () => AppObrasObraIdRoute,
 } as any)
 const AppQuadrosQuadroIdIndexRoute = AppQuadrosQuadroIdIndexRouteImport.update({
   id: '/',
@@ -153,9 +210,18 @@ export interface FileRoutesByFullPath {
   '/ocorrencias': typeof AppOcorrenciasRoute
   '/relatorios': typeof AppRelatoriosRoute
   '/tarefas': typeof AppTarefasRoute
-  '/obras/$obraId': typeof AppObrasObraIdRoute
+  '/obras/$obraId': typeof AppObrasObraIdRouteWithChildren
   '/quadros/$quadroId': typeof AppQuadrosQuadroIdRouteWithChildren
+  '/obras/': typeof AppObrasIndexRoute
   '/quadros/': typeof AppQuadrosIndexRoute
+  '/obras/$obraId/documentos': typeof AppObrasObraIdDocumentosRoute
+  '/obras/$obraId/equipe': typeof AppObrasObraIdEquipeRoute
+  '/obras/$obraId/financeiro': typeof AppObrasObraIdFinanceiroRoute
+  '/obras/$obraId/materiais': typeof AppObrasObraIdMateriaisRoute
+  '/obras/$obraId/ocorrencias': typeof AppObrasObraIdOcorrenciasRoute
+  '/obras/$obraId/quadros': typeof AppObrasObraIdQuadrosRoute
+  '/obras/$obraId/tarefas': typeof AppObrasObraIdTarefasRoute
+  '/obras/$obraId/': typeof AppObrasObraIdIndexRoute
   '/quadros/$quadroId/': typeof AppQuadrosQuadroIdIndexRoute
   '/quadros/$quadroId/cartoes/$cartaoId': typeof AppQuadrosQuadroIdCartoesCartaoIdRoute
 }
@@ -171,12 +237,19 @@ export interface FileRoutesByTo {
   '/equipes': typeof AppEquipesRoute
   '/financeiro': typeof AppFinanceiroRoute
   '/materiais': typeof AppMateriaisRoute
-  '/obras': typeof AppObrasRouteWithChildren
   '/ocorrencias': typeof AppOcorrenciasRoute
   '/relatorios': typeof AppRelatoriosRoute
   '/tarefas': typeof AppTarefasRoute
-  '/obras/$obraId': typeof AppObrasObraIdRoute
+  '/obras': typeof AppObrasIndexRoute
   '/quadros': typeof AppQuadrosIndexRoute
+  '/obras/$obraId/documentos': typeof AppObrasObraIdDocumentosRoute
+  '/obras/$obraId/equipe': typeof AppObrasObraIdEquipeRoute
+  '/obras/$obraId/financeiro': typeof AppObrasObraIdFinanceiroRoute
+  '/obras/$obraId/materiais': typeof AppObrasObraIdMateriaisRoute
+  '/obras/$obraId/ocorrencias': typeof AppObrasObraIdOcorrenciasRoute
+  '/obras/$obraId/quadros': typeof AppObrasObraIdQuadrosRoute
+  '/obras/$obraId/tarefas': typeof AppObrasObraIdTarefasRoute
+  '/obras/$obraId': typeof AppObrasObraIdIndexRoute
   '/quadros/$quadroId': typeof AppQuadrosQuadroIdIndexRoute
   '/quadros/$quadroId/cartoes/$cartaoId': typeof AppQuadrosQuadroIdCartoesCartaoIdRoute
 }
@@ -198,9 +271,18 @@ export interface FileRoutesById {
   '/_app/ocorrencias': typeof AppOcorrenciasRoute
   '/_app/relatorios': typeof AppRelatoriosRoute
   '/_app/tarefas': typeof AppTarefasRoute
-  '/_app/obras/$obraId': typeof AppObrasObraIdRoute
+  '/_app/obras/$obraId': typeof AppObrasObraIdRouteWithChildren
   '/_app/quadros/$quadroId': typeof AppQuadrosQuadroIdRouteWithChildren
+  '/_app/obras/': typeof AppObrasIndexRoute
   '/_app/quadros/': typeof AppQuadrosIndexRoute
+  '/_app/obras/$obraId/documentos': typeof AppObrasObraIdDocumentosRoute
+  '/_app/obras/$obraId/equipe': typeof AppObrasObraIdEquipeRoute
+  '/_app/obras/$obraId/financeiro': typeof AppObrasObraIdFinanceiroRoute
+  '/_app/obras/$obraId/materiais': typeof AppObrasObraIdMateriaisRoute
+  '/_app/obras/$obraId/ocorrencias': typeof AppObrasObraIdOcorrenciasRoute
+  '/_app/obras/$obraId/quadros': typeof AppObrasObraIdQuadrosRoute
+  '/_app/obras/$obraId/tarefas': typeof AppObrasObraIdTarefasRoute
+  '/_app/obras/$obraId/': typeof AppObrasObraIdIndexRoute
   '/_app/quadros/$quadroId/': typeof AppQuadrosQuadroIdIndexRoute
   '/_app/quadros/$quadroId/cartoes/$cartaoId': typeof AppQuadrosQuadroIdCartoesCartaoIdRoute
 }
@@ -224,7 +306,16 @@ export interface FileRouteTypes {
     | '/tarefas'
     | '/obras/$obraId'
     | '/quadros/$quadroId'
+    | '/obras/'
     | '/quadros/'
+    | '/obras/$obraId/documentos'
+    | '/obras/$obraId/equipe'
+    | '/obras/$obraId/financeiro'
+    | '/obras/$obraId/materiais'
+    | '/obras/$obraId/ocorrencias'
+    | '/obras/$obraId/quadros'
+    | '/obras/$obraId/tarefas'
+    | '/obras/$obraId/'
     | '/quadros/$quadroId/'
     | '/quadros/$quadroId/cartoes/$cartaoId'
   fileRoutesByTo: FileRoutesByTo
@@ -240,12 +331,19 @@ export interface FileRouteTypes {
     | '/equipes'
     | '/financeiro'
     | '/materiais'
-    | '/obras'
     | '/ocorrencias'
     | '/relatorios'
     | '/tarefas'
-    | '/obras/$obraId'
+    | '/obras'
     | '/quadros'
+    | '/obras/$obraId/documentos'
+    | '/obras/$obraId/equipe'
+    | '/obras/$obraId/financeiro'
+    | '/obras/$obraId/materiais'
+    | '/obras/$obraId/ocorrencias'
+    | '/obras/$obraId/quadros'
+    | '/obras/$obraId/tarefas'
+    | '/obras/$obraId'
     | '/quadros/$quadroId'
     | '/quadros/$quadroId/cartoes/$cartaoId'
   id:
@@ -268,7 +366,16 @@ export interface FileRouteTypes {
     | '/_app/tarefas'
     | '/_app/obras/$obraId'
     | '/_app/quadros/$quadroId'
+    | '/_app/obras/'
     | '/_app/quadros/'
+    | '/_app/obras/$obraId/documentos'
+    | '/_app/obras/$obraId/equipe'
+    | '/_app/obras/$obraId/financeiro'
+    | '/_app/obras/$obraId/materiais'
+    | '/_app/obras/$obraId/ocorrencias'
+    | '/_app/obras/$obraId/quadros'
+    | '/_app/obras/$obraId/tarefas'
+    | '/_app/obras/$obraId/'
     | '/_app/quadros/$quadroId/'
     | '/_app/quadros/$quadroId/cartoes/$cartaoId'
   fileRoutesById: FileRoutesById
@@ -394,6 +501,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppTarefasRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/obras/': {
+      id: '/_app/obras/'
+      path: '/'
+      fullPath: '/obras/'
+      preLoaderRoute: typeof AppObrasIndexRouteImport
+      parentRoute: typeof AppObrasRoute
+    }
     '/_app/obras/$obraId': {
       id: '/_app/obras/$obraId'
       path: '/$obraId'
@@ -415,6 +529,62 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppQuadrosQuadroIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/obras/$obraId/': {
+      id: '/_app/obras/$obraId/'
+      path: '/'
+      fullPath: '/obras/$obraId/'
+      preLoaderRoute: typeof AppObrasObraIdIndexRouteImport
+      parentRoute: typeof AppObrasObraIdRoute
+    }
+    '/_app/obras/$obraId/documentos': {
+      id: '/_app/obras/$obraId/documentos'
+      path: '/documentos'
+      fullPath: '/obras/$obraId/documentos'
+      preLoaderRoute: typeof AppObrasObraIdDocumentosRouteImport
+      parentRoute: typeof AppObrasObraIdRoute
+    }
+    '/_app/obras/$obraId/equipe': {
+      id: '/_app/obras/$obraId/equipe'
+      path: '/equipe'
+      fullPath: '/obras/$obraId/equipe'
+      preLoaderRoute: typeof AppObrasObraIdEquipeRouteImport
+      parentRoute: typeof AppObrasObraIdRoute
+    }
+    '/_app/obras/$obraId/financeiro': {
+      id: '/_app/obras/$obraId/financeiro'
+      path: '/financeiro'
+      fullPath: '/obras/$obraId/financeiro'
+      preLoaderRoute: typeof AppObrasObraIdFinanceiroRouteImport
+      parentRoute: typeof AppObrasObraIdRoute
+    }
+    '/_app/obras/$obraId/materiais': {
+      id: '/_app/obras/$obraId/materiais'
+      path: '/materiais'
+      fullPath: '/obras/$obraId/materiais'
+      preLoaderRoute: typeof AppObrasObraIdMateriaisRouteImport
+      parentRoute: typeof AppObrasObraIdRoute
+    }
+    '/_app/obras/$obraId/ocorrencias': {
+      id: '/_app/obras/$obraId/ocorrencias'
+      path: '/ocorrencias'
+      fullPath: '/obras/$obraId/ocorrencias'
+      preLoaderRoute: typeof AppObrasObraIdOcorrenciasRouteImport
+      parentRoute: typeof AppObrasObraIdRoute
+    }
+    '/_app/obras/$obraId/quadros': {
+      id: '/_app/obras/$obraId/quadros'
+      path: '/quadros'
+      fullPath: '/obras/$obraId/quadros'
+      preLoaderRoute: typeof AppObrasObraIdQuadrosRouteImport
+      parentRoute: typeof AppObrasObraIdRoute
+    }
+    '/_app/obras/$obraId/tarefas': {
+      id: '/_app/obras/$obraId/tarefas'
+      path: '/tarefas'
+      fullPath: '/obras/$obraId/tarefas'
+      preLoaderRoute: typeof AppObrasObraIdTarefasRouteImport
+      parentRoute: typeof AppObrasObraIdRoute
+    }
     '/_app/quadros/$quadroId/': {
       id: '/_app/quadros/$quadroId/'
       path: '/'
@@ -432,12 +602,40 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AppObrasObraIdRouteChildren {
+  AppObrasObraIdDocumentosRoute: typeof AppObrasObraIdDocumentosRoute
+  AppObrasObraIdEquipeRoute: typeof AppObrasObraIdEquipeRoute
+  AppObrasObraIdFinanceiroRoute: typeof AppObrasObraIdFinanceiroRoute
+  AppObrasObraIdMateriaisRoute: typeof AppObrasObraIdMateriaisRoute
+  AppObrasObraIdOcorrenciasRoute: typeof AppObrasObraIdOcorrenciasRoute
+  AppObrasObraIdQuadrosRoute: typeof AppObrasObraIdQuadrosRoute
+  AppObrasObraIdTarefasRoute: typeof AppObrasObraIdTarefasRoute
+  AppObrasObraIdIndexRoute: typeof AppObrasObraIdIndexRoute
+}
+
+const AppObrasObraIdRouteChildren: AppObrasObraIdRouteChildren = {
+  AppObrasObraIdDocumentosRoute: AppObrasObraIdDocumentosRoute,
+  AppObrasObraIdEquipeRoute: AppObrasObraIdEquipeRoute,
+  AppObrasObraIdFinanceiroRoute: AppObrasObraIdFinanceiroRoute,
+  AppObrasObraIdMateriaisRoute: AppObrasObraIdMateriaisRoute,
+  AppObrasObraIdOcorrenciasRoute: AppObrasObraIdOcorrenciasRoute,
+  AppObrasObraIdQuadrosRoute: AppObrasObraIdQuadrosRoute,
+  AppObrasObraIdTarefasRoute: AppObrasObraIdTarefasRoute,
+  AppObrasObraIdIndexRoute: AppObrasObraIdIndexRoute,
+}
+
+const AppObrasObraIdRouteWithChildren = AppObrasObraIdRoute._addFileChildren(
+  AppObrasObraIdRouteChildren,
+)
+
 interface AppObrasRouteChildren {
-  AppObrasObraIdRoute: typeof AppObrasObraIdRoute
+  AppObrasObraIdRoute: typeof AppObrasObraIdRouteWithChildren
+  AppObrasIndexRoute: typeof AppObrasIndexRoute
 }
 
 const AppObrasRouteChildren: AppObrasRouteChildren = {
-  AppObrasObraIdRoute: AppObrasObraIdRoute,
+  AppObrasObraIdRoute: AppObrasObraIdRouteWithChildren,
+  AppObrasIndexRoute: AppObrasIndexRoute,
 }
 
 const AppObrasRouteWithChildren = AppObrasRoute._addFileChildren(

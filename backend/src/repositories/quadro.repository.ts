@@ -57,10 +57,13 @@ export type QuadroListagem = Prisma.QuadroGetPayload<{
 export class QuadroRepository {
   // ---------------------------------------------------------------- quadros
 
-  async listarPorUsuario(usuarioId: string): Promise<QuadroListagem[]> {
+  async listarPorUsuario(usuarioId: string, obraId?: string): Promise<QuadroListagem[]> {
     const quadros = await prisma.quadro.findMany({
       where: {
-        OR: [{ dono_id: usuarioId }, { membros: { some: { usuario_id: usuarioId } } }],
+        AND: [
+          { OR: [{ dono_id: usuarioId }, { membros: { some: { usuario_id: usuarioId } } }] },
+          ...(obraId ? [{ obra_id: obraId }] : []),
+        ],
       },
       include: {
         membros: true,

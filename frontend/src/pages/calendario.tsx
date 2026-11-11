@@ -14,7 +14,7 @@ interface Evento {
   obra: { nome: string }
 }
 
-export function CalendarioPage() {
+export function CalendarioPage({ embutido = false }: { embutido?: boolean }) {
   const [eventos, setEventos] = useState<Evento[]>([])
   const [mes, setMes] = useState(() => new Date())
   const [carregando, setCarregando] = useState(true)
@@ -48,6 +48,14 @@ export function CalendarioPage() {
           status: o.status,
           obra: o.obra,
         })),
+        ...compromissos.compromissos.map((c) => ({
+          id: `c-${c.id}`,
+          titulo: c.titulo,
+          data: c.data,
+          tipo: 'COMPROMISSO' as const,
+          status: c.status ?? 'PENDENTE',
+          obra: c.obra,
+        })),
       ]
 
       setEventos(lista)
@@ -78,11 +86,13 @@ export function CalendarioPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Calendário</h1>
-          <p className="text-sm text-[var(--cor-texto-suave)]">Prazos de tarefas e ocorrências</p>
-        </div>
-        <div className="flex items-center gap-2">
+        {!embutido && (
+          <div>
+            <h1 className="text-2xl font-semibold tracking-tight">Calendário</h1>
+            <p className="text-sm text-[var(--cor-texto-suave)]">Prazos de tarefas e ocorrências</p>
+          </div>
+        )}
+        <div className={`flex items-center gap-2 ${embutido ? 'ml-auto' : ''}`}>
           <button onClick={() => setMes(new Date(ano, mesNum - 1, 1))} className="rounded-[8px] border border-[var(--cor-borda)] p-2 hover:bg-[var(--cor-hover)]">
             <ChevronLeft className="h-4 w-4" />
           </button>

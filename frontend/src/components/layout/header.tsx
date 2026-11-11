@@ -5,7 +5,7 @@ import { api } from '../../services/api'
 import { Search, Bell, Building2, ListTodo, Menu } from 'lucide-react'
 
 interface Obra { id: string; nome: string; cidade: string; uf: string }
-interface Tarefa { id: string; titulo: string; status: string; obra: { nome: string } }
+interface Tarefa { id: string; titulo: string; status: string; obra: { id: string; nome: string } }
 
 interface Dashboard {
   contagens: { tarefasAtrasadas: number; tarefasVencendoHoje: number; ocorrenciasAbertas: number }
@@ -74,7 +74,7 @@ export function Header({ onAbrirMenu }: { onAbrirMenu?: () => void }) {
                 </a>
               ))}
               {tarefas.map((t) => (
-                <a key={t.id} href="/tarefas" className="flex items-center gap-2 px-3 py-2 text-sm no-underline hover:bg-[var(--cor-hover)]">
+                <a key={t.id} href={`/obras/${t.obra.id}/tarefas`} className="flex items-center gap-2 px-3 py-2 text-sm no-underline hover:bg-[var(--cor-hover)]">
                   <ListTodo className="h-4 w-4 text-[var(--cor-texto-fraco)]" />
                   <span>{t.titulo}</span>
                   <span className="text-xs text-[var(--cor-texto-fraco)]">{t.obra.nome}</span>

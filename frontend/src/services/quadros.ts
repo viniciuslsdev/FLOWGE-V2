@@ -18,9 +18,12 @@ import type {
 
 export const quadrosApi = {
   // quadros
-  listar: (opcoes?: { cache?: boolean }) =>
-    api.get<{ quadros: QuadroListagem[] }>('/quadros', opcoes),
-  criar: (dados: { nome: string; fundo?: string }) => api.post<{ quadro: Quadro }>('/quadros', dados),
+  listar: (opcoes?: { cache?: boolean; obraId?: string }) => {
+    const qs = opcoes?.obraId ? `?obraId=${encodeURIComponent(opcoes.obraId)}` : ''
+    return api.get<{ quadros: QuadroListagem[] }>(`/quadros${qs}`, { cache: opcoes?.cache })
+  },
+  criar: (dados: { nome: string; fundo?: string; obra_id: string }) =>
+    api.post<{ quadro: Quadro }>('/quadros', dados),
   buscar: (id: string, opcoes?: { cache?: boolean }) =>
     api.get<{ quadro: QuadroCompleto }>(`/quadros/${id}`, opcoes),
   atualizar: (id: string, dados: { nome?: string; fundo?: string; favorito?: boolean }) =>

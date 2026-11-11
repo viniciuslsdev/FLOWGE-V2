@@ -1,6 +1,7 @@
 /** Regras de negócio do módulo de quadros (estilo Trello). */
 
 import { quadroRepository } from '../repositories/quadro.repository'
+import { obraService } from './obra.service'
 import { prisma } from '../repositories/prisma'
 import { NotFoundError, ForbiddenError, BusinessRuleError, ConflictError } from '../errors'
 import { calcularPosicao, posicoesRenumeradas } from '../utils/posicao'
@@ -63,15 +64,18 @@ async function ehAdminDoQuadro(usuario: UsuarioPublico, quadroId: string) {
 export const quadroService = {
   // ---------------------------------------------------------------- quadros
 
-  async listar(usuario: UsuarioPublico) {
-    return quadroRepository.listarPorUsuario(usuario.id)
+  async listar(usuario: UsuarioPublico, obraId?: string) {
+    return quadroRepository.listarPorUsuario(usuario.id, obraId)
   },
 
   async criar(usuario: UsuarioPublico, dados: CriarQuadroInput) {
+    await obraService.buscarPorId(usuario, dados.obra_id)
+
     const quadro = await quadroRepository.criar({
       nome: dados.nome,
       fundo: dados.fundo,
       dono: { connect: { id: usuario.id } },
+      obra: { connect: { id: dados.obra_id } },
       membros: { create: { usuario_id: usuario.id, papel: 'ADMIN' } },
     })
 

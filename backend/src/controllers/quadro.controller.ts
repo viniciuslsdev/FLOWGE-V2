@@ -35,7 +35,8 @@ export class QuadroController {
   // ---------------------------------------------------------------- quadros
 
   async listar(req: Request, res: Response): Promise<void> {
-    const quadros = await quadroService.listar(usuario(req))
+    const obraId = typeof req.query.obraId === 'string' ? req.query.obraId : undefined
+    const quadros = await quadroService.listar(usuario(req), obraId)
     res.status(200).json({ quadros })
   }
 

@@ -18,6 +18,7 @@ export const coresEtiqueta = [
 export const criarQuadroSchema = z.object({
   nome: z.string().trim().min(1, 'Informe o nome do quadro.').max(200),
   fundo: z.string().trim().min(1).max(50).default('azul-1'),
+  obra_id: z.string().uuid('Informe a obra do quadro.'),
 })
 
 export type CriarQuadroInput = z.infer<typeof criarQuadroSchema>

@@ -1,8 +1,8 @@
 /** Página do quadro (estilo Trello): cabeçalho + colunas + cartões com drag-and-drop. */
 
 import { useEffect, useState, useCallback, useRef } from 'react'
-import { useNavigate, useParams, Outlet } from '@tanstack/react-router'
-import { AlertTriangle } from 'lucide-react'
+import { Link, useNavigate, useParams, Outlet } from '@tanstack/react-router'
+import { AlertTriangle, ArrowLeft } from 'lucide-react'
 import {
   DndContext,
   DragOverlay,
@@ -122,7 +122,11 @@ export function QuadroDetalhePage() {
     if (!window.confirm('Tem certeza que deseja excluir este quadro?')) return
     try {
       await quadrosApi.excluir(quadroId)
-      navigate({ to: '/quadros' })
+      if (quadro?.obra_id) {
+        navigate({ to: '/obras/$obraId/quadros', params: { obraId: quadro.obra_id } })
+      } else {
+        navigate({ to: '/obras' })
+      }
     } catch (err) {
       tratarErro(err, 'Erro ao excluir o quadro.')
     }
@@ -403,6 +407,18 @@ export function QuadroDetalhePage() {
 
   return (
     <div className="kanban kanban-quadro">
+      {quadro.obra_id && (
+        <div className="flex shrink-0 items-center px-3 pt-2">
+          <Link
+            to="/obras/$obraId/quadros"
+            params={{ obraId: quadro.obra_id }}
+            className="flex items-center gap-1 text-xs no-underline"
+            style={{ color: '#9FADBC' }}
+          >
+            <ArrowLeft size={14} /> Voltar aos quadros da obra
+          </Link>
+        </div>
+      )}
       <CabecalhoQuadro
         quadro={quadro}
         filtro={filtro}

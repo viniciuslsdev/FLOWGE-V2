@@ -19,7 +19,7 @@ interface ObraRelatorio {
   cliente: string
 }
 
-export function RelatoriosPage() {
+export function RelatoriosPage({ embutido = false }: { embutido?: boolean }) {
   const [obras, setObras] = useState<ObraRelatorio[]>([])
   const [carregando, setCarregando] = useState(true)
   const [erro, setErro] = useState('')
@@ -46,10 +46,12 @@ export function RelatoriosPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Relatórios</h1>
-        <p className="text-sm text-[var(--cor-texto-suave)]">Consolidado de progresso e custos</p>
-      </div>
+      {!embutido && (
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">Relatórios</h1>
+          <p className="text-sm text-[var(--cor-texto-suave)]">Consolidado de progresso e custos</p>
+        </div>
+      )}
 
       {erro && <div className="rounded-[8px] border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{erro}</div>}
 

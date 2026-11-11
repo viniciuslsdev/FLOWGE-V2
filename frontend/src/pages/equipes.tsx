@@ -8,23 +8,27 @@ import { Plus, Users, Mail } from 'lucide-react'
 interface Obra { id: string; nome: string }
 
 interface Membro {
-  id: string
-  papel_na_obra: string
+  obra_id: string
+  usuario_id: string
+  funcao: string
   usuario: { id: string; nome: string; email: string; papel: string }
 }
 
-export function EquipesPage() {
+export function EquipesPage({ obraId }: { obraId?: string }) {
   const [obras, setObras] = useState<Obra[]>([])
-  const [obraSel, setObraSel] = useState('')
+  const [obraSel, setObraSel] = useState(obraId ?? '')
   const [membros, setMembros] = useState<Membro[]>([])
   const [carregando, setCarregando] = useState(false)
   const [erro, setErro] = useState('')
   const [mostrarForm, setMostrarForm] = useState(false)
   const [salvando, setSalvando] = useState(false)
   const [erroForm, setErroForm] = useState('')
-  const [form, setForm] = useState({ email: '', papel_na_obra: 'COLABORADOR' })
+  const [form, setForm] = useState({ email: '', funcao: 'Colaborador' })
 
-  useEffect(() => { api.get<{ obras: Obra[] }>('/obras').then((r) => setObras(r.obras)).catch(() => {}) }, [])
+  useEffect(() => {
+    if (obraId) return
+    api.get<{ obras: Obra[] }>('/obras').then((r) => setObras(r.obras)).catch(() => {})
+  }, [obraId])
 
   const carregar = useCallback(async () => {
     if (!obraSel) { setMembros([]); return }
@@ -49,7 +53,7 @@ export function EquipesPage() {
     try {
       await api.post(`/obras/${obraSel}/membros`, form)
       setMostrarForm(false)
-      setForm({ email: '', papel_na_obra: 'COLABORADOR' })
+      setForm({ email: '', funcao: 'Colaborador' })
       carregar()
     } catch (err) {
       setErroForm((err as { mensagem?: string }).mensagem ?? 'Erro ao adicionar membro.')
@@ -82,20 +86,22 @@ export function EquipesPage() {
         )}
       </div>
 
-      <select value={obraSel} onChange={(e) => setObraSel(e.target.value)} className="rounded-[8px] border border-[var(--cor-borda)] bg-[var(--cor-superficie)] px-3 py-2 text-sm outline-none focus:border-[var(--cor-primaria)]">
-        <option value="">Selecione uma obra</option>
-        {obras.map((o) => <option key={o.id} value={o.id}>{o.nome}</option>)}
-      </select>
+      {!obraId && (
+        <select value={obraSel} onChange={(e) => setObraSel(e.target.value)} className="rounded-[8px] border border-[var(--cor-borda)] bg-[var(--cor-superficie)] px-3 py-2 text-sm outline-none focus:border-[var(--cor-primaria)]">
+          <option value="">Selecione uma obra</option>
+          {obras.map((o) => <option key={o.id} value={o.id}>{o.nome}</option>)}
+        </select>
+      )}
 
       {mostrarForm && obraSel && (
         <form onSubmit={handleAdicionar} className="rounded-[12px] border border-[var(--cor-borda)] bg-[var(--cor-superficie)] p-4">
           {erroForm && <div className="mb-3 rounded-[8px] border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{erroForm}</div>}
           <div className="flex flex-wrap gap-3">
             <input required type="email" placeholder="E-mail do membro *" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="flex-1 min-w-52 rounded-[8px] border border-[var(--cor-borda)] bg-[var(--cor-fundo)] px-3 py-2 text-sm outline-none focus:border-[var(--cor-primaria)]" />
-            <select value={form.papel_na_obra} onChange={(e) => setForm({ ...form, papel_na_obra: e.target.value })} className="rounded-[8px] border border-[var(--cor-borda)] bg-[var(--cor-fundo)] px-3 py-2 text-sm outline-none focus:border-[var(--cor-primaria)]">
-              <option value="COLABORADOR">Colaborador</option>
-              <option value="RESPONSAVEL">Responsável</option>
-              <option value="VISUALIZADOR">Visualizador</option>
+            <select value={form.funcao} onChange={(e) => setForm({ ...form, funcao: e.target.value })} className="rounded-[8px] border border-[var(--cor-borda)] bg-[var(--cor-fundo)] px-3 py-2 text-sm outline-none focus:border-[var(--cor-primaria)]">
+              <option value="Colaborador">Colaborador</option>
+              <option value="Responsável">Responsável</option>
+              <option value="Visualizador">Visualizador</option>
             </select>
             <button type="submit" disabled={salvando} className="rounded-[8px] bg-[var(--cor-primaria)] px-4 py-2 text-sm font-medium text-white hover:bg-[var(--cor-primaria-forte)] disabled:opacity-50">
               {salvando ? 'Adicionando…' : 'Adicionar'}
@@ -119,7 +125,7 @@ export function EquipesPage() {
         <div className="rounded-[12px] border border-[var(--cor-borda)] bg-[var(--cor-superficie)]">
           <ul className="divide-y divide-[var(--cor-borda)]">
             {membros.map((m) => (
-              <li key={m.id} className="flex items-center justify-between px-4 py-3">
+              <li key={m.usuario_id} className="flex items-center justify-between px-4 py-3">
                 <div className="flex items-center gap-3">
                   <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--cor-primaria-suave)] text-sm font-semibold text-[var(--cor-primaria)]">
                     {m.usuario.nome.charAt(0).toUpperCase()}
@@ -133,7 +139,7 @@ export function EquipesPage() {
                 </div>
                 <div className="flex items-center gap-3">
                   <span className="text-xs text-[var(--cor-texto-suave)]">{ROTULOS_PAPEL[m.usuario.papel] ?? m.usuario.papel}</span>
-                  <span className="rounded-full bg-[var(--cor-fundo)] px-2 py-0.5 text-xs text-[var(--cor-texto-suave)]">{m.papel_na_obra}</span>
+                  <span className="rounded-full bg-[var(--cor-fundo)] px-2 py-0.5 text-xs text-[var(--cor-texto-suave)]">{m.funcao}</span>
                   <button onClick={() => remover(m.usuario.id)} className="rounded p-1 text-[var(--cor-texto-fraco)] hover:bg-red-50 hover:text-red-600">
                     <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
                   </button>

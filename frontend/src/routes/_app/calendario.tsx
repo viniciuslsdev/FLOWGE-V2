@@ -1,6 +1,7 @@
-import { createFileRoute } from '@tanstack/react-router'
-import { CalendarioPage } from '~/pages/calendario'
+import { createFileRoute, redirect } from '@tanstack/react-router'
 
 export const Route = createFileRoute('/_app/calendario')({
-  component: CalendarioPage,
+  beforeLoad: () => {
+    throw redirect({ to: '/dashboard', search: { aba: 'calendario' } })
+  },
 })

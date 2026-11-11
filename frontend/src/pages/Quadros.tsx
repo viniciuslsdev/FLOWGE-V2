@@ -26,7 +26,7 @@ export function obterFundoQuadro(fundo: string): string {
   return FUNDOS[fundo]?.gradiente ?? PADRAO.gradiente
 }
 
-export function QuadrosPage() {
+export function QuadrosPage({ obraId }: { obraId?: string }) {
   const [quadros, setQuadros] = useState<QuadroListagem[]>([])
   const [carregando, setCarregando] = useState(true)
   const [erro, setErro] = useState('')
@@ -36,7 +36,7 @@ export function QuadrosPage() {
   const carregar = useCallback(async (silencioso = false) => {
     if (!silencioso) setCarregando(true)
     try {
-      const { quadros } = await quadrosApi.listar({ cache: !silencioso })
+      const { quadros } = await quadrosApi.listar({ cache: !silencioso, obraId })
       setQuadros(quadros)
       setErro('')
     } catch (err) {
@@ -46,7 +46,7 @@ export function QuadrosPage() {
     } finally {
       if (!silencioso) setCarregando(false)
     }
-  }, [])
+  }, [obraId])
 
   useEffect(() => {
     void carregar()
@@ -69,6 +69,10 @@ export function QuadrosPage() {
   const criar = async () => {
     const nome = nomeNovo.trim()
     if (!nome) return
+    if (!obraId) {
+      setErro('Abra a obra para criar um quadro.')
+      return
+    }
 
     const otimista: QuadroListagem = {
       id: `temp-${Date.now()}`,
@@ -76,6 +80,7 @@ export function QuadrosPage() {
       fundo: 'azul-1',
       favorito: false,
       dono_id: '',
+      obra_id: obraId,
       criado_em: new Date().toISOString(),
       atualizado_em: new Date().toISOString(),
       membros: [],
@@ -89,7 +94,7 @@ export function QuadrosPage() {
     setErro('')
 
     try {
-      const { quadro } = await quadrosApi.criar({ nome })
+      const { quadro } = await quadrosApi.criar({ nome, obra_id: obraId })
       setQuadros((qs) =>
         qs.map((q) =>
           q.id === otimista.id

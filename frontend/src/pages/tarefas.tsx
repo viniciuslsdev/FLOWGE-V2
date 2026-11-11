@@ -2,9 +2,11 @@
 
 import { useEffect, useState, useCallback, type FormEvent } from 'react'
 import { api } from '../services/api'
+import { useAuth } from '../contexts/auth'
 import { ROTULOS_STATUS_TAREFA, ROTULOS_PRIORIDADE, COR_STATUS_TAREFA, COR_PRIORIDADE } from '../lib/constantes'
 import { formatarData } from '../lib/format'
 import { Plus, ListTodo } from 'lucide-react'
+import type { MembroObra } from '../types/obras'
 
 interface Obra { id: string; nome: string }
 interface Responsavel { id: string; nome: string }
@@ -25,10 +27,13 @@ interface RespostaTarefas {
   paginacao: { pagina: number; limite: number; total: number; totalPaginas: number }
 }
 
-export function TarefasPage() {
+export function TarefasPage({ obraId }: { obraId?: string }) {
+  const obraFixa = obraId ?? ''
+  const { usuario } = useAuth()
   const [tarefas, setTarefas] = useState<Tarefa[]>([])
   const [obras, setObras] = useState<Obra[]>([])
-  const [filtroObra, setFiltroObra] = useState('')
+  const [membros, setMembros] = useState<MembroObra[]>([])
+  const [filtroObra, setFiltroObra] = useState(obraFixa)
   const [filtroStatus, setFiltroStatus] = useState('')
   const [carregando, setCarregando] = useState(true)
   const [erro, setErro] = useState('')
@@ -36,7 +41,7 @@ export function TarefasPage() {
   const [visao, setVisao] = useState<'lista' | 'kanban'>('lista')
   const [salvando, setSalvando] = useState(false)
   const [erroForm, setErroForm] = useState('')
-  const [form, setForm] = useState({ titulo: '', descricao: '', obraId: '', responsavelId: '', prioridade: 'MEDIA', prazo: '' })
+  const [form, setForm] = useState({ titulo: '', descricao: '', obraId: obraFixa, responsavelId: '', prioridade: 'MEDIA', prazo: '' })
 
   const carregar = useCallback(async () => {
     setCarregando(true)
@@ -60,24 +65,62 @@ export function TarefasPage() {
   }, [carregar])
 
   useEffect(() => {
+    if (obraId) return
     api.get<{ obras: Obra[] }>('/obras').then((r) => setObras(r.obras)).catch(() => {})
-  }, [])
+  }, [obraId])
+
+  const obraSelecionada = form.obraId || obraFixa
+
+  useEffect(() => {
+    let ativo = true
+    if (!obraSelecionada) {
+      setMembros([])
+      return
+    }
+    api.get<{ membros: MembroObra[] }>(`/obras/${obraSelecionada}/membros`)
+      .then((r) => {
+        if (!ativo) return
+        setMembros(r.membros)
+        setForm((f) => {
+          if (f.responsavelId && r.membros.some((m) => m.usuario_id === f.responsavelId)) return f
+          const padrao = r.membros.find((m) => m.usuario_id === usuario?.id)?.usuario_id ?? r.membros[0]?.usuario_id ?? ''
+          return { ...f, responsavelId: padrao }
+        })
+      })
+      .catch(() => {
+        if (ativo) setMembros([])
+      })
+    return () => {
+      ativo = false
+    }
+  }, [obraSelecionada, usuario?.id])
+
+  const responsavelPadrao =
+    membros.find((m) => m.usuario_id === usuario?.id)?.usuario_id ?? membros[0]?.usuario_id ?? ''
 
   async function handleCriar(e: FormEvent) {
     e.preventDefault()
+    if (!obraSelecionada) {
+      setErroForm('Selecione a obra.')
+      return
+    }
+    if (!form.responsavelId) {
+      setErroForm('Selecione o responsável.')
+      return
+    }
     setSalvando(true)
     setErroForm('')
     try {
       await api.post('/tarefas', {
         titulo: form.titulo,
         descricao: form.descricao || undefined,
-        obra_id: form.obraId,
-        responsavel_id: form.responsavelId || undefined,
+        obra_id: obraSelecionada,
+        responsavel_id: form.responsavelId,
         prioridade: form.prioridade,
         prazo: form.prazo || undefined,
       })
       setMostrarForm(false)
-      setForm({ titulo: '', descricao: '', obraId: '', responsavelId: '', prioridade: 'MEDIA', prazo: '' })
+      setForm({ titulo: '', descricao: '', obraId: obraFixa, responsavelId: responsavelPadrao, prioridade: 'MEDIA', prazo: '' })
       carregar()
     } catch (err) {
       setErroForm((err as { mensagem?: string }).mensagem ?? 'Erro ao criar tarefa.')
@@ -122,9 +165,15 @@ export function TarefasPage() {
           {erroForm && <div className="mb-3 rounded-[8px] border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{erroForm}</div>}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <input required placeholder="Título *" value={form.titulo} onChange={(e) => setForm({ ...form, titulo: e.target.value })} className="rounded-[8px] border border-[var(--cor-borda)] bg-[var(--cor-fundo)] px-3 py-2 text-sm outline-none focus:border-[var(--cor-primaria)]" />
-            <select required value={form.obraId} onChange={(e) => setForm({ ...form, obraId: e.target.value })} className="rounded-[8px] border border-[var(--cor-borda)] bg-[var(--cor-fundo)] px-3 py-2 text-sm outline-none focus:border-[var(--cor-primaria)]">
-              <option value="">Selecione a obra *</option>
-              {obras.map((o) => <option key={o.id} value={o.id}>{o.nome}</option>)}
+            {!obraId && (
+              <select required value={form.obraId} onChange={(e) => setForm({ ...form, obraId: e.target.value })} className="rounded-[8px] border border-[var(--cor-borda)] bg-[var(--cor-fundo)] px-3 py-2 text-sm outline-none focus:border-[var(--cor-primaria)]">
+                <option value="">Selecione a obra *</option>
+                {obras.map((o) => <option key={o.id} value={o.id}>{o.nome}</option>)}
+              </select>
+            )}
+            <select required value={form.responsavelId} onChange={(e) => setForm({ ...form, responsavelId: e.target.value })} className="rounded-[8px] border border-[var(--cor-borda)] bg-[var(--cor-fundo)] px-3 py-2 text-sm outline-none focus:border-[var(--cor-primaria)]">
+              <option value="">Selecione o responsável *</option>
+              {membros.map((m) => <option key={m.usuario_id} value={m.usuario_id}>{m.usuario.nome}</option>)}
             </select>
             <input placeholder="Descrição" value={form.descricao} onChange={(e) => setForm({ ...form, descricao: e.target.value })} className="rounded-[8px] border border-[var(--cor-borda)] bg-[var(--cor-fundo)] px-3 py-2 text-sm outline-none focus:border-[var(--cor-primaria)] sm:col-span-2" />
             <select value={form.prioridade} onChange={(e) => setForm({ ...form, prioridade: e.target.value })} className="rounded-[8px] border border-[var(--cor-borda)] bg-[var(--cor-fundo)] px-3 py-2 text-sm outline-none focus:border-[var(--cor-primaria)]">
@@ -142,10 +191,12 @@ export function TarefasPage() {
       )}
 
       <div className="flex flex-wrap gap-2">
-        <select value={filtroObra} onChange={(e) => setFiltroObra(e.target.value)} className="rounded-[8px] border border-[var(--cor-borda)] bg-[var(--cor-superficie)] px-3 py-2 text-sm outline-none focus:border-[var(--cor-primaria)]">
-          <option value="">Todas as obras</option>
-          {obras.map((o) => <option key={o.id} value={o.id}>{o.nome}</option>)}
-        </select>
+        {!obraId && (
+          <select value={filtroObra} onChange={(e) => setFiltroObra(e.target.value)} className="rounded-[8px] border border-[var(--cor-borda)] bg-[var(--cor-superficie)] px-3 py-2 text-sm outline-none focus:border-[var(--cor-primaria)]">
+            <option value="">Todas as obras</option>
+            {obras.map((o) => <option key={o.id} value={o.id}>{o.nome}</option>)}
+          </select>
+        )}
         <select value={filtroStatus} onChange={(e) => setFiltroStatus(e.target.value)} className="rounded-[8px] border border-[var(--cor-borda)] bg-[var(--cor-superficie)] px-3 py-2 text-sm outline-none focus:border-[var(--cor-primaria)]">
           <option value="">Todos os status</option>
           {Object.entries(ROTULOS_STATUS_TAREFA).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
