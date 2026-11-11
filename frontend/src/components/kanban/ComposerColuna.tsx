@@ -1,4 +1,4 @@
-/** Composer de nova lista: botão translúcido ou formulário com input azul. */
+/** Composer de nova etapa: botão tracejado ou formulário compacto. */
 
 import { useState, useRef, useEffect } from 'react'
 import { X, Plus } from 'lucide-react'
@@ -28,7 +28,7 @@ export function ComposerColuna({
     return (
       <button type="button" className="kanban-adicionar-lista" onClick={() => setAberto(true)}>
         <Plus size={18} />
-        Adicionar outra lista
+        Nova etapa
       </button>
     )
   }
@@ -38,7 +38,7 @@ export function ComposerColuna({
       <input
         ref={inputRef}
         value={titulo}
-        placeholder="Insira o título da lista..."
+        placeholder="Nome da etapa (ex.: Em execução)"
         onChange={(e) => setTitulo(e.target.value)}
         onKeyDown={(e) => {
           if (e.key === 'Enter') {
@@ -53,7 +53,7 @@ export function ComposerColuna({
       />
       <div className="kanban-form-lista-acoes">
         <button type="button" className="kanban-btn kanban-btn-primario" onClick={() => void enviar()}>
-          Adicionar lista
+          Criar etapa
         </button>
         <button
           type="button"

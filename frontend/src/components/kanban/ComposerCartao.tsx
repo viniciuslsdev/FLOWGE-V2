@@ -1,4 +1,4 @@
-/** Composer de novo cartão: textarea + botão azul + X. Enter adiciona e mantém aberto. */
+/** Composer de novo cartão: textarea + ação primária. Enter adiciona e mantém aberto. */
 
 import { useState, useRef, useEffect } from 'react'
 import { X } from 'lucide-react'
@@ -30,7 +30,7 @@ export function ComposerCartao({
       <textarea
         ref={ref}
         value={texto}
-        placeholder="Insira um título ou cole um link"
+        placeholder="O que precisa ser feito?"
         onChange={(e) => setTexto(e.target.value)}
         onKeyDown={(e) => {
           if (e.key === 'Enter' && !e.shiftKey) {
@@ -44,7 +44,7 @@ export function ComposerCartao({
       />
       <div className="kanban-composer-acoes">
         <button type="button" className="kanban-btn kanban-btn-primario" onClick={() => void enviar()}>
-          Adicionar cartão
+          Criar cartão
         </button>
         <button type="button" className="kanban-btn-icon" onClick={onFechar} title="Fechar">
           <X size={18} />
