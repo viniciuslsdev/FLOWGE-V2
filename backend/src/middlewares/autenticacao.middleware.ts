@@ -16,10 +16,13 @@ export const autenticar: RequestHandler = async (req, _res, next) => {
     const token = cabecalho.slice('Bearer '.length).trim()
     if (!token) throw new UnauthorizedError()
 
-    const { sub } = verificarToken(token)
+    const { sub, versao } = verificarToken(token)
     const usuario = await usuarioRepository.buscarPorId(sub)
     if (!usuario) throw new UnauthorizedError('Sessão inválida. Faça login novamente.')
     if (!usuario.ativo) throw new UnauthorizedError('Esta conta está desativada. Fale com o administrador.')
+    if (usuario.token_version !== versao) {
+      throw new UnauthorizedError('Sessão encerrada. Faça login novamente.')
+    }
 
     req.usuario = paraPublico(usuario)
     next()

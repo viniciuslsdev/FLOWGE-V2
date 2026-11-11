@@ -4,7 +4,7 @@ import { tarefaRepository } from '../repositories/tarefa.repository'
 import { obraRepository } from '../repositories/obra.repository'
 import { obraMembroRepository } from '../repositories/obra-membro.repository'
 import { atividadeRepository } from '../repositories/atividade.repository'
-import { ForbiddenError, NotFoundError } from '../errors'
+import { NotFoundError } from '../errors'
 import type { CriarTarefaInput, AtualizarTarefaInput, MoverStatusInput } from '../dtos/tarefa.dto'
 import type { FiltroTarefa } from '../repositories/tarefa.repository'
 import type { UsuarioPublico } from '../dtos/usuario.dto'
@@ -36,8 +36,14 @@ export class TarefaService {
 
   async listar(usuario: UsuarioPublico, filtro: FiltroTarefa) {
     if (usuario.papel !== 'ADMIN' && usuario.papel !== 'SUPERADMIN') {
-      filtro.responsavelId = filtro.responsavelId ?? usuario.id
+      if (filtro.obraId) {
+        const obra = await obraRepository.buscarPorId(filtro.obraId)
+        if (!obra) throw new NotFoundError('Obra')
+        await this.verificarAcesso(usuario, obra.dono_id, filtro.obraId)
+      }
+      filtro.acessoUsuarioId = usuario.id
     }
+
     const { tarefas, total } = await tarefaRepository.listar(filtro)
     const pagina = filtro.pagina ?? 1
     const limite = filtro.limite ?? 20

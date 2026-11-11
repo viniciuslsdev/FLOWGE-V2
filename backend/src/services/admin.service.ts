@@ -6,7 +6,7 @@ import { prisma } from '../repositories/prisma'
 import type { Papel, Plano } from '../generated/prisma/client'
 import { ConflictError, ForbiddenError, NotFoundError } from '../errors'
 
-const CUSTO_BCRYPT = 10
+const CUSTO_BCRYPT = 12
 const DIAS_MS = 24 * 60 * 60 * 1000
 
 export interface FiltrosUsuarios {
@@ -170,7 +170,12 @@ export class AdminService {
     const senha_temporaria = `FlowGE#${crypto.randomBytes(4).toString('hex')}`
     await prisma.usuario.update({
       where: { id: usuarioId },
-      data: { senha_hash: await bcrypt.hash(senha_temporaria, CUSTO_BCRYPT) },
+      data: {
+        senha_hash: await bcrypt.hash(senha_temporaria, CUSTO_BCRYPT),
+        token_version: { increment: 1 },
+        tentativas_login: 0,
+        bloqueado_ate: null,
+      },
     })
 
     return { senha_temporaria }

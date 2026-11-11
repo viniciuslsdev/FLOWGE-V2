@@ -1,6 +1,7 @@
 /** Error handler global: converte erros de domínio e inesperados em JSON padronizado. */
 
 import type { ErrorRequestHandler, RequestHandler } from 'express'
+import { MulterError } from 'multer'
 import { ZodError } from 'zod'
 import { AppError } from '../errors'
 import { env } from '../config/env'
@@ -34,6 +35,19 @@ export const errorHandler: ErrorRequestHandler = (erro, _req, res, _next) => {
           campo: issue.path.join('.'),
           mensagem: issue.message,
         })),
+      },
+    })
+    return
+  }
+
+  if (erro instanceof MulterError) {
+    const excedeu = erro.code === 'LIMIT_FILE_SIZE'
+    res.status(excedeu ? 413 : 400).json({
+      erro: {
+        codigo: 'ARQUIVO_INVALIDO',
+        mensagem: excedeu
+          ? 'O arquivo excede o tamanho máximo permitido.'
+          : 'Não foi possível processar o arquivo enviado.',
       },
     })
     return

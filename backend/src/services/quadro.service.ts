@@ -5,7 +5,8 @@ import { obraService } from './obra.service'
 import { prisma } from '../repositories/prisma'
 import { NotFoundError, ForbiddenError, BusinessRuleError, ConflictError } from '../errors'
 import { calcularPosicao, posicoesRenumeradas } from '../utils/posicao'
-import { verificarBlob } from './armazenamento.service'
+import { caminhoLocal, extensaoDoMime, verificarBlob } from './armazenamento.service'
+import { nomeArquivoSeguro, validarAssinaturaArquivo } from '../utils/arquivo'
 import type { UsuarioPublico } from '../dtos/usuario.dto'
 import type {
   CriarQuadroInput,
@@ -55,10 +56,13 @@ async function exigirMembroCartao(usuario: UsuarioPublico, cartaoId: string) {
   return { cartao, quadro }
 }
 
-async function ehAdminDoQuadro(usuario: UsuarioPublico, quadroId: string) {
+function podeAdministrarQuadro(
+  usuario: UsuarioPublico,
+  quadro: { dono_id: string; membros: Array<{ usuario_id: string; papel: string }> },
+) {
   if (usuario.papel === 'SUPERADMIN') return true
-  const membro = await quadroRepository.buscarMembro(quadroId, usuario.id)
-  return membro?.papel === 'ADMIN'
+  if (quadro.dono_id === usuario.id) return true
+  return quadro.membros.some((m) => m.usuario_id === usuario.id && m.papel === 'ADMIN')
 }
 
 export const quadroService = {
@@ -120,6 +124,9 @@ export const quadroService = {
 
   async adicionarMembro(usuario: UsuarioPublico, quadroId: string, dados: AdicionarMembroQuadroInput) {
     const quadro = await exigirMembro(usuario, quadroId)
+    if (!podeAdministrarQuadro(usuario, quadro)) {
+      throw new ForbiddenError('Apenas administradores podem adicionar membros.')
+    }
     const alvo = await quadroRepository.buscarUsuarioPorEmail(dados.email)
     if (!alvo) throw new NotFoundError('Usuário')
 
@@ -140,8 +147,9 @@ export const quadroService = {
     if (quadro.dono_id === usuarioId) {
       throw new BusinessRuleError('O dono do quadro não pode ser removido.')
     }
-    const ehAdmin = await ehAdminDoQuadro(usuario, quadroId)
-    if (!ehAdmin) throw new ForbiddenError('Apenas administradores podem remover membros.')
+    if (!podeAdministrarQuadro(usuario, quadro)) {
+      throw new ForbiddenError('Apenas administradores podem remover membros.')
+    }
     await quadroRepository.excluirMembro(quadroId, usuarioId)
   },
 
@@ -380,20 +388,23 @@ export const quadroService = {
     if (!arquivo) throw new BusinessRuleError('Envie um arquivo.')
     if (arquivo.size > 10 * 1024 * 1024) throw new BusinessRuleError('Arquivo maior que 10 MB.')
 
-    const { default: path } = await import('path')
+    const extensao = extensaoDoMime(arquivo.mimetype)
+    if (!extensao) throw new BusinessRuleError(`Tipo não suportado: ${arquivo.mimetype}`)
+    if (!validarAssinaturaArquivo(arquivo.buffer, arquivo.mimetype)) {
+      throw new BusinessRuleError('O conteúdo do arquivo não corresponde ao tipo informado.')
+    }
+
     const { default: fs } = await import('fs')
     const { randomUUID } = await import('crypto')
-    const { env } = await import('../config/env')
 
-    const extensao = path.extname(arquivo.originalname).replace('.', '') || 'bin'
     const nomeArquivo = `${randomUUID()}.${extensao}`
-    const caminho = path.resolve(env.UPLOAD_DIR, nomeArquivo)
+    const caminho = caminhoLocal(nomeArquivo)
     fs.writeFileSync(caminho, arquivo.buffer)
     try {
       return await quadroRepository.criarAnexo({
         cartao: { connect: { id: cartao.id } },
         caminho_arquivo: nomeArquivo,
-        nome_original: arquivo.originalname,
+        nome_original: nomeArquivoSeguro(arquivo.originalname),
         mime_type: arquivo.mimetype,
       })
     } catch (e) {
@@ -409,13 +420,12 @@ export const quadroService = {
       `cartoes/${cartao.id}/`,
       dados.mime_type,
       dados.tamanho_bytes,
-      false,
     )
 
     return quadroRepository.criarAnexo({
       cartao: { connect: { id: cartao.id } },
       caminho_arquivo: info.url,
-      nome_original: dados.nome_original,
+      nome_original: nomeArquivoSeguro(dados.nome_original),
       mime_type: dados.mime_type,
     })
   },

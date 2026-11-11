@@ -11,6 +11,7 @@ import { etapaRepository } from '../repositories/etapa.repository'
 import { atividadeRepository } from '../repositories/atividade.repository'
 import { env } from '../config/env'
 import { excluirArquivo, verificarBlob } from './armazenamento.service'
+import { nomeArquivoSeguro, validarAssinaturaArquivo } from '../utils/arquivo'
 import { BusinessRuleError, NotFoundError } from '../errors'
 import type { CriarOcorrenciaInput, AtualizarOcorrenciaInput } from '../dtos/ocorrencia.dto'
 import type { FiltroOcorrencia } from '../repositories/ocorrencia.repository'
@@ -59,6 +60,15 @@ export class OcorrenciaService {
   }
 
   async listar(usuario: UsuarioPublico, filtro: FiltroOcorrencia) {
+    if (usuario.papel !== 'ADMIN' && usuario.papel !== 'SUPERADMIN') {
+      if (filtro.obraId) {
+        const obra = await obraRepository.buscarPorId(filtro.obraId)
+        if (!obra) throw new NotFoundError('Obra')
+        await this.verificarAcesso(usuario, obra.dono_id, filtro.obraId)
+      }
+      filtro.acessoUsuarioId = usuario.id
+    }
+
     const { ocorrencias, total } = await ocorrenciaRepository.listar(filtro)
     const pagina = filtro.pagina ?? 1
     const limite = filtro.limite ?? 20
@@ -140,6 +150,10 @@ export class OcorrenciaService {
     for (const arquivo of arquivos) {
       const extensao = EXTENSOES[arquivo.mimetype]
       if (!extensao) throw new BusinessRuleError(`Tipo de arquivo não suportado: ${arquivo.mimetype}`)
+      if (arquivo.size > 10 * 1024 * 1024) throw new BusinessRuleError('Arquivo maior que 10 MB.')
+      if (!validarAssinaturaArquivo(arquivo.buffer, arquivo.mimetype)) {
+        throw new BusinessRuleError('O conteúdo do arquivo não corresponde ao tipo informado.')
+      }
 
       const nomeArquivo = `${randomUUID()}.${extensao}`
       const caminho = path.resolve(env.UPLOAD_DIR, nomeArquivo)
@@ -149,7 +163,7 @@ export class OcorrenciaService {
         const anexo = await anexoRepository.criar({
           ocorrencia: { connect: { id: ocorrenciaId } },
           caminho_arquivo: nomeArquivo,
-          nome_original: arquivo.originalname,
+          nome_original: nomeArquivoSeguro(arquivo.originalname),
           mime_type: arquivo.mimetype,
         })
         criados.push(anexo)
@@ -174,7 +188,7 @@ export class OcorrenciaService {
     return anexoRepository.criar({
       ocorrencia: { connect: { id: ocorrencia.id } },
       caminho_arquivo: info.url,
-      nome_original: dados.nome_original,
+      nome_original: nomeArquivoSeguro(dados.nome_original),
       mime_type: dados.mime_type,
     })
   }

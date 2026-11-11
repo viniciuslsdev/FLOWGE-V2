@@ -10,6 +10,7 @@ export type CodigoErro =
   | 'ERRO_INTERNO'
   | 'ARQUIVO_INVALIDO'
   | 'REQUISICAO_INVALIDA'
+  | 'MUITAS_TENTATIVAS'
 
 export class AppError extends Error {
   readonly codigo: CodigoErro
@@ -48,6 +49,13 @@ export class UnauthorizedError extends AppError {
   constructor(mensagem = 'Autenticação necessária.') {
     super('NAO_AUTENTICADO', mensagem, 401)
     this.name = 'UnauthorizedError'
+  }
+}
+
+export class TooManyRequestsError extends AppError {
+  constructor(mensagem = 'Muitas tentativas. Aguarde alguns minutos e tente novamente.') {
+    super('MUITAS_TENTATIVAS', mensagem, 429)
+    this.name = 'TooManyRequestsError'
   }
 }
 

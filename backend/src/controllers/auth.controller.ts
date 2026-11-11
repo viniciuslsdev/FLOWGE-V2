@@ -3,8 +3,10 @@
 import type { Request, Response } from 'express'
 import { authService } from '../services/auth.service'
 import {
+  alterarSenhaSchema,
   atualizarPerfilSchema,
   loginSchema,
+  preferenciasSchema,
   registrarSchema,
 } from '../dtos/auth.dto'
 
@@ -33,17 +35,20 @@ export class AuthController {
   }
 
   async preferencias(req: Request, res: Response): Promise<void> {
-    const usuarioId = (req.usuario as any)?.id
-    if (!usuarioId) throw new Error('sem usuário')
-    const preferencias = await authService.obterPreferencias(usuarioId)
+    const preferencias = await authService.obterPreferencias(usuarioId(req))
     res.status(200).json({ preferencias })
   }
 
   async atualizarPreferencias(req: Request, res: Response): Promise<void> {
-    const usuarioId = (req.usuario as any)?.id
-    if (!usuarioId) throw new Error('sem usuário')
-    const preferencias = await authService.atualizarPreferencias(usuarioId, req.body?.preferencias ?? req.body)
+    const dados = preferenciasSchema.parse(req.body?.preferencias ?? req.body)
+    const preferencias = await authService.atualizarPreferencias(usuarioId(req), dados)
     res.status(200).json({ preferencias })
+  }
+
+  async alterarSenha(req: Request, res: Response): Promise<void> {
+    const dados = alterarSenhaSchema.parse(req.body)
+    await authService.alterarSenha(usuarioId(req), dados)
+    res.status(204).send()
   }
 
   async atualizarMe(req: Request, res: Response): Promise<void> {

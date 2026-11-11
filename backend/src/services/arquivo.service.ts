@@ -3,7 +3,12 @@
 import { documentoService } from './documento.service'
 import { ocorrenciaService } from './ocorrencia.service'
 import { quadroService } from './quadro.service'
-import { LIMITE_BLOB_BYTES, gerarPathname, gerarTokenUploadBlob } from './armazenamento.service'
+import {
+  LIMITE_BLOB_BYTES,
+  extensaoDoMime,
+  gerarPathname,
+  gerarTokenUploadBlob,
+} from './armazenamento.service'
 import { BusinessRuleError, NotFoundError } from '../errors'
 import type { UsuarioPublico } from '../dtos/usuario.dto'
 import type { TokenArquivoInput } from '../dtos/arquivo.dto'
@@ -26,6 +31,10 @@ export const arquivoService = {
       })
     }
 
+    if (!extensaoDoMime(dados.mime_type)) {
+      throw new BusinessRuleError(`Tipo não suportado: ${dados.mime_type}`)
+    }
+
     let prefixo: string
     if (dados.escopo === 'ocorrencia') {
       const ocorrencia = await ocorrenciaService.buscarPorId(usuario, dados.referencia_id)
@@ -36,11 +45,8 @@ export const arquivoService = {
       prefixo = `cartoes/${cartao.id}/`
     }
 
-    const livre = dados.escopo === 'cartao'
     const pathname = gerarPathname(prefixo, dados.mime_type, dados.nome_original)
-    const clientToken = await gerarTokenUploadBlob(pathname, dados.mime_type, {
-      tiposRestritos: !livre,
-    })
+    const clientToken = await gerarTokenUploadBlob(pathname, dados.mime_type)
     return { clientToken, pathname }
   },
 }

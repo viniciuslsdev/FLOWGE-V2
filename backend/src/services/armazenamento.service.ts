@@ -39,10 +39,19 @@ export function ehUrlExterna(caminho: string): boolean {
   return /^https?:\/\//i.test(caminho)
 }
 
+function resolverCaminhoLocal(nomeArquivo: string): string {
+  const diretorio = path.resolve(env.UPLOAD_DIR)
+  const local = path.resolve(diretorio, nomeArquivo)
+  if (local !== diretorio && !local.startsWith(`${diretorio}${path.sep}`)) {
+    throw new ForbiddenError('Caminho de arquivo inválido.')
+  }
+  return local
+}
+
 export function caminhoLocal(nomeArquivo: string): string {
   const diretorio = path.resolve(env.UPLOAD_DIR)
   fs.mkdirSync(diretorio, { recursive: true })
-  return path.resolve(diretorio, nomeArquivo)
+  return resolverCaminhoLocal(nomeArquivo)
 }
 
 export function extensaoDoNome(nome: string): string | null {
@@ -55,18 +64,14 @@ export function gerarPathname(prefixo: string, mime: string, nomeOriginal?: stri
   return `${prefixo}${randomUUID()}.${extensao}`
 }
 
-export async function gerarTokenUploadBlob(
-  pathname: string,
-  mime: string,
-  opcoes?: { tiposRestritos?: boolean },
-): Promise<string> {
+export async function gerarTokenUploadBlob(pathname: string, mime: string): Promise<string> {
   if (!blobConfigurado()) {
     throw new BusinessRuleError('Armazenamento externo de arquivos não configurado neste ambiente.')
   }
   return generateClientTokenFromReadWriteToken({
     token: env.BLOB_READ_WRITE_TOKEN,
     pathname,
-    allowedContentTypes: opcoes?.tiposRestritos === false ? undefined : [mime],
+    allowedContentTypes: [mime],
     maximumSizeInBytes: LIMITE_BLOB_BYTES,
     validUntil: Date.now() + 10 * 60 * 1000,
   })
@@ -115,7 +120,7 @@ export async function excluirArquivo(caminho: string): Promise<void> {
     await del(caminho, { token: env.BLOB_READ_WRITE_TOKEN })
     return
   }
-  const local = path.resolve(env.UPLOAD_DIR, caminho)
+  const local = resolverCaminhoLocal(caminho)
   if (fs.existsSync(local)) fs.unlinkSync(local)
 }
 
@@ -131,7 +136,7 @@ export async function abrirArquivo(caminho: string) {
     }
   }
 
-  const local = path.resolve(env.UPLOAD_DIR, caminho)
+  const local = resolverCaminhoLocal(caminho)
   if (!fs.existsSync(local)) return null
   return {
     stream: fs.createReadStream(local),
