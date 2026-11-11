@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
 import { ArrowUpRight } from 'lucide-react'
-import { LogoMarca } from './logo-marca'
+import { LogoSimbolo } from './logo-marca'
 
 const DESTAQUES = [
   { numero: '01', titulo: 'Carteira de obras', texto: 'Prazos, etapas e execução em uma única leitura.' },
@@ -43,8 +43,16 @@ export function AuthShell({
           aria-hidden
         />
 
-        <div className="relative">
-          <LogoMarca className="h-28 w-auto max-w-[280px] object-contain" />
+        <div className="relative flex items-center gap-3">
+          <LogoSimbolo className="h-10 w-auto shrink-0" />
+          <div>
+            <div className="font-[var(--fonte-titulo)] text-[17px] font-semibold leading-none tracking-[-0.03em] text-white">
+              FlowGE
+            </div>
+            <div className="mt-1 font-[var(--fonte-mono)] text-[8.5px] uppercase tracking-[0.16em] text-white/45">
+              Engenharia civil
+            </div>
+          </div>
         </div>
 
         <div className="relative max-w-lg">
@@ -85,10 +93,18 @@ export function AuthShell({
 
       <main className="relative flex min-h-dvh items-center justify-center px-4 py-10 sm:px-8">
         <div className="w-full max-w-[390px]">
-          <div className="mb-7 flex items-center lg:hidden">
-            <span className="flex h-12 items-center justify-center overflow-hidden rounded-[10px] bg-[#070604] px-2.5">
-              <LogoMarca className="h-10 w-auto max-w-[86px] object-contain" />
+          <div className="mb-7 flex items-center gap-2.5 lg:hidden">
+            <span className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-[10px] bg-[#070604] px-1">
+              <LogoSimbolo className="h-6 w-auto" />
             </span>
+            <div>
+              <div className="font-[var(--fonte-titulo)] text-[15px] font-semibold leading-none tracking-[-0.03em] text-[var(--cor-texto)]">
+                FlowGE
+              </div>
+              <div className="mt-1 font-[var(--fonte-mono)] text-[8px] uppercase tracking-[0.16em] text-[var(--cor-texto-fraco)]">
+                Engenharia civil
+              </div>
+            </div>
           </div>
 
           <div className="mb-6">

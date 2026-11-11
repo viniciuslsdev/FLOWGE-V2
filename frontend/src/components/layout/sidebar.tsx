@@ -10,7 +10,7 @@ import {
   ChevronRight,
 } from 'lucide-react'
 import { useAuth } from '../../contexts/auth'
-import { LogoMarca } from './logo-marca'
+import { LogoSimbolo } from './logo-marca'
 
 const GRUPOS = [
   {
@@ -59,7 +59,15 @@ export function Sidebar({ aberta = false, onFechar }: { aberta?: boolean; onFech
           aria-hidden
         />
         <div className="relative flex items-center gap-3">
-          <LogoMarca className="h-16 w-auto max-w-[184px] object-contain" />
+          <LogoSimbolo className="h-9 w-auto shrink-0" />
+          <div className="min-w-0">
+            <div className="font-[var(--fonte-titulo)] text-[17px] font-semibold leading-none tracking-[-0.03em] text-white">
+              FlowGE
+            </div>
+            <div className="mt-1 whitespace-nowrap font-[var(--fonte-mono)] text-[8.5px] uppercase tracking-[0.14em] text-[var(--cor-sidebar-texto)]">
+              Engenharia civil
+            </div>
+          </div>
           <button
             type="button"
             onClick={onFechar}

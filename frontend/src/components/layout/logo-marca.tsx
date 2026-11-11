@@ -1,20 +1,20 @@
-/** Marca oficial FlowGE: usa WebP com fallback PNG. */
+/** Símbolo oficial FlowGE (torres + arco), em WebP com fallback PNG. */
 
-export function LogoMarca({
+export function LogoSimbolo({
   className = '',
-  alt = 'FlowGE Engenharia Civil',
+  alt = '',
 }: {
   className?: string
   alt?: string
 }) {
   return (
     <picture>
-      <source srcSet="/logo-flowge.webp" type="image/webp" />
+      <source srcSet="/logo-simbolo.webp" type="image/webp" />
       <img
-        src="/logo-flowge.png"
+        src="/logo-simbolo.png"
         alt={alt}
-        width={600}
-        height={308}
+        width={518}
+        height={287}
         className={className}
         decoding="async"
       />
