@@ -10,6 +10,7 @@ import {
   ChevronRight,
 } from 'lucide-react'
 import { useAuth } from '../../contexts/auth'
+import { LogoMarca } from './logo-marca'
 
 const GRUPOS = [
   {
@@ -58,11 +59,7 @@ export function Sidebar({ aberta = false, onFechar }: { aberta?: boolean; onFech
           aria-hidden
         />
         <div className="relative flex items-center gap-3">
-          <img
-            src="/logo-flowge.png"
-            alt="FlowGE Engenharia Civil"
-            className="h-16 w-auto max-w-[184px] object-contain"
-          />
+          <LogoMarca className="h-16 w-auto max-w-[184px] object-contain" />
           <button
             type="button"
             onClick={onFechar}

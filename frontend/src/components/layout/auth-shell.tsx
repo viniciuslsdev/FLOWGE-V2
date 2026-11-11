@@ -3,6 +3,7 @@
 import type { ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
 import { ArrowUpRight } from 'lucide-react'
+import { LogoMarca } from './logo-marca'
 
 const DESTAQUES = [
   { numero: '01', titulo: 'Carteira de obras', texto: 'Prazos, etapas e execução em uma única leitura.' },
@@ -43,11 +44,7 @@ export function AuthShell({
         />
 
         <div className="relative">
-          <img
-            src="/logo-flowge.png"
-            alt="FlowGE Engenharia Civil"
-            className="h-28 w-auto max-w-[280px] object-contain"
-          />
+          <LogoMarca className="h-28 w-auto max-w-[280px] object-contain" />
         </div>
 
         <div className="relative max-w-lg">
@@ -90,11 +87,7 @@ export function AuthShell({
         <div className="w-full max-w-[390px]">
           <div className="mb-7 flex items-center lg:hidden">
             <span className="flex h-12 items-center justify-center overflow-hidden rounded-[10px] bg-[#070604] px-2.5">
-              <img
-                src="/logo-flowge.png"
-                alt="FlowGE Engenharia Civil"
-                className="h-10 w-auto max-w-[86px] object-contain"
-              />
+              <LogoMarca className="h-10 w-auto max-w-[86px] object-contain" />
             </span>
           </div>
 
