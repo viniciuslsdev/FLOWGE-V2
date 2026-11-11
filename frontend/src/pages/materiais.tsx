@@ -96,18 +96,19 @@ export function MateriaisPage({ obraId }: { obraId?: string }) {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Materiais & Fornecedores</h1>
-          <p className="text-sm text-[var(--cor-texto-suave)]">Controle de estoque e fornecedores por obra</p>
+          <div className="rotulo-tecnico">Operação · Suprimentos</div>
+          <h1 className="titulo-pagina mt-1">Materiais &amp; Fornecedores</h1>
+          <p className="subtitulo-pagina">Controle de estoque e fornecedores por obra</p>
         </div>
         {obraSel && (
-          <button onClick={() => aba === 'materiais' ? setMostrarMat(!mostrarMat) : setMostrarFor(!mostrarFor)} className="flex items-center gap-2 rounded-[8px] bg-[var(--cor-primaria)] px-4 py-2 text-sm font-medium text-white hover:bg-[var(--cor-primaria-forte)]">
+          <button onClick={() => aba === 'materiais' ? setMostrarMat(!mostrarMat) : setMostrarFor(!mostrarFor)} className="flex items-center gap-2 botao-primario">
             <Plus className="h-4 w-4" /> Novo {aba === 'materiais' ? 'material' : 'fornecedor'}
           </button>
         )}
       </div>
 
       {!obraId && (
-        <select value={obraSel} onChange={(e) => setObraSel(e.target.value)} className="rounded-[8px] border border-[var(--cor-borda)] bg-[var(--cor-superficie)] px-3 py-2 text-sm outline-none focus:border-[var(--cor-primaria)]">
+        <select value={obraSel} onChange={(e) => setObraSel(e.target.value)} className="campo">
           <option value="">Selecione uma obra</option>
           {obras.map((o) => <option key={o.id} value={o.id}>{o.nome}</option>)}
         </select>
@@ -118,10 +119,10 @@ export function MateriaisPage({ obraId }: { obraId?: string }) {
         <button onClick={() => setAba('fornecedores')} className={`rounded-[8px] border px-3 py-1.5 text-xs font-medium ${aba === 'fornecedores' ? 'border-[var(--cor-primaria)] bg-[var(--cor-primaria-suave)] text-[var(--cor-primaria)]' : 'border-[var(--cor-borda)] bg-[var(--cor-superficie)] text-[var(--cor-texto-suave)]'}`}>Fornecedores</button>
       </div>
 
-      {erro && <div className="rounded-[8px] border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{erro}</div>}
+      {erro && <div className="aviso aviso-erro">{erro}</div>}
 
       {!obraSel ? (
-        <div className="flex flex-col items-center justify-center rounded-[12px] border border-dashed border-[var(--cor-borda)] py-16">
+        <div className="flex flex-col items-center justify-center painel-plano border-dashed py-16">
           <Package className="mb-3 h-10 w-10 text-[var(--cor-texto-fraco)]" />
           <p className="text-sm text-[var(--cor-texto-suave)]">Selecione uma obra.</p>
         </div>
@@ -132,25 +133,25 @@ export function MateriaisPage({ obraId }: { obraId?: string }) {
           {aba === 'materiais' && (
             <>
               {mostrarMat && (
-                <form onSubmit={criarMat} className="rounded-[12px] border border-[var(--cor-borda)] bg-[var(--cor-superficie)] p-4">
+                <form onSubmit={criarMat} className="painel p-4">
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                    <input required placeholder="Nome *" value={formMat.nome} onChange={(e) => setFormMat({ ...formMat, nome: e.target.value })} className="rounded-[8px] border border-[var(--cor-borda)] bg-[var(--cor-fundo)] px-3 py-2 text-sm outline-none focus:border-[var(--cor-primaria)]" />
-                    <input required placeholder="Unidade (un, kg, m²) *" value={formMat.unidade} onChange={(e) => setFormMat({ ...formMat, unidade: e.target.value })} className="rounded-[8px] border border-[var(--cor-borda)] bg-[var(--cor-fundo)] px-3 py-2 text-sm outline-none focus:border-[var(--cor-primaria)]" />
-                    <input required type="number" step="0.001" min="0" placeholder="Qtd em estoque *" value={formMat.quantidade_estoque} onChange={(e) => setFormMat({ ...formMat, quantidade_estoque: e.target.value })} className="rounded-[8px] border border-[var(--cor-borda)] bg-[var(--cor-fundo)] px-3 py-2 text-sm outline-none focus:border-[var(--cor-primaria)]" />
-                    <input type="number" step="0.001" min="0" placeholder="Qtd mínima" value={formMat.quantidade_minima} onChange={(e) => setFormMat({ ...formMat, quantidade_minima: e.target.value })} className="rounded-[8px] border border-[var(--cor-borda)] bg-[var(--cor-fundo)] px-3 py-2 text-sm outline-none focus:border-[var(--cor-primaria)]" />
-                    <input type="number" step="0.01" min="0" placeholder="Preço unitário" value={formMat.preco_unitario} onChange={(e) => setFormMat({ ...formMat, preco_unitario: e.target.value })} className="rounded-[8px] border border-[var(--cor-borda)] bg-[var(--cor-fundo)] px-3 py-2 text-sm outline-none focus:border-[var(--cor-primaria)]" />
-                    <select value={formMat.fornecedor_id} onChange={(e) => setFormMat({ ...formMat, fornecedor_id: e.target.value })} className="rounded-[8px] border border-[var(--cor-borda)] bg-[var(--cor-fundo)] px-3 py-2 text-sm outline-none focus:border-[var(--cor-primaria)]">
+                    <input required placeholder="Nome *" value={formMat.nome} onChange={(e) => setFormMat({ ...formMat, nome: e.target.value })} className="campo" />
+                    <input required placeholder="Unidade (un, kg, m²) *" value={formMat.unidade} onChange={(e) => setFormMat({ ...formMat, unidade: e.target.value })} className="campo" />
+                    <input required type="number" step="0.001" min="0" placeholder="Qtd em estoque *" value={formMat.quantidade_estoque} onChange={(e) => setFormMat({ ...formMat, quantidade_estoque: e.target.value })} className="campo" />
+                    <input type="number" step="0.001" min="0" placeholder="Qtd mínima" value={formMat.quantidade_minima} onChange={(e) => setFormMat({ ...formMat, quantidade_minima: e.target.value })} className="campo" />
+                    <input type="number" step="0.01" min="0" placeholder="Preço unitário" value={formMat.preco_unitario} onChange={(e) => setFormMat({ ...formMat, preco_unitario: e.target.value })} className="campo" />
+                    <select value={formMat.fornecedor_id} onChange={(e) => setFormMat({ ...formMat, fornecedor_id: e.target.value })} className="campo">
                       <option value="">Sem fornecedor</option>
                       {fornecedores.map((f) => <option key={f.id} value={f.id}>{f.nome}</option>)}
                     </select>
                   </div>
                   <div className="mt-3 flex gap-2">
-                    <button type="submit" className="rounded-[8px] bg-[var(--cor-primaria)] px-4 py-2 text-sm font-medium text-white hover:bg-[var(--cor-primaria-forte)]">Criar</button>
-                    <button type="button" onClick={() => setMostrarMat(false)} className="rounded-[8px] border border-[var(--cor-borda)] px-4 py-2 text-sm font-medium hover:bg-[var(--cor-hover)]">Cancelar</button>
+                    <button type="submit" className="botao-primario">Criar</button>
+                    <button type="button" onClick={() => setMostrarMat(false)} className="botao-fantasma">Cancelar</button>
                   </div>
                 </form>
               )}
-              <div className="rounded-[12px] border border-[var(--cor-borda)] bg-[var(--cor-superficie)]">
+              <div className="painel">
                 {materiais.length === 0 ? <p className="p-4 text-sm text-[var(--cor-texto-fraco)]">Nenhum material cadastrado.</p> : (
                   <div className="overflow-x-auto">
               <table className="w-full min-w-[680px] text-sm">
@@ -177,22 +178,22 @@ export function MateriaisPage({ obraId }: { obraId?: string }) {
           {aba === 'fornecedores' && (
             <>
               {mostrarFor && (
-                <form onSubmit={criarFor} className="rounded-[12px] border border-[var(--cor-borda)] bg-[var(--cor-superficie)] p-4">
+                <form onSubmit={criarFor} className="painel p-4">
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                    <input required placeholder="Nome *" value={formFor.nome} onChange={(e) => setFormFor({ ...formFor, nome: e.target.value })} className="rounded-[8px] border border-[var(--cor-borda)] bg-[var(--cor-fundo)] px-3 py-2 text-sm outline-none focus:border-[var(--cor-primaria)]" />
-                    <input placeholder="Tipo (ex: Construtora)" value={formFor.tipo} onChange={(e) => setFormFor({ ...formFor, tipo: e.target.value })} className="rounded-[8px] border border-[var(--cor-borda)] bg-[var(--cor-fundo)] px-3 py-2 text-sm outline-none focus:border-[var(--cor-primaria)]" />
-                    <input placeholder="Contato" value={formFor.contato} onChange={(e) => setFormFor({ ...formFor, contato: e.target.value })} className="rounded-[8px] border border-[var(--cor-borda)] bg-[var(--cor-fundo)] px-3 py-2 text-sm outline-none focus:border-[var(--cor-primaria)]" />
-                    <input type="email" placeholder="E-mail" value={formFor.email} onChange={(e) => setFormFor({ ...formFor, email: e.target.value })} className="rounded-[8px] border border-[var(--cor-borda)] bg-[var(--cor-fundo)] px-3 py-2 text-sm outline-none focus:border-[var(--cor-primaria)]" />
-                    <input placeholder="Telefone" value={formFor.telefone} onChange={(e) => setFormFor({ ...formFor, telefone: e.target.value })} className="rounded-[8px] border border-[var(--cor-borda)] bg-[var(--cor-fundo)] px-3 py-2 text-sm outline-none focus:border-[var(--cor-primaria)]" />
-                    <input placeholder="CNPJ" value={formFor.cnpj} onChange={(e) => setFormFor({ ...formFor, cnpj: e.target.value })} className="rounded-[8px] border border-[var(--cor-borda)] bg-[var(--cor-fundo)] px-3 py-2 text-sm outline-none focus:border-[var(--cor-primaria)]" />
+                    <input required placeholder="Nome *" value={formFor.nome} onChange={(e) => setFormFor({ ...formFor, nome: e.target.value })} className="campo" />
+                    <input placeholder="Tipo (ex: Construtora)" value={formFor.tipo} onChange={(e) => setFormFor({ ...formFor, tipo: e.target.value })} className="campo" />
+                    <input placeholder="Contato" value={formFor.contato} onChange={(e) => setFormFor({ ...formFor, contato: e.target.value })} className="campo" />
+                    <input type="email" placeholder="E-mail" value={formFor.email} onChange={(e) => setFormFor({ ...formFor, email: e.target.value })} className="campo" />
+                    <input placeholder="Telefone" value={formFor.telefone} onChange={(e) => setFormFor({ ...formFor, telefone: e.target.value })} className="campo" />
+                    <input placeholder="CNPJ" value={formFor.cnpj} onChange={(e) => setFormFor({ ...formFor, cnpj: e.target.value })} className="campo" />
                   </div>
                   <div className="mt-3 flex gap-2">
-                    <button type="submit" className="rounded-[8px] bg-[var(--cor-primaria)] px-4 py-2 text-sm font-medium text-white hover:bg-[var(--cor-primaria-forte)]">Criar</button>
-                    <button type="button" onClick={() => setMostrarFor(false)} className="rounded-[8px] border border-[var(--cor-borda)] px-4 py-2 text-sm font-medium hover:bg-[var(--cor-hover)]">Cancelar</button>
+                    <button type="submit" className="botao-primario">Criar</button>
+                    <button type="button" onClick={() => setMostrarFor(false)} className="botao-fantasma">Cancelar</button>
                   </div>
                 </form>
               )}
-              <div className="rounded-[12px] border border-[var(--cor-borda)] bg-[var(--cor-superficie)]">
+              <div className="painel">
                 {fornecedores.length === 0 ? <p className="p-4 text-sm text-[var(--cor-texto-fraco)]">Nenhum fornecedor cadastrado.</p> : (
                   <ul className="divide-y divide-[var(--cor-borda)]">
                     {fornecedores.map((f) => (

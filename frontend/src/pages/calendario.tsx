@@ -87,8 +87,9 @@ export function CalendarioPage({ embutido = false }: { embutido?: boolean }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         {!embutido && (
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight">Calendário</h1>
-            <p className="text-sm text-[var(--cor-texto-suave)]">Prazos de tarefas e ocorrências</p>
+            <div className="rotulo-tecnico">Operação · Agenda</div>
+            <h1 className="titulo-pagina mt-1">Calendário</h1>
+            <p className="subtitulo-pagina">Prazos de tarefas e ocorrências</p>
           </div>
         )}
         <div className={`flex items-center gap-2 ${embutido ? 'ml-auto' : ''}`}>
@@ -102,12 +103,12 @@ export function CalendarioPage({ embutido = false }: { embutido?: boolean }) {
         </div>
       </div>
 
-      {erro && <div className="rounded-[8px] border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{erro}</div>}
+      {erro && <div className="aviso aviso-erro">{erro}</div>}
 
       {carregando ? (
         <div className="py-10 text-center text-sm text-[var(--cor-texto-suave)]">Carregando…</div>
       ) : (
-        <div className="overflow-x-auto rounded-[12px] border border-[var(--cor-borda)] bg-[var(--cor-superficie)] p-4">
+        <div className="overflow-x-auto painel p-4">
           <div className="min-w-[620px]">
           <div className="mb-2 grid grid-cols-7 gap-1 text-center text-xs font-medium text-[var(--cor-texto-suave)]">
             {['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'].map((d) => <div key={d} className="py-1">{d}</div>)}

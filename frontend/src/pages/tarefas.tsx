@@ -152,58 +152,59 @@ export function TarefasPage({ obraId }: { obraId?: string }) {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Tarefas</h1>
-          <p className="text-sm text-[var(--cor-texto-suave)]">{tarefas.length} tarefa{tarefas.length !== 1 ? 's' : ''}</p>
+          <div className="rotulo-tecnico">Operação · Tarefas</div>
+          <h1 className="titulo-pagina mt-1">Tarefas</h1>
+          <p className="subtitulo-pagina">{tarefas.length} tarefa{tarefas.length !== 1 ? 's' : ''}</p>
         </div>
-        <button onClick={() => setMostrarForm(!mostrarForm)} className="flex items-center gap-2 rounded-[8px] bg-[var(--cor-primaria)] px-4 py-2 text-sm font-medium text-white hover:bg-[var(--cor-primaria-forte)]">
+        <button onClick={() => setMostrarForm(!mostrarForm)} className="flex items-center gap-2 botao-primario">
           <Plus className="h-4 w-4" /> Nova tarefa
         </button>
       </div>
 
       {mostrarForm && (
-        <form onSubmit={handleCriar} className="rounded-[12px] border border-[var(--cor-borda)] bg-[var(--cor-superficie)] p-4">
-          {erroForm && <div className="mb-3 rounded-[8px] border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{erroForm}</div>}
+        <form onSubmit={handleCriar} className="painel p-4">
+          {erroForm && <div className="mb-3 aviso aviso-erro">{erroForm}</div>}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <input required placeholder="Título *" value={form.titulo} onChange={(e) => setForm({ ...form, titulo: e.target.value })} className="rounded-[8px] border border-[var(--cor-borda)] bg-[var(--cor-fundo)] px-3 py-2 text-sm outline-none focus:border-[var(--cor-primaria)]" />
+            <input required placeholder="Título *" value={form.titulo} onChange={(e) => setForm({ ...form, titulo: e.target.value })} className="campo" />
             {!obraId && (
-              <select required value={form.obraId} onChange={(e) => setForm({ ...form, obraId: e.target.value })} className="rounded-[8px] border border-[var(--cor-borda)] bg-[var(--cor-fundo)] px-3 py-2 text-sm outline-none focus:border-[var(--cor-primaria)]">
+              <select required value={form.obraId} onChange={(e) => setForm({ ...form, obraId: e.target.value })} className="campo">
                 <option value="">Selecione a obra *</option>
                 {obras.map((o) => <option key={o.id} value={o.id}>{o.nome}</option>)}
               </select>
             )}
-            <select required value={form.responsavelId} onChange={(e) => setForm({ ...form, responsavelId: e.target.value })} className="rounded-[8px] border border-[var(--cor-borda)] bg-[var(--cor-fundo)] px-3 py-2 text-sm outline-none focus:border-[var(--cor-primaria)]">
+            <select required value={form.responsavelId} onChange={(e) => setForm({ ...form, responsavelId: e.target.value })} className="campo">
               <option value="">Selecione o responsável *</option>
               {membros.map((m) => <option key={m.usuario_id} value={m.usuario_id}>{m.usuario.nome}</option>)}
             </select>
-            <input placeholder="Descrição" value={form.descricao} onChange={(e) => setForm({ ...form, descricao: e.target.value })} className="rounded-[8px] border border-[var(--cor-borda)] bg-[var(--cor-fundo)] px-3 py-2 text-sm outline-none focus:border-[var(--cor-primaria)] sm:col-span-2" />
-            <select value={form.prioridade} onChange={(e) => setForm({ ...form, prioridade: e.target.value })} className="rounded-[8px] border border-[var(--cor-borda)] bg-[var(--cor-fundo)] px-3 py-2 text-sm outline-none focus:border-[var(--cor-primaria)]">
+            <input placeholder="Descrição" value={form.descricao} onChange={(e) => setForm({ ...form, descricao: e.target.value })} className="campo sm:col-span-2" />
+            <select value={form.prioridade} onChange={(e) => setForm({ ...form, prioridade: e.target.value })} className="campo">
               {Object.entries(ROTULOS_PRIORIDADE).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
             </select>
-            <input type="date" value={form.prazo} onChange={(e) => setForm({ ...form, prazo: e.target.value })} className="rounded-[8px] border border-[var(--cor-borda)] bg-[var(--cor-fundo)] px-3 py-2 text-sm outline-none focus:border-[var(--cor-primaria)]" />
+            <input type="date" value={form.prazo} onChange={(e) => setForm({ ...form, prazo: e.target.value })} className="campo" />
           </div>
           <div className="mt-3 flex gap-2">
-            <button type="submit" disabled={salvando} className="rounded-[8px] bg-[var(--cor-primaria)] px-4 py-2 text-sm font-medium text-white hover:bg-[var(--cor-primaria-forte)] disabled:opacity-50">
+            <button type="submit" disabled={salvando} className="botao-primario">
               {salvando ? 'Salvando…' : 'Criar tarefa'}
             </button>
-            <button type="button" onClick={() => setMostrarForm(false)} className="rounded-[8px] border border-[var(--cor-borda)] px-4 py-2 text-sm font-medium hover:bg-[var(--cor-hover)]">Cancelar</button>
+            <button type="button" onClick={() => setMostrarForm(false)} className="botao-fantasma">Cancelar</button>
           </div>
         </form>
       )}
 
       <div className="flex flex-wrap gap-2">
         {!obraId && (
-          <select value={filtroObra} onChange={(e) => setFiltroObra(e.target.value)} className="rounded-[8px] border border-[var(--cor-borda)] bg-[var(--cor-superficie)] px-3 py-2 text-sm outline-none focus:border-[var(--cor-primaria)]">
+          <select value={filtroObra} onChange={(e) => setFiltroObra(e.target.value)} className="campo campo-compacto">
             <option value="">Todas as obras</option>
             {obras.map((o) => <option key={o.id} value={o.id}>{o.nome}</option>)}
           </select>
         )}
-        <select value={filtroStatus} onChange={(e) => setFiltroStatus(e.target.value)} className="rounded-[8px] border border-[var(--cor-borda)] bg-[var(--cor-superficie)] px-3 py-2 text-sm outline-none focus:border-[var(--cor-primaria)]">
+        <select value={filtroStatus} onChange={(e) => setFiltroStatus(e.target.value)} className="campo campo-compacto">
           <option value="">Todos os status</option>
           {Object.entries(ROTULOS_STATUS_TAREFA).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
         </select>
       </div>
 
-      {erro && <div className="rounded-[8px] border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{erro}</div>}
+      {erro && <div className="aviso aviso-erro">{erro}</div>}
 
       <div className="flex gap-2">
         <button onClick={() => setVisao('lista')} className={`rounded-[8px] border px-3 py-1.5 text-xs font-medium ${visao === 'lista' ? 'border-[var(--cor-primaria)] bg-[var(--cor-primaria-suave)] text-[var(--cor-primaria)]' : 'border-[var(--cor-borda)] bg-[var(--cor-superficie)] text-[var(--cor-texto-suave)]'}`}>Lista</button>
@@ -213,14 +214,14 @@ export function TarefasPage({ obraId }: { obraId?: string }) {
       {carregando ? (
         <div className="py-10 text-center text-sm text-[var(--cor-texto-suave)]">Carregando…</div>
       ) : tarefas.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-[12px] border border-dashed border-[var(--cor-borda)] py-16">
+        <div className="flex flex-col items-center justify-center painel-plano border-dashed py-16">
           <ListTodo className="mb-3 h-10 w-10 text-[var(--cor-texto-fraco)]" />
           <p className="text-sm text-[var(--cor-texto-suave)]">Nenhuma tarefa encontrada.</p>
         </div>
       ) : visao === 'kanban' ? (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           {(['A_FAZER', 'EM_ANDAMENTO', 'CONCLUIDA'] as const).map((status) => (
-            <div key={status} className="rounded-[12px] border border-[var(--cor-borda)] bg-[var(--cor-superficie)] p-3">
+            <div key={status} className="painel p-3">
               <div className="mb-2 flex items-center justify-between">
                 <h3 className="text-sm font-semibold">{ROTULOS_STATUS_TAREFA[status]}</h3>
                 <span className="rounded-full bg-[var(--cor-fundo)] px-2 py-0.5 text-xs text-[var(--cor-texto-suave)]">
@@ -250,7 +251,7 @@ export function TarefasPage({ obraId }: { obraId?: string }) {
           ))}
         </div>
       ) : (
-        <div className="rounded-[12px] border border-[var(--cor-borda)] bg-[var(--cor-superficie)]">
+        <div className="painel">
           <ul className="divide-y divide-[var(--cor-borda)]">
             {tarefas.map((t) => (
               <li key={t.id} className="flex items-center justify-between gap-3 px-4 py-3">

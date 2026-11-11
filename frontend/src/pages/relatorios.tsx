@@ -48,31 +48,32 @@ export function RelatoriosPage({ embutido = false }: { embutido?: boolean }) {
     <div className="space-y-6">
       {!embutido && (
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Relatórios</h1>
-          <p className="text-sm text-[var(--cor-texto-suave)]">Consolidado de progresso e custos</p>
+          <div className="rotulo-tecnico">Operação · Indicadores</div>
+          <h1 className="titulo-pagina mt-1">Relatórios</h1>
+          <p className="subtitulo-pagina">Consolidado de progresso e custos</p>
         </div>
       )}
 
-      {erro && <div className="rounded-[8px] border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{erro}</div>}
+      {erro && <div className="aviso aviso-erro">{erro}</div>}
 
       {carregando ? (
         <div className="py-10 text-center text-sm text-[var(--cor-texto-suave)]">Carregando…</div>
       ) : (
         <>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-[12px] border border-[var(--cor-borda)] bg-[var(--cor-superficie)] p-4">
+            <div className="painel p-4">
               <div className="flex items-center gap-2 text-xs text-[var(--cor-texto-suave)]"><FileText className="h-4 w-4" /> Total de obras</div>
               <div className="mt-1 text-xl font-semibold">{obras.length}</div>
             </div>
-            <div className="rounded-[12px] border border-[var(--cor-borda)] bg-[var(--cor-superficie)] p-4">
+            <div className="painel p-4">
               <div className="flex items-center gap-2 text-xs text-[var(--cor-texto-suave)]"><TrendingUp className="h-4 w-4" /> Orçamento total</div>
               <div className="mt-1 text-xl font-semibold">{formatarMoeda(totalOrcamento)}</div>
             </div>
-            <div className="rounded-[12px] border border-[var(--cor-borda)] bg-[var(--cor-superficie)] p-4">
+            <div className="painel p-4">
               <div className="flex items-center gap-2 text-xs text-[var(--cor-texto-suave)]"><TrendingDown className="h-4 w-4" /> Executado</div>
               <div className="mt-1 text-xl font-semibold text-red-600">{formatarMoeda(totalExecutado)}</div>
             </div>
-            <div className="rounded-[12px] border border-[var(--cor-borda)] bg-[var(--cor-superficie)] p-4">
+            <div className="painel p-4">
               <div className="text-xs text-[var(--cor-texto-suave)]">% do orçamento</div>
               <div className="mt-1 text-xl font-semibold">{percentualGasto}%</div>
               <div className="mt-1 h-1.5 rounded-full bg-[var(--cor-fundo)]">
@@ -82,7 +83,7 @@ export function RelatoriosPage({ embutido = false }: { embutido?: boolean }) {
           </div>
 
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            <div className="rounded-[12px] border border-[var(--cor-borda)] bg-[var(--cor-superficie)] p-4">
+            <div className="painel p-4">
               <h2 className="mb-3 text-sm font-semibold">Distribuição por status</h2>
               <ResponsiveContainer width="100%" height={220}>
                 <PieChart>
@@ -96,7 +97,7 @@ export function RelatoriosPage({ embutido = false }: { embutido?: boolean }) {
                 </PieChart>
               </ResponsiveContainer>
             </div>
-            <div className="rounded-[12px] border border-[var(--cor-borda)] bg-[var(--cor-superficie)] p-4">
+            <div className="painel p-4">
               <h2 className="mb-3 text-sm font-semibold">Orçamento vs Executado</h2>
               <ResponsiveContainer width="100%" height={220}>
                 <BarChart data={obras.map((o) => ({ nome: o.nome.slice(0, 12), orcamento: Number(o.orcamento), executado: Number(o.valor_executado) }))}>
@@ -111,7 +112,7 @@ export function RelatoriosPage({ embutido = false }: { embutido?: boolean }) {
             </div>
           </div>
 
-          <div className="rounded-[12px] border border-[var(--cor-borda)] bg-[var(--cor-superficie)]">
+          <div className="painel">
             <div className="border-b border-[var(--cor-borda)] px-4 py-3">
               <h2 className="text-sm font-semibold">Detalhamento por obra</h2>
               <p className="text-xs text-[var(--cor-texto-suave)]">Progresso médio: {progressoMedio}%</p>

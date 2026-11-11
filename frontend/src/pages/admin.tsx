@@ -384,38 +384,47 @@ export function AdminPage() {
 
   return (
     <div className="space-y-5 sm:space-y-6">
-      <section className="relative overflow-hidden rounded-[16px] bg-gradient-to-br from-[#1f4fd8] via-[#3b5bdb] to-[#7048e8] p-5 text-white sm:p-7">
-        <div className="pointer-events-none absolute -right-10 -top-16 h-48 w-48 rounded-full bg-white/10" />
-        <div className="pointer-events-none absolute -bottom-20 right-24 h-40 w-40 rounded-full bg-white/5" />
+      <section className="relative overflow-hidden rounded-[16px] border border-[var(--cor-sidebar-borda)] bg-[var(--cor-sidebar)] p-5 text-white shadow-[var(--sombra-2)] sm:p-7">
+        <div
+          className="pointer-events-none absolute inset-0 opacity-[0.14]"
+          style={{
+            backgroundImage:
+              'linear-gradient(to right, #fff 1px, transparent 1px), linear-gradient(to bottom, #fff 1px, transparent 1px)',
+            backgroundSize: '28px 28px',
+          }}
+          aria-hidden
+        />
+        <div className="pointer-events-none absolute -right-16 -top-24 h-56 w-56 rounded-full border border-white/10" aria-hidden />
+        <div className="pointer-events-none absolute -bottom-24 right-28 h-44 w-44 rounded-full border border-dashed border-white/10" aria-hidden />
         <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-4">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[12px] bg-white/15 backdrop-blur">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[12px] bg-[var(--cor-primaria)] shadow-[0_10px_24px_-14px_rgba(23,71,199,0.9)]">
               <Shield className="h-6 w-6" />
             </div>
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">Central de comando</h1>
-                <span className="rounded-full bg-white/15 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide">
+                <h1 className="font-[var(--fonte-titulo)] text-xl font-semibold tracking-[-0.03em] sm:text-2xl">Central de comando</h1>
+                <span className="rounded-full border border-white/15 bg-white/[0.06] px-2 py-0.5 font-[var(--fonte-mono)] text-[9px] font-semibold uppercase tracking-[0.1em] text-white/70">
                   Super Admin
                 </span>
               </div>
-              <p className="mt-1 text-sm text-white/80">
+              <p className="mt-1 text-sm text-white/60">
                 Controle usuários, planos, atividades e a saúde da plataforma.
               </p>
             </div>
           </div>
           <div className="flex items-center gap-2 text-xs font-medium">
-            <span className="inline-flex items-center gap-2 rounded-full bg-black/20 px-3 py-1.5">
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.05] px-3 py-1.5 text-white/75">
               <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-300 opacity-75" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-300" />
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--cor-acento)] opacity-75" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--cor-acento)]" />
               </span>
               {sistema?.status === 'degradado' ? 'Sistema degradado' : 'Sistema operacional'}
             </span>
             <button
               type="button"
               onClick={() => void carregarTudo()}
-              className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1.5 transition-colors hover:bg-white/25"
+              className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.06] px-3 py-1.5 text-white/80 transition-colors hover:border-white/25 hover:bg-white/10 hover:text-white"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${carregandoResumo || carregandoUsuarios ? 'animate-spin' : ''}`} />
               Atualizar
@@ -424,7 +433,7 @@ export function AdminPage() {
         </div>
       </section>
 
-      <nav className="grid grid-cols-2 gap-1 rounded-[12px] border border-[var(--cor-borda)] bg-[var(--cor-superficie)] p-1 sm:flex">
+      <nav className="grid grid-cols-2 gap-1 painel p-1 sm:flex">
         {ABAS.map((item) => (
           <button
             key={item.id}
@@ -443,7 +452,7 @@ export function AdminPage() {
       </nav>
 
       {erro && (
-        <div className="flex items-start justify-between gap-3 rounded-[8px] border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="flex items-start justify-between gap-3 aviso aviso-erro">
           <span>{erro}</span>
           <button type="button" onClick={() => setErro('')} aria-label="Fechar aviso">
             <X className="h-4 w-4" />
@@ -452,7 +461,7 @@ export function AdminPage() {
       )}
 
       {aviso && (
-        <div className="flex items-start gap-2 rounded-[8px] border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
+        <div className="flex items-start gap-2 aviso aviso-sucesso">
           <Check className="mt-0.5 h-4 w-4 shrink-0" />
           <span>{aviso}</span>
         </div>
@@ -538,12 +547,12 @@ export function AdminPage() {
           {carregandoUsuarios ? (
             <div className="py-12 text-center text-sm text-[var(--cor-texto-suave)]">Carregando…</div>
           ) : usuarios.length === 0 ? (
-            <div className="rounded-[12px] border border-dashed border-[var(--cor-borda)] py-12 text-center text-sm text-[var(--cor-texto-suave)]">
+            <div className="painel-plano border-dashed py-12 text-center text-sm text-[var(--cor-texto-suave)]">
               Nenhum usuário encontrado com esses filtros.
             </div>
           ) : (
             <>
-              <div className="hidden overflow-x-auto rounded-[12px] border border-[var(--cor-borda)] bg-[var(--cor-superficie)] md:block">
+              <div className="hidden overflow-x-auto painel md:block">
                 <table className="w-full min-w-[900px] text-sm">
                   <thead>
                     <tr className="border-b border-[var(--cor-borda)] text-left text-xs text-[var(--cor-texto-suave)]">
@@ -627,7 +636,7 @@ export function AdminPage() {
                 {usuarios.map((u) => (
                   <div
                     key={u.id}
-                    className={`rounded-[12px] border border-[var(--cor-borda)] bg-[var(--cor-superficie)] p-4 ${
+                    className={`painel p-4 ${
                       u.ativo ? '' : 'opacity-70'
                     }`}
                   >
@@ -656,7 +665,7 @@ export function AdminPage() {
                         onChange={(e) => alterarPapel(u, e.target.value)}
                         disabled={u.id === usuario?.id}
                         aria-label={`Papel de ${u.nome}`}
-                        className="rounded-[8px] border border-[var(--cor-borda)] bg-[var(--cor-fundo)] px-2 py-2 text-sm disabled:opacity-60"
+                        className="campo disabled:opacity-60"
                       >
                         {Object.entries(ROTULOS_PAPEL).map(([k, v]) => (
                           <option key={k} value={k}>{v}</option>
@@ -666,7 +675,7 @@ export function AdminPage() {
                         value={u.plano}
                         onChange={(e) => alterarPlano(u, e.target.value)}
                         aria-label={`Plano de ${u.nome}`}
-                        className="rounded-[8px] border border-[var(--cor-borda)] bg-[var(--cor-fundo)] px-2 py-2 text-sm"
+                        className="campo"
                       >
                         {Object.entries(ROTULOS_PLANO).map(([k, v]) => (
                           <option key={k} value={k}>{v}</option>
@@ -733,7 +742,7 @@ export function AdminPage() {
           </div>
 
           {atividades.length === 0 ? (
-            <div className="rounded-[12px] border border-dashed border-[var(--cor-borda)] py-12 text-center text-sm text-[var(--cor-texto-suave)]">
+            <div className="painel-plano border-dashed py-12 text-center text-sm text-[var(--cor-texto-suave)]">
               Nenhuma atividade registrada ainda.
             </div>
           ) : (
@@ -741,7 +750,7 @@ export function AdminPage() {
               {atividades.map((a) => (
                 <li
                   key={a.id}
-                  className="flex items-start gap-3 rounded-[12px] border border-[var(--cor-borda)] bg-[var(--cor-superficie)] p-4"
+                  className="flex items-start gap-3 painel p-4"
                 >
                   <div className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${CORES_PAPEL[a.usuario.papel] ?? 'bg-[var(--cor-fundo)]'}`}>
                     {iniciais(a.usuario.nome)}
@@ -1170,7 +1179,7 @@ function CardStat({
   cor: string
 }) {
   return (
-    <div className="rounded-[12px] border border-[var(--cor-borda)] bg-[var(--cor-superficie)] p-3.5 sm:p-4">
+    <div className="painel p-3.5 sm:p-4">
       <div className={`mb-3 flex h-8 w-8 items-center justify-center rounded-[8px] ${cor}`}>{icone}</div>
       <div className="text-2xl font-semibold leading-none">{valor}</div>
       <div className="mt-1.5 text-xs font-medium">{rotulo}</div>

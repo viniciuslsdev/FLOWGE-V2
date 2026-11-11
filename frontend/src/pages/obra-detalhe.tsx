@@ -52,7 +52,7 @@ export function ObraDetalhePage({ obraId }: { obraId: string }) {
     }
   }
 
-  if (erro) return <div className="rounded-[8px] border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{erro}</div>
+  if (erro) return <div className="aviso aviso-erro">{erro}</div>
   if (!dados) return <div className="py-10 text-center text-sm text-[var(--cor-texto-suave)]">Carregando…</div>
 
   return (
@@ -76,14 +76,14 @@ export function ObraDetalhePage({ obraId }: { obraId: string }) {
       {aba === 'etapas' && (
         <div className="space-y-4">
           <form onSubmit={criarEtapa} className="flex flex-wrap gap-2">
-            <input name="nome" required placeholder="Nome da etapa" className="min-w-48 flex-1 rounded-[8px] border border-[var(--cor-borda)] bg-[var(--cor-superficie)] px-3 py-2 text-sm outline-none focus:border-[var(--cor-primaria)]" />
-            <input name="ordem" type="number" min={1} placeholder="Ordem" className="w-20 rounded-[8px] border border-[var(--cor-borda)] bg-[var(--cor-superficie)] px-3 py-2 text-sm outline-none focus:border-[var(--cor-primaria)]" />
-            <input name="data_prevista" type="date" required className="rounded-[8px] border border-[var(--cor-borda)] bg-[var(--cor-superficie)] px-3 py-2 text-sm outline-none focus:border-[var(--cor-primaria)]" />
-            <button type="submit" className="flex items-center gap-1 rounded-[8px] bg-[var(--cor-primaria)] px-4 py-2 text-sm font-medium text-white hover:bg-[var(--cor-primaria-forte)]">
+            <input name="nome" required placeholder="Nome da etapa" className="min-w-48 flex-1 campo" />
+            <input name="ordem" type="number" min={1} placeholder="Ordem" className="w-20 campo" />
+            <input name="data_prevista" type="date" required className="campo" />
+            <button type="submit" className="flex items-center gap-1 botao-primario">
               <Plus className="h-4 w-4" /> Etapa
             </button>
           </form>
-          <div className="rounded-[12px] border border-[var(--cor-borda)] bg-[var(--cor-superficie)]">
+          <div className="painel">
             {dados.etapas.length === 0 ? (
               <p className="p-4 text-sm text-[var(--cor-texto-fraco)]">Nenhuma etapa cadastrada.</p>
             ) : (
@@ -120,7 +120,7 @@ export function ObraDetalhePage({ obraId }: { obraId: string }) {
       )}
 
       {aba === 'equipe' && (
-        <div className="rounded-[12px] border border-[var(--cor-borda)] bg-[var(--cor-superficie)]">
+        <div className="painel">
           {dados.membros.length === 0 ? (
             <p className="p-4 text-sm text-[var(--cor-texto-fraco)]">Nenhum membro na equipe.</p>
           ) : (

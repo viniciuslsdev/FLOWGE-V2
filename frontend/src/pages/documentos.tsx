@@ -179,24 +179,25 @@ export function DocumentosPage({ obraId }: { obraId?: string }) {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Documentos</h1>
-        <p className="text-sm text-[var(--cor-texto-suave)]">Arquivos das obras e anexos de ocorrências</p>
+        <div className="rotulo-tecnico">Operação · Documentos</div>
+        <h1 className="titulo-pagina mt-1">Documentos</h1>
+        <p className="subtitulo-pagina">Arquivos das obras e anexos de ocorrências</p>
       </div>
 
       {!obraId && (
         <select
           value={obraSel}
           onChange={(e) => setObraSel(e.target.value)}
-          className="w-full rounded-[8px] border border-[var(--cor-borda)] bg-[var(--cor-superficie)] px-3 py-2 text-sm outline-none focus:border-[var(--cor-primaria)] sm:w-auto sm:min-w-[260px]"
+          className="campo campo-compacto"
         >
           <option value="">Selecione uma obra</option>
           {obras.map((o) => <option key={o.id} value={o.id}>{o.nome}</option>)}
         </select>
       )}
 
-      {erro && <div className="rounded-[8px] border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{erro}</div>}
+      {erro && <div className="aviso aviso-erro">{erro}</div>}
 
-      <div className="rounded-[12px] border border-[var(--cor-borda)] bg-[var(--cor-superficie)] p-4">
+      <div className="painel p-4">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-sm font-semibold">Arquivos da obra</h2>
@@ -205,7 +206,7 @@ export function DocumentosPage({ obraId }: { obraId?: string }) {
             </p>
           </div>
           <label
-            className={`flex items-center gap-2 rounded-[8px] bg-[var(--cor-primaria)] px-3 py-2 text-xs font-medium text-white hover:bg-[var(--cor-primaria-forte)] ${
+            className={`botao-primario ${
               !obraSel ? 'cursor-not-allowed opacity-50' : uploading ? 'cursor-wait opacity-70' : 'cursor-pointer'
             }`}
           >
@@ -280,7 +281,7 @@ export function DocumentosPage({ obraId }: { obraId?: string }) {
       </div>
 
       {!obraSel ? (
-        <div className="flex flex-col items-center justify-center rounded-[12px] border border-dashed border-[var(--cor-borda)] py-16">
+        <div className="flex flex-col items-center justify-center painel-plano border-dashed py-16">
           <FolderOpen className="mb-3 h-10 w-10 text-[var(--cor-texto-fraco)]" />
           <p className="text-sm text-[var(--cor-texto-suave)]">Selecione uma obra para ver os documentos.</p>
         </div>
@@ -289,7 +290,7 @@ export function DocumentosPage({ obraId }: { obraId?: string }) {
       ) : todosAnexos.length === 0 ? (
         <div className="py-8 text-center text-sm text-[var(--cor-texto-suave)]">Nenhum documento anexado às ocorrências.</div>
       ) : (
-        <div className="rounded-[12px] border border-[var(--cor-borda)] bg-[var(--cor-superficie)]">
+        <div className="painel">
           <ul className="divide-y divide-[var(--cor-borda)]">
             {todosAnexos.map((a) => (
               <li key={a.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
